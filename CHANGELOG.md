@@ -1,0 +1,17 @@
+# Changelog
+
+## 1.1.0 — 2026-12-02
+
+### Added
+- The `amazshot` command: capture the screen, a window, a region or a dragged area, list windows and displays, open an image in the editor, pin it or upload it. Every capture prints a PNG path.
+- `amazshot skill install` writes a skill that teaches Claude Code (or any agent) to use Amazshot.
+- `amazshot://agent/…` links, which the command uses under the hood.
+- The Homebrew cask puts `amazshot` on your PATH.
+
+### Changed
+- Captures requested by agents run inside the app, so only Amazshot needs Screen Recording access.
+- Links that open the app at launch are no longer missed.
+
+## 1.0.0 — 2026-12-02
+
+First release: freeze-and-select capture, window and fullscreen capture, the annotation editor, thumbnails, pins and uploads to any S3-compatible bucket.

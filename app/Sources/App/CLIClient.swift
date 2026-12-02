@@ -1,0 +1,93 @@
+import Foundation
+
+enum CLIClient {
+    static func run(_ arguments: [String]) -> Never {
+        switch CLI.parse(arguments) {
+        case let .failure(error):
+            fail(error.message)
+        case .success(.help):
+            print(CLI.help)
+            exit(0)
+        case .success(.version):
+            print(appBundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "unknown")
+            exit(0)
+        case .success(.printSkill):
+            print(AgentSkill.markdown)
+            exit(0)
+        case let .success(.installSkill(directory)):
+            installSkill(in: directory)
+        case let .success(.request(request)):
+            send(resolved(request))
+        }
+    }
+
+    private static var appBundle: Bundle {
+        let executable = URL(fileURLWithPath: CommandLine.arguments[0]).resolvingSymlinksInPath()
+        let app = executable.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        return Bundle(url: app) ?? .main
+    }
+
+    private static func installSkill(in directory: String?) -> Never {
+        let base = directory.map(absolute) ?? (NSHomeDirectory() as NSString).appendingPathComponent(".claude/skills")
+        let folder = URL(fileURLWithPath: base).appendingPathComponent(AgentSkill.name, isDirectory: true)
+        let file = folder.appendingPathComponent("SKILL.md")
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try (AgentSkill.markdown + "\n").write(to: file, atomically: true, encoding: .utf8)
+        } catch {
+            fail("Couldn't write \(file.path): \(error.localizedDescription)")
+        }
+        print(file.path)
+        exit(0)
+    }
+
+    private static func resolved(_ request: AgentRequest) -> AgentRequest {
+        var request = request
+        request.token = UUID().uuidString
+        request.output = request.output.map(absolute)
+        request.input = request.input.map(absolute)
+        if let input = request.input, !FileManager.default.fileExists(atPath: input) {
+            fail("File not found: \(input)")
+        }
+        return request
+    }
+
+    private static func send(_ request: AgentRequest) -> Never {
+        let center = DistributedNotificationCenter.default()
+        let observer = center.addObserver(forName: NSNotification.Name(AgentRequest.replyNotification), object: nil, queue: .main) { note in
+            guard let reply = AgentReply(userInfo: note.userInfo), reply.token == request.token else { return }
+            if reply.error != nil { fail(reply.output) }
+            print(reply.output)
+            exit(0)
+        }
+        withExtendedLifetime(observer) {
+            let open = Process()
+            open.executableURL = URL(fileURLWithPath: "/usr/bin/open")
+            open.arguments = ["-g", "-a", appBundle.bundlePath, request.url.absoluteString]
+            do {
+                try open.run()
+                open.waitUntilExit()
+            } catch {
+                fail("Couldn't reach Amazshot: \(error.localizedDescription)")
+            }
+            guard open.terminationStatus == 0 else { fail("Couldn't open Amazshot. Is it installed in /Applications?") }
+            let timeout: TimeInterval = request.isInteractive ? 300 : 30
+            DispatchQueue.main.asyncAfter(deadline: .now() + timeout) {
+                fail("Amazshot didn't answer within \(Int(timeout)) seconds.")
+            }
+            CFRunLoopRun()
+        }
+        exit(1)
+    }
+
+    private static func absolute(_ path: String) -> String {
+        let expanded = (path as NSString).expandingTildeInPath
+        if expanded.hasPrefix("/") { return expanded }
+        return URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appendingPathComponent(expanded).standardizedFileURL.path
+    }
+
+    private static func fail(_ message: String) -> Never {
+        FileHandle.standardError.write(Data((message + "\n").utf8))
+        exit(1)
+    }
+}

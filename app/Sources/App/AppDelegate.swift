@@ -7,16 +7,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let capture = CaptureController()
     private var cancellables = Set<AnyCancellable>()
 
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        NSAppleEventManager.shared().setEventHandler(
+            self, andSelector: #selector(handleURL(_:reply:)),
+            forEventClass: AEEventClass(kInternetEventClass), andEventID: AEEventID(kAEGetURL)
+        )
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.mainMenu = MainMenu.build()
         setUpStatusItem()
         HotKeyCenter.shared.onTrigger = { [weak self] action in self?.capture.perform(action) }
         let failed = HotKeyCenter.shared.apply(SettingsStore.shared.settings.shortcuts)
         Outputs.shared.openUploadSettings = { SettingsWindowController.shared.show(tab: .upload) }
-        NSAppleEventManager.shared().setEventHandler(
-            self, andSelector: #selector(handleURL(_:reply:)),
-            forEventClass: AEEventClass(kInternetEventClass), andEventID: AEEventID(kAEGetURL)
-        )
         SettingsStore.shared.$settings
             .map(\.shortcuts)
             .removeDuplicates()
@@ -40,6 +43,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case let .delayed(seconds): capture.delayed(seconds: seconds)
         case .openClipboard: capture.openClipboard()
         case .settings: SettingsWindowController.shared.show()
+        case let .agent(request): AgentService(capture: capture).handle(request)
         }
     }
 

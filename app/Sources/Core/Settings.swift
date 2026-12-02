@@ -111,9 +111,11 @@ enum URLCommand: Equatable {
     case delayed(seconds: Int)
     case openClipboard
     case settings
+    case agent(AgentRequest)
 
     static func parse(_ url: URL) -> URLCommand? {
         guard url.scheme?.lowercased() == "amazshot" else { return nil }
+        if url.host?.lowercased() == "agent" { return AgentRequest(url: url).map(URLCommand.agent) }
         let parts = ([url.host ?? ""] + url.pathComponents.filter { $0 != "/" }).map { $0.lowercased() }
         switch parts.first {
         case "capture", "grab":

@@ -5,6 +5,7 @@ final class CaptureController {
     private var session: SelectionSession?
     private var busy = false
     private var lastArea: (displayID: CGDirectDisplayID, rect: CGRect)?
+    private var agentCompletion: ((CapturedImage?) -> Void)?
     private var shutter: NSSound? = {
         let path = "/System/Library/Components/CoreAudio.component/Contents/SharedSupport/SystemSounds/system/Grab.aif"
         return NSSound(contentsOfFile: path, byReference: true)
@@ -37,14 +38,27 @@ final class CaptureController {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.countdown(n - 1) }
     }
 
-    func startSelection(_ mode: SelectionMode) {
-        guard session == nil, !busy, ScreenCapture.ensurePermission() else { return }
+    func selectArea(completion: @escaping (CapturedImage?) -> Void) {
+        guard agentCompletion == nil else { return completion(nil) }
+        agentCompletion = completion
+        if !startSelection(.area) { finishAgent(nil) }
+    }
+
+    private func finishAgent(_ capture: CapturedImage?) {
+        let completion = agentCompletion
+        agentCompletion = nil
+        completion?(capture)
+    }
+
+    @discardableResult
+    func startSelection(_ mode: SelectionMode) -> Bool {
+        guard session == nil, !busy, ScreenCapture.ensurePermission() else { return false }
         busy = true
         Task { @MainActor in
             defer { busy = false }
             do {
                 let frozen = try await ScreenCapture.freeze()
-                guard !frozen.isEmpty else { return }
+                guard !frozen.isEmpty else { return finishAgent(nil) }
                 let session = SelectionSession(frozen: frozen, mode: mode, settings: settings) { [weak self] result in
                     self?.session = nil
                     self?.finishSelection(result)
@@ -52,17 +66,19 @@ final class CaptureController {
                 self.session = session
                 session.show()
             } catch {
+                finishAgent(nil)
                 HUD.show("Capture failed: \(error.localizedDescription)", symbol: "exclamationmark.triangle.fill", duration: 3)
             }
         }
+        return true
     }
 
     private func finishSelection(_ result: SelectionResult?) {
-        guard let result else { return }
+        guard let result else { return finishAgent(nil) }
         switch result {
         case let .area(frozen, rect):
             let pixels = Geometry.pixelRect(forViewRect: rect, viewHeight: frozen.screen.frame.height, scale: frozen.scale)
-            guard let image = frozen.image.cropping(to: pixels) else { return }
+            guard let image = frozen.image.cropping(to: pixels) else { return finishAgent(nil) }
             lastArea = (frozen.displayID, rect)
             deliver(CapturedImage(image: image, scale: frozen.scale))
         case let .screen(frozen):
@@ -72,6 +88,7 @@ final class CaptureController {
                 do {
                     deliver(try await ScreenCapture.captureWindow(id: info.id, shadow: settings.windowShadow))
                 } catch {
+                    finishAgent(nil)
                     HUD.show("Window capture failed: \(error.localizedDescription)", symbol: "exclamationmark.triangle.fill", duration: 3)
                 }
             }
@@ -147,6 +164,7 @@ final class CaptureController {
         if settings.copyToClipboard { ImageOutput.copy(capture) }
         if settings.autoSave { _ = try? ImageOutput.save(capture, settings: settings) }
         ImageOutput.rememberLast(capture)
+        if agentCompletion != nil { return finishAgent(capture) }
         switch settings.afterCapture {
         case .editor: EditorWindowController.show(capture)
         case .thumbnail: ThumbnailManager.shared.show(capture)

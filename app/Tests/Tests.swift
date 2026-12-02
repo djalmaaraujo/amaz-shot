@@ -32,6 +32,9 @@ enum TestRunner {
         s3URLs()
         settingsCoding()
         urlCommands()
+        agentRequests()
+        cliParsing()
+        agentSkill()
         rendering()
         shadow()
         print("\(passes) passed, \(failures) failed")
@@ -247,6 +250,76 @@ enum TestRunner {
         expect(center.r > 250 && center.g < 5, "window pixels stay untouched")
         expectEqual(alpha(out, x: 0, y: 0), 0, "far corner stays transparent")
         expect(alpha(out, x: 130, y: 175) > 40, "shadow falls below the window")
+    }
+
+    static func agentRequests() {
+        var request = AgentRequest(action: .captureWindow)
+        request.token = "abc"
+        request.output = "/tmp/a b+c.png"
+        request.app = "Google Chrome"
+        request.shadow = true
+        request.copy = true
+        expectEqual(AgentRequest(url: request.url), request, "window request survives the URL round trip")
+        var rect = AgentRequest(action: .captureRect)
+        rect.rect = CGRect(x: 10, y: 20.5, width: 300, height: 200)
+        rect.displayID = 7
+        expectEqual(AgentRequest(url: rect.url), rect, "rect request survives the URL round trip")
+        expectEqual(rect.url.host, "agent", "agent host")
+        expect(AgentRequest(url: URL(string: "amazshot://agent/nope?token=x")!) == nil, "unknown action")
+        expect(AgentRequest(url: URL(string: "amazshot://capture/area")!) == nil, "not an agent url")
+        expectEqual(URLCommand.parse(rect.url), .agent(rect), "URLCommand routes agent urls")
+        expectEqual(AgentRequest.parseRect("1, 2,3,4"), CGRect(x: 1, y: 2, width: 3, height: 4), "rect with spaces")
+        expect(AgentRequest.parseRect("1,2,0,4") == nil, "zero width rect")
+        expect(AgentRequest.parseRect("1,2,3") == nil, "short rect")
+        let reply = AgentReply(token: "t", path: "/tmp/x.png", link: "https://x/y.png")
+        expectEqual(AgentReply(userInfo: reply.userInfo), reply, "reply round trip")
+        expectEqual(reply.output, "/tmp/x.png\nhttps://x/y.png", "reply output lines")
+        expect(AgentReply(userInfo: ["path": "x"]) == nil, "reply needs a token")
+    }
+
+    static func cliParsing() {
+        func request(_ args: [String]) -> AgentRequest? {
+            if case let .success(.request(r)) = CLI.parse(args) { return r }
+            return nil
+        }
+        func fails(_ args: [String]) -> Bool {
+            if case .failure = CLI.parse(args) { return true }
+            return false
+        }
+        expectEqual(CLI.parse([]), .success(.help), "no args shows help")
+        expectEqual(CLI.parse(["--version"]), .success(.version), "version flag")
+        expectEqual(request(["capture", "screen"])?.action, .captureScreen, "capture screen")
+        expectEqual(request(["capture", "screen", "--display", "3"])?.displayID, 3, "display id")
+        let window = request(["capture", "window", "--app", "Safari", "--shadow", "-o", "out.png", "--copy"])
+        expectEqual(window?.app, "Safari", "window app")
+        expect(window?.shadow == true && window?.copy == true, "window flags")
+        expectEqual(window?.output, "out.png", "output path")
+        expectEqual(request(["capture", "window", "--id", "42"])?.windowID, 42, "window id")
+        expectEqual(request(["capture", "rect", "0,0,800,600"])?.rect, CGRect(x: 0, y: 0, width: 800, height: 600), "rect")
+        expectEqual(request(["capture", "area"])?.action, .captureArea, "area")
+        expect(request(["capture", "area"])?.isInteractive == true, "area waits for a person")
+        expectEqual(request(["edit", "a.png"])?.input, "a.png", "edit file")
+        expect(request(["upload", "a.png", "--copy"])?.copy == true, "upload copy")
+        expectEqual(request(["windows"])?.action, .windows, "windows")
+        expectEqual(CLI.parse(["skill", "install"]), .success(.installSkill(directory: nil)), "skill install")
+        expectEqual(CLI.parse(["skill", "install", "--dir", "/x"]), .success(.installSkill(directory: "/x")), "skill install dir")
+        expectEqual(CLI.parse(["skill", "print"]), .success(.printSkill), "skill print")
+        expect(fails(["capture"]), "capture needs a target")
+        expect(fails(["capture", "rect"]), "rect needs a spec")
+        expect(fails(["capture", "screen", "--app", "x"]), "--app only for windows")
+        expect(fails(["capture", "window", "--id", "abc"]), "window id must be a number")
+        expect(fails(["capture", "screen", "-o"]), "output needs a value")
+        expect(fails(["edit"]), "edit needs a file")
+        expect(fails(["edit", "a", "b"]), "edit takes one file")
+        expect(fails(["bogus"]), "unknown command")
+    }
+
+    static func agentSkill() {
+        let md = AgentSkill.markdown
+        expect(md.hasPrefix("---\nname: amazshot\ndescription: "), "skill starts with frontmatter")
+        for action in ["capture screen", "capture window", "capture rect", "capture area", "windows", "edit", "pin", "upload"] {
+            expect(md.contains("amazshot \(action)"), "skill documents \(action)")
+        }
     }
 
     static func alpha(_ image: CGImage, x: Int, y: Int) -> Int {

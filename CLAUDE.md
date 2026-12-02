@@ -21,6 +21,13 @@ annotation editor, and uploads to an S3-compatible bucket. No Xcode project:
   ScreenCaptureKit image; `EditorWindow`/`CanvasView`/`EditorModel` are the editor;
   `Thumbnail`, `PinWindow`, `HUD` are floating panels; `Outputs` is the single place
   for copy/save/pin/upload/edit.
+- **The `amazshot` command is the app binary itself.** `Main.swift` sees CLI
+  arguments and runs `CLIClient` before `NSApplication` exists. The client sends
+  `amazshot://agent/<action>?token=…` to its own bundle with `open -g -a`, and
+  `AgentService` (inside the app) answers on the distributed notification
+  `com.djalma.amazshot.agent.reply`. Captures run in the app, so only the app
+  needs Screen Recording. Never touch `NSApplication`/`NSWorkspace` in the CLI
+  path: LaunchServices would treat the CLI process as the running app.
 - Annotation coordinates are image **points**, top-left origin. `CanvasView` and the
   export context are both y-down, so `Renderer` draws the same either way.
 
@@ -43,7 +50,9 @@ Ships as a Homebrew cask in a **separate repo**:
    Build releases with the default ad-hoc identity (no `AMAZSHOT_SIGN_IDENTITY`).
 2. Tag + push, then `gh release create vX.Y.Z app/build/Amazshot.app.zip --title vX.Y.Z --notes "..."`.
 3. **Update the tap**: `version`, `sha256` in `Casks/amaz-shot.rb`. Commit + push there.
-4. Verify: `brew update; brew upgrade --cask amaz-shot; defaults read /Applications/Amazshot.app/Contents/Info.plist CFBundleShortVersionString`.
+   The cask's `binary` stanza links `amazshot` to the app's executable.
+4. Add the release to `CHANGELOG.md` and to `docs/changelog.html`.
+5. Verify: `brew update; brew upgrade --cask amaz-shot; defaults read /Applications/Amazshot.app/Contents/Info.plist CFBundleShortVersionString`.
 
 ## Verifying UI changes
 
@@ -75,4 +84,7 @@ Screen Recording works from the terminal here, so:
   relative size got weak enough after a crop to read the text back.
 - **Clicking a non-activating panel leaves another app frontmost**, so keyboard
   shortcuts go there. Pins are regular panels that activate the app on click.
+- **The URL handler must be registered in `applicationWillFinishLaunching`.** In
+  `didFinishLaunching` the URL that launched the app is already gone, and a cold
+  `amazshot capture …` times out.
 - **Plain-HTTP uploads need `NSAllowsLocalNetworking`** (self-hosted MinIO on the LAN).
