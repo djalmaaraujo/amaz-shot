@@ -1,0 +1,80 @@
+import Combine
+import Foundation
+import Security
+
+final class SettingsStore: ObservableObject {
+    static let shared = SettingsStore()
+
+    private static let key = "settings.v1"
+    private static let recentUploadsKey = "recentUploads.v1"
+
+    @Published var settings: AppSettings {
+        didSet { if settings != oldValue { save() } }
+    }
+
+    @Published private(set) var recentUploads: [String]
+
+    private init() {
+        let defaults = UserDefaults.standard
+        if let data = defaults.data(forKey: Self.key), let decoded = try? JSONDecoder().decode(AppSettings.self, from: data) {
+            settings = decoded
+        } else {
+            settings = AppSettings()
+        }
+        recentUploads = defaults.stringArray(forKey: Self.recentUploadsKey) ?? []
+    }
+
+    private func save() {
+        guard let data = try? JSONEncoder().encode(settings) else { return }
+        UserDefaults.standard.set(data, forKey: Self.key)
+    }
+
+    func addRecentUpload(_ url: URL) {
+        recentUploads = Array(([url.absoluteString] + recentUploads.filter { $0 != url.absoluteString }).prefix(10))
+        UserDefaults.standard.set(recentUploads, forKey: Self.recentUploadsKey)
+    }
+
+    func clearRecentUploads() {
+        recentUploads = []
+        UserDefaults.standard.removeObject(forKey: Self.recentUploadsKey)
+    }
+
+    var s3Secret: String {
+        get { Keychain.get(account: "s3-secret") ?? "" }
+        set {
+            if newValue.isEmpty { Keychain.delete(account: "s3-secret") } else { Keychain.set(newValue, account: "s3-secret") }
+            objectWillChange.send()
+        }
+    }
+}
+
+enum Keychain {
+    static let service = "com.djalma.amazshot"
+
+    private static func query(_ account: String) -> [String: Any] {
+        [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: account]
+    }
+
+    static func get(account: String) -> String? {
+        var q = query(account)
+        q[kSecReturnData as String] = true
+        q[kSecMatchLimit as String] = kSecMatchLimitOne
+        var out: AnyObject?
+        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let data = out as? Data else { return nil }
+        return String(data: data, encoding: .utf8)
+    }
+
+    static func set(_ value: String, account: String) {
+        let data = Data(value.utf8)
+        let status = SecItemUpdate(query(account) as CFDictionary, [kSecValueData as String: data] as CFDictionary)
+        if status == errSecItemNotFound {
+            var q = query(account)
+            q[kSecValueData as String] = data
+            SecItemAdd(q as CFDictionary, nil)
+        }
+    }
+
+    static func delete(account: String) {
+        SecItemDelete(query(account) as CFDictionary)
+    }
+}

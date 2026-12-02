@@ -1,0 +1,32 @@
+struct History<State> {
+    private(set) var undoStack: [State] = []
+    private(set) var redoStack: [State] = []
+    let limit: Int
+
+    init(limit: Int = 100) { self.limit = limit }
+
+    var canUndo: Bool { !undoStack.isEmpty }
+    var canRedo: Bool { !redoStack.isEmpty }
+
+    mutating func record(_ state: State) {
+        undoStack.append(state)
+        if undoStack.count > limit { undoStack.removeFirst(undoStack.count - limit) }
+        redoStack.removeAll()
+    }
+
+    mutating func discardLast() {
+        _ = undoStack.popLast()
+    }
+
+    mutating func undo(current: State) -> State? {
+        guard let previous = undoStack.popLast() else { return nil }
+        redoStack.append(current)
+        return previous
+    }
+
+    mutating func redo(current: State) -> State? {
+        guard let next = redoStack.popLast() else { return nil }
+        undoStack.append(current)
+        return next
+    }
+}

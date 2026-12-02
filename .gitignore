@@ -1,0 +1,5 @@
+app/build/
+.DS_Store
+*.xcuserstate
+plans/
+CLAUDE.local.md

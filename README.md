@@ -1,0 +1,142 @@
+<p align="center">
+  <img src="assets/logo.svg" alt="Amazshot" width="480">
+</p>
+
+<p align="center">
+  <a href="https://djalmaaraujo.github.io/amaz-shot/">djalmaaraujo.github.io/amaz-shot</a>
+</p>
+
+<p align="center">
+  <strong>Capture, annotate and share screenshots from the menu bar.</strong><br>
+  A native macOS app. Free, open source, no account, no server of its own.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/native-swift-22d3ee?style=flat-square" alt="native swift">
+  <img src="https://img.shields.io/badge/dependencies-zero-6366f1?style=flat-square" alt="zero dependencies">
+  <img src="https://img.shields.io/badge/macOS-14%2B-38bdf8?style=flat-square" alt="macOS 14 or later">
+  <img src="https://img.shields.io/badge/license-MIT-94a3b8?style=flat-square" alt="MIT license">
+</p>
+
+<p align="center">
+  <img src="assets/screenshot-editor.png" alt="Amazshot editor with an arrow, a rectangle, numbered steps, pixelated text and a text label on a screenshot" width="760">
+</p>
+
+---
+
+## What it does
+
+Press <kbd>⇧⌘2</kbd>. The screen freezes, crosshair lines follow the cursor and a magnifier shows the pixels under it. Drag an area: the rest of the screen dims and the size shows under the selection. Let go and the capture lands on your clipboard.
+
+Then pick what happens next in Settings: a thumbnail that slides in at the corner and leaves after a few seconds, or the editor straight away.
+
+<p align="center">
+  <img src="assets/screenshot-select.png" alt="Area selection over a dimmed screen, with the selection size and a pixel magnifier showing the color under the cursor" width="640">
+</p>
+
+**Capture**
+
+- **Area** <kbd>⇧⌘2</kbd>: the screen freezes first, so menus and hover states stay put. Shift keeps the selection square. Arrow keys move the cursor 1 pt (Shift: 10 pt).
+- **Window** <kbd>⇧⌘6</kbd>, or click a window while selecting an area. The window comes out pixel-perfect with its rounded corners and a soft shadow.
+- **Fullscreen** <kbd>⇧⌘1</kbd>, on the screen under the cursor. Enter does the same while selecting.
+- **Delayed** area capture with a countdown, **repeat last area**, **open from the clipboard**, **open a file** and **restore the last capture**.
+- Space switches between area and window mode while selecting. Esc or a right-click cancels.
+
+**Annotate**
+
+Arrow, text, rectangle, oval, pencil, highlighter, pixelate, numbered steps, spotlight and crop. Every tool has a one-letter shortcut (A, T, R, O, P, H, B, N, S, C, V to select). Move, resize, recolor, Option-drag to duplicate, undo and redo everything. Tab copies the hex color under the cursor. Pinch or ⌘= / ⌘- to zoom.
+
+**Share**
+
+- Copy (<kbd>⌘C</kbd>), save (<kbd>⌘S</kbd>) or save as. Files are Retina-aware PNGs named from a template you control.
+- Pin (<kbd>⌘P</kbd>) a capture as a floating window above everything. Pinch to resize, scroll to fade it.
+- Drag the thumbnail into Slack, Finder, a browser — anything that takes a file.
+- Upload (<kbd>⌘U</kbd>) to **your own S3 bucket** or any S3-compatible service: AWS S3, Cloudflare R2, Backblaze B2, DigitalOcean Spaces, Wasabi, MinIO. The link goes to your clipboard and into a Recent Uploads menu.
+
+**Automate**
+
+Every capture is also a link, so Raycast, Alfred, Shortcuts or a shell script can drive it:
+
+```bash
+open "amazshot://capture/area"       # also: fullscreen, window, repeat
+open "amazshot://capture/delayed/5"  # area capture after 5 seconds
+open "amazshot://open/clipboard"     # edit the image on the clipboard
+open "amazshot://settings"
+```
+
+<p align="center">
+  <img src="assets/screenshot-menu.png" alt="Amazshot menu bar menu" width="240">
+</p>
+
+## Install
+
+### Homebrew (recommended)
+
+```bash
+brew install djalmaaraujo/tap/amaz-shot
+```
+
+### Build from source
+
+```bash
+git clone https://github.com/djalmaaraujo/amaz-shot.git
+cd amaz-shot/app
+./build.sh
+```
+
+Compiles, packages `Amazshot.app`, signs it and opens it. Drag `build/Amazshot.app` into `/Applications` to keep it.
+
+### First run
+
+macOS asks for **Screen & System Audio Recording** access the first time you capture. Turn on Amazshot in System Settings → Privacy & Security, then quit and reopen it. The app is ad-hoc signed, so after an update macOS may ask again.
+
+## Uploads
+
+Open Settings → Upload and fill in the bucket. Leave **Endpoint** empty for AWS. For Cloudflare R2 use `<account>.r2.cloudflarestorage.com` with region `auto`. For MinIO and most self-hosted servers turn on path-style URLs.
+
+The secret key lives in your Keychain, not in a settings file. Requests are signed with AWS Signature V4, written from scratch with CryptoKit — no SDK. **Test connection** writes a small file and deletes it, so you know the keys work before your first real upload.
+
+If your bucket sits behind a CDN or a custom domain, put it in **Public base URL** and that's the link you get.
+
+## How it works
+
+```
+hotkey (Carbon) ──► ScreenCaptureKit freezes every display
+                          │
+                    overlay window per screen
+                    crosshair · magnifier · dim outside selection
+                          │
+                    crop the frozen image (Retina pixels)
+                          │
+          clipboard ◄─────┼─────► thumbnail or editor
+                          │
+                 editor: annotations stay editable objects
+                 until export renders them onto the pixels
+```
+
+Captures come from ScreenCaptureKit, so nothing leaves the machine unless you press Upload. Annotations are plain value types drawn with Core Graphics, the same code renders the canvas on screen and the exported PNG. Pixelate is a Core Image filter with a 10 pt block, strong enough that text under it can't be read back.
+
+## Dependencies
+
+**Runtime:** macOS 14 or later, Apple silicon. Nothing else.
+
+**Build only:** Xcode Command Line Tools (`xcode-select --install`) for `swiftc`.
+
+No Swift packages, no CocoaPods, nothing vendored. SwiftUI, AppKit, ScreenCaptureKit, Core Image and CryptoKit all ship with macOS.
+
+## Development
+
+```bash
+cd app
+./test.sh               # logic tests: geometry, annotations, rendering, SigV4, settings
+./build.sh              # build and launch
+swift make_icon.swift   # regenerate AppIcon.icns and the menu bar mark
+```
+
+## Privacy
+
+No analytics, no telemetry, no account. Captures stay on your Mac. The only network call is the upload you ask for, straight to the bucket you configured.
+
+## License
+
+MIT © Djalma Araujo

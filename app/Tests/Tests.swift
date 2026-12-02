@@ -1,0 +1,265 @@
+import CoreGraphics
+import Foundation
+
+@main
+enum TestRunner {
+    static var failures = 0
+    static var passes = 0
+
+    static func expect(_ condition: @autoclosure () -> Bool, _ message: String, file: String = #file, line: Int = #line) {
+        if condition() {
+            passes += 1
+        } else {
+            failures += 1
+            print("FAIL \(URL(fileURLWithPath: file).lastPathComponent):\(line) \(message)")
+        }
+    }
+
+    static func expectEqual<T: Equatable>(_ a: T, _ b: T, _ message: String = "", file: String = #file, line: Int = #line) {
+        expect(a == b, "\(message) expected \(b), got \(a)", file: file, line: line)
+    }
+
+    static func close(_ a: CGFloat, _ b: CGFloat, _ eps: CGFloat = 0.001) -> Bool { abs(a - b) < eps }
+
+    static func main() {
+        geometry()
+        colors()
+        keyCombos()
+        filenames()
+        history()
+        annotations()
+        sigV4()
+        s3URLs()
+        settingsCoding()
+        urlCommands()
+        rendering()
+        shadow()
+        print("\(passes) passed, \(failures) failed")
+        exit(failures == 0 ? 0 : 1)
+    }
+
+    static func geometry() {
+        expectEqual(Geometry.rect(from: CGPoint(x: 10, y: 10), to: CGPoint(x: 2, y: 4)), CGRect(x: 2, y: 4, width: 8, height: 6), "rect normalizes")
+        expectEqual(Geometry.rect(from: .zero, to: CGPoint(x: -5, y: 10), square: true), CGRect(x: -10, y: 0, width: 10, height: 10), "square keeps direction")
+        expectEqual(
+            Geometry.pixelRect(forViewRect: CGRect(x: 10, y: 20, width: 100, height: 50), viewHeight: 900, scale: 2),
+            CGRect(x: 20, y: 1660, width: 200, height: 100), "view rect flips to top-left pixels"
+        )
+        expectEqual(
+            Geometry.pixelRect(forImagePointRect: CGRect(x: -5, y: 10, width: 100, height: 100), scale: 2, imagePixelSize: CGSize(width: 150, height: 150)),
+            CGRect(x: 0, y: 20, width: 150, height: 130), "crop clamps to image"
+        )
+        expectEqual(Geometry.cocoaRect(fromQuartz: CGRect(x: 0, y: 0, width: 100, height: 40), primaryScreenHeight: 1000), CGRect(x: 0, y: 960, width: 100, height: 40), "quartz to cocoa")
+        expect(close(Geometry.fitZoom(content: CGSize(width: 2000, height: 1000), viewport: CGSize(width: 1048, height: 800)), 0.5), "fit zoom shrinks")
+        expectEqual(Geometry.fitZoom(content: CGSize(width: 100, height: 100), viewport: CGSize(width: 1000, height: 800)), 1, "fit never enlarges")
+        let snapped = Geometry.snapAngle(from: .zero, to: CGPoint(x: 10, y: 1))
+        expect(close(snapped.y, 0) && close(snapped.x, hypot(10, 1)), "snaps to horizontal")
+        expect(close(Geometry.distance(from: CGPoint(x: 5, y: 3), toSegment: .zero, CGPoint(x: 10, y: 0)), 3), "segment distance")
+        expect(close(Geometry.distance(from: CGPoint(x: -3, y: 4), toSegment: .zero, CGPoint(x: 10, y: 0)), 5), "segment distance clamps to end")
+    }
+
+    static func colors() {
+        expectEqual(RGBA(hex: "#14191F")?.hex, "#14191F", "hex roundtrip")
+        expectEqual(RGBA(hex: "22d3ee")?.hex, "#22D3EE", "hex without hash")
+        expect(RGBA(hex: "#12") == nil, "invalid hex")
+        expect(RGBA(hex: "#FFFFFF")!.isLight, "white is light")
+        expect(!RGBA(hex: "#0F172A")!.isLight, "navy is dark")
+        expectEqual(RGBA(bytes: 255, 0, 128).hex, "#FF0080", "bytes init")
+    }
+
+    static func keyCombos() {
+        let area = AppSettings.defaultShortcuts[.area]!
+        expectEqual(area.displayString, "⇧⌘2", "default area combo")
+        expectEqual(KeyCombo(keyCode: 0x00, modifiers: KeyCombo.control | KeyCombo.option).displayString, "⌃⌥A", "modifier order")
+        expect(!KeyCombo(keyCode: 0x00, modifiers: KeyCombo.shift).isValidGlobalShortcut, "shift alone is not enough")
+        expect(KeyCombo(keyCode: 0x78, modifiers: 0).isValidGlobalShortcut, "bare function key is fine")
+        expectEqual(KeyCombo.keyName(0x31), "Space", "space name")
+    }
+
+    static func filenames() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "UTC")!
+        let date = Date(timeIntervalSince1970: 1_764_700_245)
+        expectEqual(Filename.render(Filename.defaultTemplate, date: date, calendar: cal), "Amazshot 2025-12-02 at 18.30.45", "default template")
+        expectEqual(Filename.render("{yyyy}/{MM}:x", date: date, calendar: cal), "2025-12-x", "slashes and colons sanitized")
+        expectEqual(Filename.render("   ", date: date, calendar: cal), "Amazshot 2025-12-02 at 18.30.45", "blank falls back")
+        expectEqual(Filename.uploadKey(prefix: "/shots/", date: date, random: "abc", calendar: cal), "shots/20251202-183045-abc.png", "upload key")
+        expectEqual(Filename.uploadKey(prefix: "", date: date, random: "abc", calendar: cal), "20251202-183045-abc.png", "upload key without prefix")
+        let taken: Set<String> = ["/tmp/a.png", "/tmp/a (2).png"]
+        let url = Filename.uniqueURL(in: URL(fileURLWithPath: "/tmp"), base: "a", ext: "png") { taken.contains($0.path) }
+        expectEqual(url.lastPathComponent, "a (3).png", "unique name")
+        expectEqual(Filename.randomID().count, 8, "random id length")
+    }
+
+    static func history() {
+        var h = History<Int>(limit: 3)
+        h.record(1); h.record(2); h.record(3); h.record(4)
+        expectEqual(h.undoStack, [2, 3, 4], "history limit")
+        expectEqual(h.undo(current: 5), 4, "undo returns previous")
+        expectEqual(h.redo(current: 4), 5, "redo returns next")
+        h.record(9)
+        expect(!h.canRedo, "record clears redo")
+        h.record(10)
+        h.discardLast()
+        expectEqual(h.undoStack.last, 9, "discard drops the newest entry")
+        var empty = History<Int>()
+        expect(empty.undo(current: 1) == nil, "undo on empty")
+    }
+
+    static func annotations() {
+        var rect = Annotation(kind: .rectangle, points: [CGPoint(x: 50, y: 50), CGPoint(x: 10, y: 20)], color: .red, lineWidth: 4)
+        expectEqual(rect.rect, CGRect(x: 10, y: 20, width: 40, height: 30), "rect from points")
+        expect(rect.hitTest(CGPoint(x: 30, y: 30)), "rect hit inside")
+        expect(!rect.hitTest(CGPoint(x: 100, y: 100)), "rect miss")
+        rect.moveHandle(2, to: CGPoint(x: 80, y: 90))
+        expectEqual(rect.rect, CGRect(x: 10, y: 20, width: 70, height: 70), "bottom-right handle keeps top-left")
+        rect.translate(dx: 5, dy: -5)
+        expectEqual(rect.rect.origin, CGPoint(x: 15, y: 15), "translate")
+
+        var arrow = Annotation(kind: .arrow, points: [.zero, CGPoint(x: 100, y: 0)], color: .red, lineWidth: 4)
+        expect(arrow.hitTest(CGPoint(x: 50, y: 3)), "arrow hit near shaft")
+        expect(!arrow.hitTest(CGPoint(x: 50, y: 30)), "arrow miss")
+        arrow.moveHandle(1, to: CGPoint(x: 0, y: 100))
+        expectEqual(arrow.points[1], CGPoint(x: 0, y: 100), "arrow handle moves end")
+        expect(Annotation(kind: .arrow, points: [.zero, CGPoint(x: 1, y: 1)], color: .red, lineWidth: 4).isDegenerate, "tiny arrow is degenerate")
+
+        let counter = Annotation(kind: .counter, points: [CGPoint(x: 100, y: 100)], color: .red, lineWidth: 4, number: 3)
+        expect(counter.hitTest(CGPoint(x: 105, y: 105)), "counter hit")
+        expectEqual(AnnotationList.nextCounterNumber(in: [counter, rect]), 4, "next counter")
+        expectEqual(AnnotationList.nextCounterNumber(in: []), 1, "first counter")
+
+        let text = Annotation(kind: .text, points: [CGPoint(x: 10, y: 10)], color: .red, lineWidth: 4, text: "Hello\nworld")
+        expect(text.bounds.height > text.fontSize * 2, "two lines are taller than two font sizes")
+        expect(text.hitTest(CGPoint(x: 15, y: 15)), "text hit")
+        expect(Annotation(kind: .text, points: [.zero], color: .red, lineWidth: 4, text: "  ").isDegenerate, "blank text is degenerate")
+
+        let pencil = Annotation(kind: .pencil, points: [.zero, CGPoint(x: 10, y: 0), CGPoint(x: 10, y: 10)], color: .red, lineWidth: 4)
+        expect(pencil.hitTest(CGPoint(x: 11, y: 5)), "pencil hit second segment")
+
+        expectEqual(AnnotationList.topmost(at: CGPoint(x: 100, y: 100), in: [rect, counter])?.kind, .counter, "topmost wins")
+        expectEqual(AnnotationList.cropped([counter], to: CGRect(x: 40, y: 50, width: 10, height: 10))[0].points[0], CGPoint(x: 60, y: 50), "crop shifts annotations")
+        expectEqual(Tool.forShortcut("A"), .arrow, "tool shortcut case-insensitive")
+    }
+
+    static func sigV4() {
+        let signer = S3Signer(accessKeyID: "AKIAIOSFODNN7EXAMPLE", secretAccessKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY", region: "us-east-1")
+        let date = Date(timeIntervalSince1970: 1_369_353_600)
+        let headers = signer.signedHeaders(
+            method: "GET",
+            url: URL(string: "https://examplebucket.s3.amazonaws.com/test.txt")!,
+            headers: ["Range": "bytes=0-9"],
+            payloadHash: S3Signer.emptyPayloadHash,
+            date: date
+        )
+        let auth = headers["Authorization"] ?? ""
+        expect(auth.contains("Credential=AKIAIOSFODNN7EXAMPLE/20130524/us-east-1/s3/aws4_request"), "credential scope: \(auth)")
+        expect(auth.contains("SignedHeaders=host;range;x-amz-content-sha256;x-amz-date"), "signed headers: \(auth)")
+        expect(auth.hasSuffix("Signature=f0e8bdb87c964420e857bd35b5d6ed310bd44f0170aba48dd91039c6036bdb41"), "AWS GET example signature: \(auth)")
+        expectEqual(headers["x-amz-date"], "20130524T000000Z", "amz date")
+        expectEqual(S3Signer.encodePath("a b/ç+x.png"), "a%20b/%C3%A7%2Bx.png", "path encoding keeps slashes")
+        expectEqual(S3Signer.hostHeader(URL(string: "http://localhost:9000/x")!), "localhost:9000", "host keeps custom port")
+        expectEqual(S3Signer.canonicalQuery(URL(string: "https://h/x?b=2&a=1&a=0")!), "a=0&a=1&b=2", "canonical query sorted")
+    }
+
+    static func s3URLs() {
+        var c = S3Config()
+        c.bucket = "shots"
+        c.region = "eu-west-1"
+        expectEqual(c.objectURL(key: "a/b.png")?.absoluteString, "https://shots.s3.eu-west-1.amazonaws.com/a/b.png", "aws virtual host")
+        c.pathStyle = true
+        expectEqual(c.objectURL(key: "b.png")?.absoluteString, "https://s3.eu-west-1.amazonaws.com/shots/b.png", "aws path style")
+        c.endpoint = "http://127.0.0.1:9000/"
+        expectEqual(c.objectURL(key: "b.png")?.absoluteString, "http://127.0.0.1:9000/shots/b.png", "custom endpoint path style")
+        c.pathStyle = false
+        c.endpoint = "acct.r2.cloudflarestorage.com"
+        expectEqual(c.objectURL(key: "b.png")?.absoluteString, "https://shots.acct.r2.cloudflarestorage.com/b.png", "custom endpoint virtual host")
+        expectEqual(c.publicURL(key: "b.png")?.absoluteString, c.objectURL(key: "b.png")?.absoluteString, "public url falls back to object url")
+        c.publicBaseURL = "cdn.example.com/"
+        expectEqual(c.publicURL(key: "x/b.png")?.absoluteString, "https://cdn.example.com/x/b.png", "public base url")
+        expect(!S3Config().isComplete, "empty config incomplete")
+    }
+
+    static func settingsCoding() {
+        var s = AppSettings()
+        s.afterCapture = .editor
+        s.shortcuts[.delayedArea] = KeyCombo(keyCode: 0x02, modifiers: KeyCombo.command | KeyCombo.option)
+        s.s3.bucket = "b"
+        let data = try! JSONEncoder().encode(s)
+        let back = try! JSONDecoder().decode(AppSettings.self, from: data)
+        expectEqual(back, s, "settings roundtrip")
+        let partial = try! JSONDecoder().decode(AppSettings.self, from: Data(#"{"afterCapture":"editor","s3":{"bucket":"x"},"unknown":1}"#.utf8))
+        expectEqual(partial.afterCapture, .editor, "partial keeps known key")
+        expectEqual(partial.shortcuts, AppSettings.defaultShortcuts, "partial uses default shortcuts")
+        expectEqual(partial.s3.region, "us-east-1", "partial s3 default region")
+        let bogus = try! JSONDecoder().decode(AppSettings.self, from: Data(#"{"afterCapture":"nope","shortcuts":{"area":{"keyCode":1,"modifiers":256},"ghost":{"keyCode":2,"modifiers":256}}}"#.utf8))
+        expectEqual(bogus.afterCapture, .thumbnail, "unknown enum falls back")
+        expectEqual(bogus.shortcuts.count, 1, "unknown shortcut dropped")
+        expectEqual(s.conflictingAction(for: AppSettings.defaultShortcuts[.area]!, excluding: .window), .area, "conflict found")
+        expectEqual(CaptureAction.forHotKeyID(CaptureAction.window.hotKeyID), .window, "hotkey id roundtrip")
+    }
+
+    static func urlCommands() {
+        expectEqual(URLCommand.parse(URL(string: "amazshot://capture/area")!), .capture(.area), "capture area")
+        expectEqual(URLCommand.parse(URL(string: "amazshot://grab/fullscreen")!), .capture(.fullscreen), "grab alias")
+        expectEqual(URLCommand.parse(URL(string: "amazshot://capture/delayed/5")!), .delayed(seconds: 5), "delayed seconds")
+        expectEqual(URLCommand.parse(URL(string: "amazshot://capture/delayed")!), .capture(.delayedArea), "delayed default")
+        expectEqual(URLCommand.parse(URL(string: "amazshot://open/clipboard")!), .openClipboard, "open clipboard")
+        expectEqual(URLCommand.parse(URL(string: "amazshot://settings")!), .settings, "settings")
+        expect(URLCommand.parse(URL(string: "other://capture/area")!) == nil, "wrong scheme")
+        expect(URLCommand.parse(URL(string: "amazshot://capture/nope")!) == nil, "unknown capture")
+    }
+
+    static func rendering() {
+        let ctx = CGContext(data: nil, width: 40, height: 20, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        ctx.setFillColor(CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1))
+        ctx.fill(CGRect(x: 0, y: 0, width: 40, height: 20))
+        let base = ctx.makeImage()!
+        let highlight = Annotation(kind: .rectangle, points: [CGPoint(x: 2, y: 2), CGPoint(x: 18, y: 8)], color: RGBA(hex: "#0000FF")!, lineWidth: 2)
+        let out = Renderer.export(image: base, scale: 2, annotations: [highlight])!
+        expectEqual(out.width, 40, "export keeps pixel width")
+        expectEqual(out.height, 20, "export keeps pixel height")
+        let pixel = samplePixel(out, x: 4, y: 10)
+        expect(pixel.b > 200 && pixel.r < 80, "left border of rect lands at the top-left in pixels (got \(pixel))")
+        let untouched = samplePixel(out, x: 39, y: 19)
+        expect(untouched.r > 240 && untouched.g > 240, "far corner stays white")
+        expect(Renderer.pixelated(base, scale: 2) != nil, "pixelate works")
+        let stripes = CGContext(data: nil, width: 80, height: 80, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        for x in 0..<80 {
+            let v = CGFloat(x) / 80
+            stripes.setFillColor(CGColor(srgbRed: v, green: v, blue: v, alpha: 1))
+            stripes.fill(CGRect(x: x, y: 0, width: 1, height: 80))
+        }
+        let blurred = Renderer.export(image: stripes.makeImage()!, scale: 2, annotations: [
+            Annotation(kind: .blur, points: [.zero, CGPoint(x: 40, y: 40)], color: .red, lineWidth: 4)
+        ])!
+        let a = samplePixel(blurred, x: 1, y: 2), b = samplePixel(blurred, x: 18, y: 2)
+        expect(a == b, "a 10 pt block at 2x spans 20 px (got \(a) vs \(b))")
+    }
+
+    static func shadow() {
+        let ctx = CGContext(data: nil, width: 100, height: 60, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        ctx.setFillColor(CGColor(srgbRed: 1, green: 0, blue: 0, alpha: 1))
+        ctx.fill(CGRect(x: 0, y: 0, width: 100, height: 60))
+        let out = Renderer.addingShadow(to: ctx.makeImage()!, scale: 2)!
+        expectEqual(out.width, 260, "shadow pads 40 pt each side at 2x")
+        expectEqual(out.height, 220, "shadow pads height")
+        let center = samplePixel(out, x: 130, y: 110)
+        expect(center.r > 250 && center.g < 5, "window pixels stay untouched")
+        expectEqual(alpha(out, x: 0, y: 0), 0, "far corner stays transparent")
+        expect(alpha(out, x: 130, y: 175) > 40, "shadow falls below the window")
+    }
+
+    static func alpha(_ image: CGImage, x: Int, y: Int) -> Int {
+        var data = [UInt8](repeating: 0, count: 4)
+        let ctx = CGContext(data: &data, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        ctx.draw(image, in: CGRect(x: -x, y: y - image.height + 1, width: image.width, height: image.height))
+        return Int(data[3])
+    }
+
+    static func samplePixel(_ image: CGImage, x: Int, y: Int) -> (r: Int, g: Int, b: Int) {
+        var data = [UInt8](repeating: 0, count: 4)
+        let ctx = CGContext(data: &data, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        ctx.draw(image, in: CGRect(x: -x, y: y - image.height + 1, width: image.width, height: image.height))
+        return (Int(data[0]), Int(data[1]), Int(data[2]))
+    }
+}
