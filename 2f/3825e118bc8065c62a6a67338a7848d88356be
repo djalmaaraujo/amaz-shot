@@ -1,0 +1,26 @@
+app/Info.plist
+  s_eff66fbd11d5a1::t_69e3698584e39c 18,31
+app/Sources/App/CLIClient.swift
+  s_eff66fbd11d5a1::t_69e3698584e39c 25,30-35
+  s_eff66fbd11d5a1::t_6295cabda801c5 36-37
+CHANGELOG.md
+  s_eff66fbd11d5a1::t_3860638e142d1d 3-7
+docs/changelog.html
+  s_eff66fbd11d5a1::t_619ccb6df7dab2 37-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2f3825e118bc8065c62a6a67338a7848d88356be",
+  "prompts": {},
+  "sessions": {
+    "s_eff66fbd11d5a1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1e6c2aef-a994-4b7c-b7c0-26460337a3da",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Djalma Araujo <djalma.araujo@gmail.com>"
+    }
+  }
+}
