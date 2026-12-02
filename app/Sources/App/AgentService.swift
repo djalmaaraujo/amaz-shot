@@ -6,6 +6,10 @@ struct AgentService {
     let capture: CaptureController
 
     func handle(_ request: AgentRequest) {
+        guard AgentKey.matches(request.key, AgentKeyStore.load()) else {
+            NSLog("Amazshot: ignored an agent link without a valid key")
+            return
+        }
         Task { @MainActor in
             let reply: AgentReply
             do {
@@ -60,7 +64,7 @@ struct AgentService {
     private func captureImage(_ request: AgentRequest) async throws -> CapturedImage {
         switch request.action {
         case .captureScreen:
-            let screen = request.displayID.flatMap { id in NSScreen.screens.first { $0.displayID == id } } ?? NSScreen.screens.first
+            let screen = request.displayID.map { id in NSScreen.screens.first { $0.displayID == id } } ?? NSScreen.screens.first
             guard let screen else { throw AgentError("No display with id \(request.displayID ?? 0). Run 'amazshot displays'.") }
             guard let frozen = try await ScreenCapture.freeze(screens: [screen]).first else { throw CaptureError.noDisplay }
             return CapturedImage(image: frozen.image, scale: frozen.scale)
@@ -174,4 +178,24 @@ struct AgentError: LocalizedError {
     let message: String
     init(_ message: String) { self.message = message }
     var errorDescription: String? { message }
+}
+
+enum AgentKeyStore {
+    static var url: URL {
+        FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/Application Support/Amazshot/agent.key")
+    }
+
+    static func load() -> String {
+        if let existing = try? String(contentsOf: url, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines),
+           AgentKey.isValid(existing) {
+            return existing
+        }
+        let key = (0..<48).map { _ in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".randomElement()! }
+        let text = String(key)
+        let folder = url.deletingLastPathComponent()
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        FileManager.default.createFile(atPath: url.path, contents: Data(text.utf8), attributes: [.posixPermissions: 0o600])
+        return (try? String(contentsOf: url, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)) ?? text
+    }
 }

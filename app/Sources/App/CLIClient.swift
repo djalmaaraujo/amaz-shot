@@ -44,6 +44,7 @@ enum CLIClient {
     private static func resolved(_ request: AgentRequest) -> AgentRequest {
         var request = request
         request.token = UUID().uuidString
+        request.key = AgentKeyStore.load()
         request.output = request.output.map(absolute)
         request.input = request.input.map(absolute)
         if let input = request.input, !FileManager.default.fileExists(atPath: input) {

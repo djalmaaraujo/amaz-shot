@@ -16,6 +16,7 @@ enum AgentAction: String, Equatable, CaseIterable {
 struct AgentRequest: Equatable {
     var action: AgentAction
     var token: String = ""
+    var key: String = ""
     var output: String?
     var input: String?
     var app: String?
@@ -34,7 +35,7 @@ struct AgentRequest: Equatable {
         components.scheme = "amazshot"
         components.host = "agent"
         components.path = "/" + action.rawValue
-        var items = [URLQueryItem(name: "token", value: token)]
+        var items = [URLQueryItem(name: "token", value: token), URLQueryItem(name: "key", value: key)]
         if let output { items.append(URLQueryItem(name: "out", value: output)) }
         if let input { items.append(URLQueryItem(name: "in", value: input)) }
         if let app { items.append(URLQueryItem(name: "app", value: app)) }
@@ -59,6 +60,7 @@ struct AgentRequest: Equatable {
         for item in components.queryItems ?? [] { values[item.name] = item.value ?? "" }
         self.action = action
         token = values["token"] ?? ""
+        key = values["key"] ?? ""
         output = values["out"]
         input = values["in"]
         app = values["app"]
@@ -79,6 +81,19 @@ struct AgentRequest: Equatable {
         let n = numbers.map { $0! }
         guard n[2] >= 1, n[3] >= 1 else { return nil }
         return CGRect(x: n[0], y: n[1], width: n[2], height: n[3])
+    }
+}
+
+enum AgentKey {
+    static func isValid(_ key: String) -> Bool {
+        key.count >= 32 && key.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber) }
+    }
+
+    static func matches(_ given: String, _ expected: String) -> Bool {
+        guard isValid(expected) else { return false }
+        let a = Array(given.utf8), b = Array(expected.utf8)
+        guard a.count == b.count else { return false }
+        return zip(a, b).reduce(0) { $0 | ($1.0 ^ $1.1) } == 0
     }
 }
 

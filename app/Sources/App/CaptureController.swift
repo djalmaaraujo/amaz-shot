@@ -6,6 +6,7 @@ final class CaptureController {
     private var busy = false
     private var lastArea: (displayID: CGDirectDisplayID, rect: CGRect)?
     private var agentCompletion: ((CapturedImage?) -> Void)?
+    private var agentSelectionID = 0
     private var shutter: NSSound? = {
         let path = "/System/Library/Components/CoreAudio.component/Contents/SharedSupport/SystemSounds/system/Grab.aif"
         return NSSound(contentsOfFile: path, byReference: true)
@@ -41,8 +42,16 @@ final class CaptureController {
     func selectArea(completion: @escaping (CapturedImage?) -> Void) {
         guard agentCompletion == nil else { return completion(nil) }
         agentCompletion = completion
-        if !startSelection(.area) { finishAgent(nil) }
+        guard startSelection(.area) else { return finishAgent(nil) }
+        agentSelectionID += 1
+        let id = agentSelectionID
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.agentSelectionTimeout) { [weak self] in
+            guard let self, self.agentCompletion != nil, self.agentSelectionID == id else { return }
+            self.session?.finish(nil)
+        }
     }
+
+    static let agentSelectionTimeout: TimeInterval = 290
 
     private func finishAgent(_ capture: CapturedImage?) {
         let completion = agentCompletion
@@ -161,10 +170,10 @@ final class CaptureController {
 
     private func deliver(_ capture: CapturedImage) {
         if settings.playSound { shutter?.stop(); shutter?.play() }
+        if agentCompletion != nil { return finishAgent(capture) }
         if settings.copyToClipboard { ImageOutput.copy(capture) }
         if settings.autoSave { _ = try? ImageOutput.save(capture, settings: settings) }
         ImageOutput.rememberLast(capture)
-        if agentCompletion != nil { return finishAgent(capture) }
         switch settings.afterCapture {
         case .editor: EditorWindowController.show(capture)
         case .thumbnail: ThumbnailManager.shared.show(capture)

@@ -255,6 +255,7 @@ enum TestRunner {
     static func agentRequests() {
         var request = AgentRequest(action: .captureWindow)
         request.token = "abc"
+        request.key = String(repeating: "k", count: 40)
         request.output = "/tmp/a b+c.png"
         request.app = "Google Chrome"
         request.shadow = true
@@ -275,6 +276,12 @@ enum TestRunner {
         expectEqual(AgentReply(userInfo: reply.userInfo), reply, "reply round trip")
         expectEqual(reply.output, "/tmp/x.png\nhttps://x/y.png", "reply output lines")
         expect(AgentReply(userInfo: ["path": "x"]) == nil, "reply needs a token")
+        let key = String(repeating: "aB3", count: 12)
+        expect(AgentKey.matches(key, key), "same key matches")
+        expect(!AgentKey.matches(String(key.dropLast()) + "x", key), "different key fails")
+        expect(!AgentKey.matches("", key), "missing key fails")
+        expect(!AgentKey.matches("short", "short"), "a weak expected key never matches")
+        expect(!AgentKey.isValid("abc/def" + key), "key must be alphanumeric")
     }
 
     static func cliParsing() {
