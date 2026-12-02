@@ -3,7 +3,8 @@
 </p>
 
 <p align="center">
-  <a href="https://djalmaaraujo.github.io/amaz-shot/">djalmaaraujo.github.io/amaz-shot</a>
+  <a href="https://djalmaaraujo.github.io/amaz-shot/">Website &amp; live preview</a> ·
+  <a href="https://djalmaaraujo.github.io/amaz-shot/changelog.html">Changelog</a>
 </p>
 
 <p align="center">
@@ -63,6 +64,25 @@ open "amazshot://capture/delayed/5"  # area capture after 5 seconds
 open "amazshot://open/clipboard"     # edit the image on the clipboard
 open "amazshot://settings"
 ```
+
+**Let AI agents use it**
+
+Amazshot ships with an `amazshot` command, so Claude Code, Codex or any script can see your screen and hand you images to mark up. Captures run inside the app, so the terminal never needs Screen Recording access. Each capture prints the path of a PNG.
+
+```bash
+amazshot skill install                      # teach Claude Code to use Amazshot (~/.claude/skills)
+amazshot skill install --dir ~/.agents/skills
+amazshot windows                            # on-screen windows as JSON, front first
+amazshot capture window --app Safari        # pixel-perfect window → prints the PNG path
+amazshot capture screen --display 2 -o screen.png
+amazshot capture rect 0,0,800,600           # x,y,w,h in points, top-left of the main display
+amazshot capture area                       # you drag the selection; the agent gets the file
+amazshot edit shot.png                      # open in the editor for you to annotate
+amazshot pin shot.png
+amazshot upload shot.png                    # prints the public URL
+```
+
+Run `amazshot help` for every option. Homebrew puts `amazshot` on your PATH. From a source build, run `app/build/Amazshot.app/Contents/MacOS/Amazshot` with the same arguments.
 
 <p align="center">
   <img src="assets/screenshot-menu.png" alt="Amazshot menu bar menu" width="240">
@@ -132,6 +152,10 @@ cd app
 ./build.sh              # build and launch
 swift make_icon.swift   # regenerate AppIcon.icns and the menu bar mark
 ```
+
+## Support
+
+Amazshot is free. If it saves you time, you can [buy me a coffee via Pix](https://djalmaaraujo.github.io/amaz-shot/#support), any amount.
 
 ## Privacy
 

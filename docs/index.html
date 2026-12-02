@@ -4,275 +4,26 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Amazshot — screenshots, annotated and shared from the menu bar</title>
-<meta name="description" content="A free, open source macOS menu bar screenshot app. Freeze-and-select capture, pixel-perfect windows, a fast annotation editor and uploads to your own S3 bucket.">
+<meta name="description" content="A free, open source macOS menu bar screenshot app. Freeze-and-select capture, pixel-perfect windows, a fast annotation editor, a CLI for AI agents and uploads to your own S3 bucket.">
 <meta property="og:title" content="Amazshot">
 <meta property="og:description" content="Screenshots, annotated and shared from the macOS menu bar. Free and open source.">
 <meta property="og:image" content="https://djalmaaraujo.github.io/amaz-shot/assets/screenshot-editor.png">
 <link rel="icon" href="assets/icon.png">
-<style>
-  :root {
-    --bg-1: #0f172a;
-    --bg-2: #1e1b4b;
-    --cyan: #22d3ee;
-    --indigo: #6366f1;
-    --sky: #38bdf8;
-    --text: #e2e8f0;
-    --dim: #94a3b8;
-    --line: rgba(148, 163, 184, 0.18);
-    --card: rgba(15, 23, 42, 0.62);
-    --grad: linear-gradient(135deg, var(--cyan), var(--indigo));
-    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Helvetica, Arial, sans-serif;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
-  body {
-    font-family: var(--sans);
-    color: var(--text);
-    background: radial-gradient(1200px 700px at 80% -10%, rgba(99, 102, 241, 0.28), transparent 60%),
-                radial-gradient(900px 600px at -10% 20%, rgba(34, 211, 238, 0.14), transparent 60%),
-                linear-gradient(160deg, var(--bg-1), var(--bg-2));
-    background-attachment: fixed;
-    min-height: 100vh;
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
-  }
-  body::before {
-    content: "";
-    position: fixed; inset: 0;
-    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
-    background-size: 56px 56px;
-    mask-image: radial-gradient(ellipse at 50% 0%, black 10%, transparent 70%);
-    opacity: 0.35;
-    pointer-events: none;
-    z-index: -1;
-  }
-  a { color: inherit; }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
-  .grad-text { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  kbd {
-    font-family: var(--mono); font-size: 0.82em;
-    padding: 2px 7px; border-radius: 6px;
-    background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(148, 163, 184, 0.3);
-    border-bottom-width: 2px; color: var(--text);
-  }
-
-  nav { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
-  nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; text-decoration: none; }
-  nav .brand img { width: 30px; height: 30px; border-radius: 8px; }
-  nav .links { display: flex; gap: 22px; align-items: center; font-size: 14px; color: var(--dim); }
-  nav .links a { text-decoration: none; transition: color .2s; }
-  nav .links a:hover { color: var(--text); }
-  .btn {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 9px 16px; border-radius: 10px; border: 1px solid rgba(34, 211, 238, 0.45);
-    background: rgba(34, 211, 238, 0.08); color: var(--text) !important; font-weight: 600; cursor: pointer;
-    font-size: 14px; text-decoration: none; transition: transform .15s, background .2s, box-shadow .2s;
-  }
-  .btn:hover { background: rgba(34, 211, 238, 0.16); box-shadow: 0 0 24px rgba(34, 211, 238, 0.25); transform: translateY(-1px); }
-  .btn.solid { background: var(--grad); border-color: transparent; color: #0b1020 !important; }
-
-  .hero { display: grid; grid-template-columns: 1fr 1.15fr; gap: 40px; align-items: center; padding: 48px 0 40px; }
-  .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); }
-  h1 { font-size: clamp(38px, 5.2vw, 62px); line-height: 1.04; font-weight: 800; letter-spacing: -0.03em; margin: 14px 0 18px; }
-  .lede { font-size: 18px; color: var(--dim); max-width: 470px; }
-  .install {
-    margin-top: 28px; display: inline-flex; align-items: center; gap: 4px;
-    background: rgba(2, 6, 23, 0.6); border: 1px solid var(--line); border-radius: 12px; padding: 6px 6px 6px 16px;
-    font-family: var(--mono); font-size: 14px;
-  }
-  .install .prompt { color: var(--cyan); margin-right: 8px; }
-  .install button { margin-left: 12px; }
-  .meta { margin-top: 18px; font-size: 13px; color: var(--dim); display: flex; gap: 16px; flex-wrap: wrap; }
-  .meta span::before { content: "●"; color: var(--cyan); margin-right: 6px; font-size: 9px; vertical-align: middle; }
-
-  .stage { perspective: 1400px; height: 520px; position: relative; }
-  .scene {
-    position: absolute; inset: 0;
-    transform-style: preserve-3d;
-    transform: rotateX(var(--rx, 8deg)) rotateY(var(--ry, -16deg));
-    transition: transform .25s ease-out;
-  }
-  .layer { position: absolute; transform-style: preserve-3d; }
-  .layer.editor { left: 2%; top: 40px; width: 96%; transform: translateZ(0); }
-  .layer.editor img {
-    width: 100%; display: block; border-radius: 14px;
-    box-shadow: 0 50px 90px -20px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(148, 163, 184, 0.15);
-  }
-  .float { animation: bob 6s ease-in-out infinite; }
-  @keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
-  .chip {
-    background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(34, 211, 238, 0.4); border-radius: 14px;
-    box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.6), 0 0 30px rgba(34, 211, 238, 0.12);
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  }
-  .layer.loupe { right: -10px; top: 0; transform: translateZ(110px); }
-  .layer.loupe .chip { width: 148px; overflow: hidden; }
-  .layer.loupe .zoom {
-    height: 112px; background: url(assets/sample.png); background-size: 6400px 4000px; background-position: -3378px -1232px;
-    image-rendering: pixelated; position: relative;
-  }
-  .layer.loupe .zoom::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px; border: 2px solid #000; outline: 1px solid #fff; }
-  .layer.loupe .hex { padding: 8px 10px; font-family: var(--mono); font-size: 12px; display: flex; align-items: center; gap: 8px; }
-  .layer.loupe .hex i { width: 12px; height: 12px; border-radius: 4px; background: #1fd4ee; display: inline-block; }
-  .layer.loupe small { display: block; color: var(--dim); font-size: 10px; padding: 0 10px 8px; font-family: var(--mono); }
-  .layer.pill { left: -18px; top: 300px; transform: translateZ(150px); }
-  .layer.pill .chip { padding: 8px 14px; font-family: var(--mono); font-weight: 700; font-size: 14px; border-radius: 999px; }
-  .layer.thumb { right: 18px; bottom: 6px; transform: translateZ(90px); }
-  .layer.thumb .chip { width: 220px; padding: 8px; }
-  .layer.thumb .img { height: 112px; border-radius: 8px; background: url(assets/editor-window.png) center 60% / 130% auto; }
-  .layer.thumb .acts { display: flex; gap: 6px; margin-top: 8px; }
-  .layer.thumb .acts span { flex: 1; text-align: center; font-size: 11px; font-weight: 600; padding: 5px 0; border-radius: 7px; background: rgba(148, 163, 184, 0.12); }
-  .layer.thumb .bar { height: 3px; border-radius: 3px; margin-top: 8px; background: var(--grad); animation: drain 5s linear infinite; transform-origin: left; }
-  @keyframes drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
-  .layer.toast { left: 22%; bottom: -12px; transform: translateZ(190px); }
-  .layer.toast .chip { padding: 9px 16px; border-radius: 999px; font-family: var(--mono); font-size: 13px; font-weight: 600; display: flex; gap: 8px; align-items: center; }
-  .layer.toast svg { color: var(--cyan); }
-
-  section { padding: 84px 0; }
-  .head { text-align: center; max-width: 640px; margin: 0 auto 44px; }
-  h2 { font-size: clamp(28px, 3.6vw, 40px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; margin: 10px 0 12px; }
-  .head p { color: var(--dim); font-size: 17px; }
-
-  .demo {
-    position: relative; max-width: 900px; margin: 0 auto; border-radius: 16px; overflow: hidden;
-    border: 1px solid rgba(34, 211, 238, 0.35); cursor: crosshair; user-select: none; -webkit-user-select: none;
-    box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.8), 0 0 60px rgba(99, 102, 241, 0.18);
-    aspect-ratio: 16 / 10; touch-action: none;
-  }
-  .demo img.base { width: 100%; height: 100%; display: block; pointer-events: none; }
-  .demo .dim { position: absolute; inset: 0; background: rgba(2, 6, 23, 0.5); pointer-events: none; opacity: 0; }
-  .demo .hline, .demo .vline { position: absolute; pointer-events: none; background: rgba(255, 255, 255, 0.7); }
-  .demo .hline { left: 0; right: 0; height: 1px; }
-  .demo .vline { top: 0; bottom: 0; width: 1px; }
-  .demo .sel { position: absolute; border: 1px solid #fff; box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.5); display: none; pointer-events: none; }
-  .demo .size { position: absolute; display: none; transform: translateX(-50%); padding: 4px 12px; border-radius: 999px; background: var(--bg-1); font: 700 13px var(--mono); pointer-events: none; white-space: nowrap; }
-  .demo .lp { position: absolute; width: 120px; border-radius: 12px; overflow: hidden; background: var(--bg-1); border: 1px solid rgba(34, 211, 238, 0.5); pointer-events: none; display: none; }
-  .demo .lp .z { height: 96px; background-image: url(assets/sample.png); background-repeat: no-repeat; image-rendering: pixelated; position: relative; }
-  .demo .lp .z::after { content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border: 2px solid #000; outline: 1px solid #fff; }
-  .demo .lp .t { padding: 6px 8px; font: 600 11px var(--mono); display: flex; gap: 6px; align-items: center; }
-  .demo .lp .t i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
-  .demo .hint { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 6px 14px; border-radius: 999px; background: rgba(15, 23, 42, 0.9); font-size: 13px; color: var(--dim); pointer-events: none; transition: opacity .3s; }
-  .demo .shot {
-    position: absolute; right: 16px; bottom: 16px; width: 200px; padding: 6px; border-radius: 12px;
-    background: rgba(15, 23, 42, 0.94); border: 1px solid rgba(34, 211, 238, 0.5);
-    transform: translateX(240px); transition: transform .45s cubic-bezier(.2, .9, .3, 1.2); pointer-events: none;
-  }
-  .demo .shot.in { transform: none; }
-  .demo .shot canvas { width: 100%; display: block; border-radius: 8px; }
-  .demo .shot .bar { height: 3px; margin-top: 6px; border-radius: 3px; background: var(--grad); transform-origin: left; }
-  .demo .shot.in .bar { animation: drain 3s linear forwards; }
-  .demo-note { text-align: center; color: var(--dim); font-size: 14px; margin-top: 18px; }
-
-  .tools { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; max-width: 960px; margin: 0 auto; }
-  .tool {
-    width: 72px; padding: 14px 0 10px; border-radius: 14px; text-align: center; cursor: pointer;
-    background: var(--card); border: 1px solid var(--line); transition: transform .18s, border-color .2s, box-shadow .2s, background .2s;
-  }
-  .tool svg { width: 24px; height: 24px; stroke: var(--text); }
-  .tool kbd { display: inline-block; margin-top: 8px; font-size: 11px; }
-  .tool.on { transform: translateY(-6px); border-color: var(--cyan); background: rgba(34, 211, 238, 0.1); box-shadow: 0 16px 30px -12px rgba(34, 211, 238, 0.5); }
-  .tool.on svg { stroke: var(--cyan); }
-  .tool-desc { text-align: center; margin-top: 26px; min-height: 52px; }
-  .tool-desc b { font-size: 18px; }
-  .tool-desc p { color: var(--dim); font-size: 15px; }
-
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; perspective: 1000px; }
-  .card {
-    position: relative; padding: 26px; border-radius: 18px; background: var(--card); border: 1px solid var(--line);
-    transform-style: preserve-3d; transform: rotateX(var(--cx, 0)) rotateY(var(--cy, 0));
-    transition: transform .2s ease-out, border-color .2s;
-  }
-  .card::before {
-    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-    background: radial-gradient(400px circle at var(--mx, 50%) var(--my, 50%), rgba(34, 211, 238, 0.12), transparent 40%);
-  }
-  .card:hover { border-color: rgba(34, 211, 238, 0.45); }
-  .card .ico {
-    width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 16px;
-    background: linear-gradient(135deg, rgba(34, 211, 238, 0.18), rgba(99, 102, 241, 0.25)); border: 1px solid rgba(34, 211, 238, 0.35);
-    transform: translateZ(30px);
-  }
-  .card .ico svg { width: 22px; height: 22px; stroke: var(--cyan); }
-  .card h3 { font-size: 17px; margin-bottom: 6px; transform: translateZ(20px); }
-  .card p { color: var(--dim); font-size: 14.5px; transform: translateZ(10px); }
-
-  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
-  .split h2 { text-align: left; }
-  .split p { color: var(--dim); font-size: 16px; margin-bottom: 12px; }
-  .providers { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-  .providers span { padding: 6px 12px; border-radius: 999px; font-size: 13px; border: 1px solid var(--line); background: var(--card); }
-  .flow { display: flex; flex-direction: column; gap: 14px; }
-  .step { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); font-size: 15px; }
-  .step .n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 700 13px var(--mono); background: var(--grad); color: #0b1020; flex-shrink: 0; }
-  .step code { font-family: var(--mono); font-size: 13px; color: var(--cyan); word-break: break-all; }
-
-  pre.term {
-    background: rgba(2, 6, 23, 0.7); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px;
-    font: 14px/1.8 var(--mono); overflow-x: auto;
-  }
-  pre.term .c { color: #64748b; }
-  pre.term .k { color: var(--cyan); }
-
-  .menu-shot { display: flex; justify-content: center; perspective: 900px; }
-  .menu-shot img { width: 280px; border-radius: 12px; transform: rotateY(-14deg) rotateX(6deg); box-shadow: 30px 40px 70px -20px rgba(0, 0, 0, 0.7); transition: transform .4s; }
-  .menu-shot img:hover { transform: none; }
-
-  .cta { text-align: center; padding: 70px 24px; border-radius: 24px; background: linear-gradient(135deg, rgba(34, 211, 238, 0.1), rgba(99, 102, 241, 0.18)); border: 1px solid rgba(34, 211, 238, 0.3); }
-  .cta img { width: 88px; border-radius: 20px; box-shadow: 0 20px 50px -10px rgba(99, 102, 241, 0.6); }
-  .cta .install { margin-top: 22px; }
-  .cta small { display: block; margin-top: 16px; color: var(--dim); font-size: 13px; }
-
-  footer { padding: 46px 0 60px; text-align: center; color: var(--dim); font-size: 13px; }
-  footer a { color: var(--text); }
-
-  .toast-global {
-    position: fixed; left: 50%; bottom: 30px; transform: translate(-50%, 30px); opacity: 0; transition: all .3s;
-    padding: 10px 18px; border-radius: 999px; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(34, 211, 238, 0.6);
-    font: 600 13px var(--mono); z-index: 10; pointer-events: none;
-  }
-  .toast-global.show { transform: translate(-50%, 0); opacity: 1; }
-
-  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s, transform .7s; }
-  .reveal.seen { opacity: 1; transform: none; }
-
-  @media (max-width: 900px) {
-    .hero, .split { grid-template-columns: 1fr; }
-    .stage { height: 380px; margin-top: 10px; }
-    .grid { grid-template-columns: 1fr 1fr; }
-    nav .links a:not(.btn) { display: none; }
-  }
-  @media (max-width: 600px) {
-    .grid { grid-template-columns: 1fr; }
-    .install { display: flex; max-width: 100%; font-size: 12px; }
-    .install span:not(.prompt) { overflow-x: auto; white-space: nowrap; }
-    .layer.toast { display: none; }
-    .stage { height: 280px; }
-    .layer.loupe, .layer.pill { display: none; }
-    .layer.thumb .chip { width: 150px; }
-    .layer.thumb .img { height: 70px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation: none !important; transition: none !important; }
-    .reveal { opacity: 1; transform: none; }
-  }
-</style>
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 
 <div class="wrap">
   <nav>
-    <a class="brand" href="#"><img src="assets/icon.png" alt="">Amazshot</a>
+    <a class="brand" href="./"><img src="assets/icon.png" alt="">Amazshot</a>
     <div class="links">
-      <a href="#try">Try it</a>
-      <a href="#tools">Tools</a>
-      <a href="#upload">Uploads</a>
+      <a href="./#try">Try it</a>
+      <a href="./#agents">Agents</a>
+      <a href="changelog.html">Changelog</a>
       <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a>
-      <a class="btn" href="#install">Install</a>
+      <a class="btn" href="./#install">Install</a>
     </div>
   </nav>
-
   <header class="hero">
     <div>
       <div class="eyebrow">Free · open source · macOS menu bar</div>
@@ -311,34 +62,54 @@
 <section id="try">
   <div class="wrap">
     <div class="head reveal">
-      <div class="eyebrow">Try it here</div>
-      <h2>The screen freezes. <span class="grad-text">You drag.</span></h2>
-      <p>Crosshair lines and a magnifier follow the cursor. Everything outside your selection dims. Go ahead — drag across the picture.</p>
+      <div class="eyebrow">Free preview · runs in your browser</div>
+      <h2>Take it for a spin. <span class="grad-text">No install.</span></h2>
+      <p>Drag across the frozen screen to capture, then mark it up with the real tools and shortcuts. Bring your own image too — it never leaves this page.</p>
     </div>
-    <div class="demo reveal" id="demo">
-      <img class="base" src="assets/sample.png" alt="A sample dashboard to select from" draggable="false">
-      <div class="dim" id="dDim"></div>
-      <div class="hline" id="dH"></div>
-      <div class="vline" id="dV"></div>
-      <div class="sel" id="dSel"></div>
-      <div class="size" id="dSize"></div>
-      <div class="lp" id="dLp"><div class="z" id="dZ"></div><div class="t"><i id="dSw"></i><span id="dHex">#FFFFFF</span></div></div>
-      <div class="hint" id="dHint">Drag to select an area</div>
-      <div class="shot" id="dShot"><canvas id="dCanvas"></canvas><div class="bar"></div></div>
+    <div class="app reveal" id="app">
+      <div class="app-bar">
+        <div class="lights"><i></i><i></i><i></i></div>
+        <button class="ib" data-act="copy" title="Copy (⌘C)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>
+        <button class="ib" data-act="save" title="Download PNG (⌘S)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
+        <button class="ib" data-act="undo" title="Undo (⌘Z)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+        <button class="ib" data-act="redo" title="Redo (⇧⌘Z)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
+        <button class="ib" data-act="recapture" title="New capture"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V4h4M16 4h4v4M4 16v4h4M20 16v4h-4M12 9v6M9 12h6"/></svg></button>
+        <span class="sep"></span>
+          <button class="ib" data-tool="V" title="Select (V)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 8-6 1.5L10 19z"/></svg></button>
+          <button class="ib" data-tool="A" title="Arrow (A)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L19 5M10 5h9v9"/></svg></button>
+          <button class="ib" data-tool="T" title="Text (T)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></button>
+          <button class="ib" data-tool="R" title="Rectangle (R)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="12" rx="1.5"/></svg></button>
+          <button class="ib" data-tool="O" title="Oval (O)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="8" ry="6"/></svg></button>
+          <button class="ib" data-tool="P" title="Pencil (P)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg></button>
+          <button class="ib" data-tool="H" title="Highlighter (H)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l5 5-9 9H6v-5zM4 21h16"/></svg></button>
+          <button class="ib" data-tool="B" title="Pixelate (B)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="5" height="5"/><rect x="15" y="4" width="5" height="5"/><rect x="9.5" y="9.5" width="5" height="5"/><rect x="4" y="15" width="5" height="5"/><rect x="15" y="15" width="5" height="5"/></svg></button>
+          <button class="ib" data-tool="N" title="Steps (N)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M11 9l2-1v8"/></svg></button>
+          <button class="ib" data-tool="S" title="Spotlight (S)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></button>
+          <button class="ib" data-tool="C" title="Crop (C)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg></button>
+        <span class="sep"></span>
+        <div class="palette" id="palette"><div class="swatch" id="swatch" title="Color"></div><div class="pop" id="pop"></div></div>
+        <div class="sizes" id="sizes"><button data-size="0">S</button><button data-size="1" class="on">M</button><button data-size="2">L</button></div>
+        <div class="app-info"><b id="infoSize">—</b><span id="infoHex">capture first</span></div>
+      </div>
+      <div class="app-view" id="view">
+        <div class="capture" id="capture">
+          <img src="assets/sample.png" alt="A frozen screen with a sample dashboard" id="captureImg" draggable="false">
+          <div class="hline" id="cH"></div><div class="vline" id="cV"></div>
+          <div class="sel" id="cSel"></div>
+          <div class="size" id="cSize"></div>
+          <div class="lp" id="cLp"><div class="z" id="cZ"></div><div class="t"><i id="cSw"></i><span id="cHex"></span></div></div>
+          <div class="hint" id="cHint">Drag to capture an area · click for the whole screen</div>
+        </div>
+        <div class="editor" id="editor"><canvas id="canvas"></canvas><textarea id="textInput" rows="1" spellcheck="false"></textarea></div>
+      </div>
+      <div class="app-status"><span><b id="toolName">Capture</b> · <span id="toolText">The screen is frozen. Drag to select.</span></span><span id="statusRight">Esc cancels · Tab copies a color</span></div>
     </div>
-    <p class="demo-note">In the app, the capture also lands on your clipboard. Click a window instead of dragging to grab it whole.</p>
-  </div>
-</section>
-
-<section id="tools">
-  <div class="wrap">
-    <div class="head reveal">
-      <div class="eyebrow">The editor</div>
-      <h2>One key per tool.</h2>
-      <p>Press a letter on your keyboard, or hover a tool.</p>
+    <div class="app-actions">
+      <button class="btn" id="useWhole">Edit the whole image</button>
+      <label class="btn" for="fileInput">Use your own image</label>
+      <input type="file" id="fileInput" accept="image/*">
+      <span class="demo-note" style="margin:0;align-self:center">…or paste / drop one here</span>
     </div>
-    <div class="tools reveal" id="tools-row"></div>
-    <div class="tool-desc"><b id="tName">Arrow</b><p id="tText"></p></div>
   </div>
 </section>
 
@@ -362,6 +133,30 @@
       <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
         <h3>Private by default</h3><p>No account, no analytics. Nothing leaves your Mac unless you press Upload.</p></div>
     </div>
+  </div>
+</section>
+
+<section id="agents">
+  <div class="wrap split">
+    <div class="reveal">
+      <div class="eyebrow">Built for AI agents</div>
+      <h2>Let your agent <span class="grad-text">see your screen.</span></h2>
+      <p>Amazshot ships with an <code class="inline">amazshot</code> command. Claude Code, Codex or any script can capture a window, the screen or a region, and get a PNG path back.</p>
+      <p>Hand an image to the editor so you can mark it up, pin it, or upload it for a link. Captures run inside the app, so your terminal never needs Screen Recording access.</p>
+      <p>One command installs a skill that teaches your agent all of it.</p>
+    </div>
+    <pre class="term reveal"><span class="c"># teach Claude Code to use Amazshot</span>
+<span class="k">amazshot</span> skill install
+
+<span class="c"># see a window, get a PNG path</span>
+<span class="k">amazshot</span> capture window --app Safari
+<span class="c">→ /var/folders/…/amazshot-20261202-201455.png</span>
+
+<span class="k">amazshot</span> windows            <span class="c"># JSON list</span>
+<span class="k">amazshot</span> capture rect 0,0,800,600
+<span class="k">amazshot</span> capture area       <span class="c"># you drag</span>
+<span class="k">amazshot</span> edit shot.png       <span class="c"># you annotate</span>
+<span class="k">amazshot</span> upload shot.png     <span class="c"># → https://…</span></pre>
   </div>
 </section>
 
@@ -397,6 +192,26 @@
   </div>
 </section>
 
+<section id="soon">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="badge">Coming soon</span>
+      <h2>Amazshot <span class="grad-text">Cloud</span></h2>
+      <p>Your own screenshot cloud, set up your way. Not ready yet — here is where it's going.</p>
+    </div>
+    <div class="soon-grid">
+      <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a5 5 0 0 1-.6-9.96A7 7 0 0 1 20 10a4 4 0 0 1-1 7.9"/><path d="M12 12v9M9 15l3-3 3 3"/></svg></div>
+        <h3>Your own image cloud</h3><p>A configurable home for every capture, on your domain, with your rules for who sees what.</p></div>
+      <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.01M15 9h.01M9 15c1.5 1 4.5 1 6 0"/></svg></div>
+        <h3>Open to your AI agents</h3><p>Agents read, search and share your screenshots through the same <code class="inline">amazshot</code> command and an API.</p></div>
+      <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div>
+        <h3>Served fast, cached</h3><p>Uploads go out through a cache, so links open instantly and survive a busy day in Slack.</p></div>
+      <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="12" height="12" rx="2"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></div>
+        <h3>Thumbnails built in</h3><p>Ask for any size in the URL and get a sharp thumbnail back, ready for previews and docs.</p></div>
+    </div>
+  </div>
+</section>
+
 <section id="install">
   <div class="wrap">
     <div class="cta reveal">
@@ -411,201 +226,30 @@
   </div>
 </section>
 
+<section id="support">
+  <div class="wrap">
+    <div class="pix reveal">
+      <div class="qr"><img src="assets/pix-qr.png" alt="Pix QR code to support Amazshot"></div>
+      <div>
+        <div class="eyebrow">Support the project</div>
+        <h2>Buy me a coffee ☕</h2>
+        <p>Amazshot is free and stays free. If it saves you time, chip in whatever you like, in reais, through Pix. A coffee is plenty.</p>
+        <p>Pix key: <span class="key">djalma.araujo+pix@gmail.com</span></p>
+        <div class="row">
+          <button class="btn solid" data-copy="00020126490014br.gov.bcb.pix0127djalma.araujo+pix@gmail.com5204000053039865802BR5913Djalma Araujo6006BRASIL62120508AMAZSHOT6304ADED">Copy Pix code</button>
+          <button class="btn" data-copy="djalma.araujo+pix@gmail.com">Copy key</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <footer>
-  Free and open source under the MIT license · <a href="https://github.com/djalmaaraujo/amaz-shot">github.com/djalmaaraujo/amaz-shot</a>
+  Free and open source under the MIT license · <a href="changelog.html">Changelog</a> · <a href="https://github.com/djalmaaraujo/amaz-shot">github.com/djalmaaraujo/amaz-shot</a>
 </footer>
 
 <div class="toast-global" id="toast">Copied</div>
-
-<script>
-(() => {
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const toast = document.getElementById("toast");
-  let toastTimer;
-  function showToast(text) {
-    toast.textContent = text;
-    toast.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove("show"), 1600);
-  }
-
-  document.querySelectorAll("[data-copy]").forEach(button => {
-    button.addEventListener("click", () => {
-      navigator.clipboard.writeText(button.dataset.copy).then(() => showToast("✓ Copied to clipboard"));
-    });
-  });
-
-  const stage = document.getElementById("stage");
-  const scene = document.getElementById("scene");
-  if (!reduced) {
-    stage.addEventListener("pointermove", e => {
-      const r = stage.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5;
-      const y = (e.clientY - r.top) / r.height - 0.5;
-      scene.style.setProperty("--ry", `${-16 + x * 22}deg`);
-      scene.style.setProperty("--rx", `${8 - y * 14}deg`);
-    });
-    stage.addEventListener("pointerleave", () => {
-      scene.style.removeProperty("--ry");
-      scene.style.removeProperty("--rx");
-    });
-
-    document.querySelectorAll(".card").forEach(card => {
-      card.addEventListener("pointermove", e => {
-        const r = card.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width;
-        const y = (e.clientY - r.top) / r.height;
-        card.style.setProperty("--cy", `${(x - 0.5) * 14}deg`);
-        card.style.setProperty("--cx", `${(0.5 - y) * 14}deg`);
-        card.style.setProperty("--mx", `${x * 100}%`);
-        card.style.setProperty("--my", `${y * 100}%`);
-      });
-      card.addEventListener("pointerleave", () => {
-        card.style.setProperty("--cx", "0deg");
-        card.style.setProperty("--cy", "0deg");
-      });
-    });
-  }
-
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("seen");
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.15 });
-  document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
-
-  const tools = [
-    ["V", "Select", "Move, resize and recolor anything you drew. Option-drag duplicates.", '<path d="M5 3l14 8-6 1.5L10 19z"/>'],
-    ["A", "Arrow", "A tapered arrow. Hold Shift to snap to 45°.", '<path d="M5 19L19 5M10 5h9v9"/>'],
-    ["T", "Text", "Bold labels with an outline, readable on any background.", '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>'],
-    ["R", "Rectangle", "Frame what matters. Shift makes a square.", '<rect x="4" y="6" width="16" height="12" rx="1.5"/>'],
-    ["O", "Oval", "Circle it. Shift makes a perfect circle.", '<ellipse cx="12" cy="12" rx="8" ry="6"/>'],
-    ["P", "Pencil", "Freehand strokes, smoothed as you draw.", '<path d="M4 20l4-1L19 8l-3-3L5 16z"/>'],
-    ["H", "Highlighter", "Marks text like a real marker: it multiplies, never hides.", '<path d="M15 4l5 5-9 9H6v-5zM4 21h16"/>'],
-    ["B", "Pixelate", "Hide secrets with 10 pt blocks, too coarse to read back.", '<rect x="4" y="4" width="5" height="5"/><rect x="15" y="4" width="5" height="5"/><rect x="9.5" y="9.5" width="5" height="5"/><rect x="4" y="15" width="5" height="5"/><rect x="15" y="15" width="5" height="5"/>'],
-    ["N", "Steps", "Numbered badges that count up on their own.", '<circle cx="12" cy="12" r="8"/><path d="M11 9l2-1v8"/>'],
-    ["S", "Spotlight", "Dim everything except the part you want seen.", '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'],
-    ["C", "Crop", "Trim the edges. Press Return to apply, Esc to cancel.", '<path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/>'],
-  ];
-  const row = document.getElementById("tools-row");
-  const nameEl = document.getElementById("tName");
-  const textEl = document.getElementById("tText");
-  const buttons = tools.map(([key, name, text, icon]) => {
-    const el = document.createElement("div");
-    el.className = "tool";
-    el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icon}</svg><br><kbd>${key}</kbd>`;
-    el.title = name;
-    el.addEventListener("pointerenter", () => pick(key));
-    el.addEventListener("click", () => pick(key));
-    row.appendChild(el);
-    return el;
-  });
-  function pick(key) {
-    const index = tools.findIndex(t => t[0] === key);
-    if (index < 0) return false;
-    buttons.forEach((b, i) => b.classList.toggle("on", i === index));
-    nameEl.textContent = tools[index][1];
-    textEl.textContent = tools[index][2];
-    return true;
-  }
-  pick("A");
-  addEventListener("keydown", e => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    pick(e.key.toUpperCase());
-  });
-
-  const demo = document.getElementById("demo");
-  const base = demo.querySelector("img.base");
-  const hLine = document.getElementById("dH"), vLine = document.getElementById("dV");
-  const dim = document.getElementById("dDim"), sel = document.getElementById("dSel");
-  const size = document.getElementById("dSize"), loupe = document.getElementById("dLp");
-  const zoom = document.getElementById("dZ"), swatch = document.getElementById("dSw"), hexEl = document.getElementById("dHex");
-  const hint = document.getElementById("dHint"), shot = document.getElementById("dShot"), out = document.getElementById("dCanvas");
-  const sampler = document.createElement("canvas");
-  const ctx = sampler.getContext("2d", { willReadFrequently: true });
-  const logicalWidth = 800;
-  let start = null, shotTimer;
-
-  function ready() {
-    sampler.width = base.naturalWidth;
-    sampler.height = base.naturalHeight;
-    ctx.drawImage(base, 0, 0);
-  }
-  base.complete ? ready() : base.addEventListener("load", ready);
-
-  function local(e) {
-    const r = demo.getBoundingClientRect();
-    return { x: Math.max(0, Math.min(r.width, e.clientX - r.left)), y: Math.max(0, Math.min(r.height, e.clientY - r.top)), w: r.width, h: r.height };
-  }
-  function hex(x, y, p) {
-    if (!sampler.width) return "#FFFFFF";
-    const px = Math.floor(x / p.w * sampler.width), py = Math.floor(y / p.h * sampler.height);
-    const [r, g, b] = ctx.getImageData(Math.min(px, sampler.width - 1), Math.min(py, sampler.height - 1), 1, 1).data;
-    return "#" + [r, g, b].map(v => v.toString(16).padStart(2, "0")).join("").toUpperCase();
-  }
-  function moveCursor(p) {
-    hLine.style.top = p.y + "px";
-    vLine.style.left = p.x + "px";
-    const factor = 10;
-    zoom.style.backgroundSize = `${p.w * factor}px ${p.h * factor}px`;
-    zoom.style.backgroundPosition = `${60 - p.x * factor}px ${48 - p.y * factor}px`;
-    const color = hex(p.x, p.y, p);
-    swatch.style.background = color;
-    hexEl.textContent = color;
-    loupe.style.display = "block";
-    loupe.style.left = (p.x + 140 > p.w ? p.x - 136 : p.x + 16) + "px";
-    loupe.style.top = (p.y + 140 > p.h ? p.y - 136 : p.y + 16) + "px";
-  }
-  function rectFrom(a, b) {
-    return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(a.x - b.x), h: Math.abs(a.y - b.y) };
-  }
-
-  demo.addEventListener("pointermove", e => {
-    const p = local(e);
-    moveCursor(p);
-    if (!start) return;
-    const r = rectFrom(start, p);
-    sel.style.display = "block";
-    dim.style.opacity = 0;
-    Object.assign(sel.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px" });
-    const scale = logicalWidth / p.w;
-    size.style.display = "block";
-    size.textContent = `${Math.round(r.w * scale)} × ${Math.round(r.h * scale)}`;
-    size.style.left = r.x + r.w / 2 + "px";
-    size.style.top = Math.min(r.y + r.h + 10, p.h - 34) + "px";
-  });
-  demo.addEventListener("pointerdown", e => {
-    demo.setPointerCapture(e.pointerId);
-    start = local(e);
-    hint.style.opacity = 0;
-    shot.classList.remove("in");
-  });
-  demo.addEventListener("pointerup", e => {
-    if (!start) return;
-    const p = local(e);
-    const r = rectFrom(start, p);
-    start = null;
-    sel.style.display = "none";
-    size.style.display = "none";
-    dim.style.opacity = 0;
-    if (r.w < 6 || r.h < 6 || !sampler.width) return;
-    const sx = sampler.width / p.w;
-    out.width = Math.round(r.w * sx);
-    out.height = Math.round(r.h * sx);
-    out.getContext("2d").drawImage(sampler, r.x * sx, r.y * sx, r.w * sx, r.h * sx, 0, 0, out.width, out.height);
-    void shot.offsetWidth;
-    shot.classList.add("in");
-    showToast("✓ Captured — on your clipboard in the real app");
-    clearTimeout(shotTimer);
-    shotTimer = setTimeout(() => shot.classList.remove("in"), 3200);
-  });
-  demo.addEventListener("pointerleave", () => {
-    if (!start) loupe.style.display = "none";
-  });
-})();
-</script>
+<script src="assets/site.js"></script>
+<script src="assets/preview.js"></script>
 </body>
 </html>

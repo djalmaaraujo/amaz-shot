@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Changelog — Amazshot</title>
+<meta name="description" content="A free, open source macOS menu bar screenshot app. Freeze-and-select capture, pixel-perfect windows, a fast annotation editor, a CLI for AI agents and uploads to your own S3 bucket.">
+<meta property="og:title" content="Amazshot">
+<meta property="og:description" content="Screenshots, annotated and shared from the macOS menu bar. Free and open source.">
+<meta property="og:image" content="https://djalmaaraujo.github.io/amaz-shot/assets/screenshot-editor.png">
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<div class="wrap">
+  <nav>
+    <a class="brand" href="./"><img src="assets/icon.png" alt="">Amazshot</a>
+    <div class="links">
+      <a href="./#try">Try it</a>
+      <a href="./#agents">Agents</a>
+      <a href="changelog.html" class="active">Changelog</a>
+      <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a>
+      <a class="btn" href="./#install">Install</a>
+    </div>
+  </nav>
+</div>
+
+<section style="padding-top:40px">
+  <div class="wrap">
+    <div class="head reveal">
+      <div class="eyebrow">Changelog</div>
+      <h2>What's new in <span class="grad-text">Amazshot</span></h2>
+      <p>Update with <code class="inline">brew upgrade --cask amaz-shot</code>.</p>
+    </div>
+    <div class="log">
+    <article class="release reveal" id="v1.1.0">
+      <h2>v1.1.0 <small>December 2, 2026 · Agents</small></h2>
+      <h3>Added</h3><ul><li>The <code>amazshot</code> command: capture the screen, a window, a region or a dragged area, list windows and displays, open an image in the editor, pin it or upload it. Every capture prints a PNG path.</li><li><code>amazshot skill install</code> writes a skill that teaches Claude Code (or any agent) to use Amazshot.</li><li>Agent links: <code>amazshot://agent/…</code> URLs that the command uses under the hood.</li><li>Homebrew puts <code>amazshot</code> on your PATH.</li></ul><h3>Changed</h3><ul><li>Captures requested by agents run inside the app, so only Amazshot needs Screen Recording access.</li><li>Links that open the app at launch are no longer missed.</li></ul>
+      <p style="margin-top:14px"><a class="btn" href="https://github.com/djalmaaraujo/amaz-shot/releases/tag/v1.1.0">Release on GitHub</a></p>
+    </article>
+    <article class="release reveal" id="v1.0.0">
+      <h2>v1.0.0 <small>December 2, 2026 · First release</small></h2>
+      <h3>Added</h3><ul><li>Freeze-and-select area capture with crosshair lines, a pixel magnifier and a size label.</li><li>Pixel-perfect window capture with rounded corners and a soft shadow, and fullscreen capture.</li><li>Delayed capture, repeat last area, open from the clipboard or a file, restore the last capture.</li><li>Editor with arrow, text, rectangle, oval, pencil, highlighter, pixelate, numbered steps, spotlight and crop, one key each, with full undo.</li><li>Thumbnail that leaves on its own, pins that float above every window, drag-out to any app.</li><li>Uploads to any S3-compatible bucket, signed on your Mac, with the secret in your Keychain.</li><li>Global shortcuts you can change, <code>amazshot://</code> links, launch at login.</li></ul>
+      <p style="margin-top:14px"><a class="btn" href="https://github.com/djalmaaraujo/amaz-shot/releases/tag/v1.0.0">Release on GitHub</a></p>
+    </article>
+    </div>
+  </div>
+</section>
+
+<section id="support">
+  <div class="wrap">
+    <div class="pix reveal">
+      <div class="qr"><img src="assets/pix-qr.png" alt="Pix QR code to support Amazshot"></div>
+      <div>
+        <div class="eyebrow">Support the project</div>
+        <h2>Buy me a coffee ☕</h2>
+        <p>Amazshot is free and stays free. If it saves you time, chip in whatever you like, in reais, through Pix. A coffee is plenty.</p>
+        <p>Pix key: <span class="key">djalma.araujo+pix@gmail.com</span></p>
+        <div class="row">
+          <button class="btn solid" data-copy="00020126490014br.gov.bcb.pix0127djalma.araujo+pix@gmail.com5204000053039865802BR5913Djalma Araujo6006BRASIL62120508AMAZSHOT6304ADED">Copy Pix code</button>
+          <button class="btn" data-copy="djalma.araujo+pix@gmail.com">Copy key</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Free and open source under the MIT license · <a href="changelog.html">Changelog</a> · <a href="https://github.com/djalmaaraujo/amaz-shot">github.com/djalmaaraujo/amaz-shot</a>
+</footer>
+
+<div class="toast-global" id="toast">Copied</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
