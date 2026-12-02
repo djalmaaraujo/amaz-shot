@@ -1,0 +1,34 @@
+README.md
+  s_eff66fbd11d5a1::t_f924a5194dbd32 6-7,68-86,156-158
+  s_eff66fbd11d5a1::t_a77e2ba82e51b5 159
+docs/index.html
+  s_eff66fbd11d5a1::t_722aa4b58a32d8 7,12,18,20-22,24,65-67,69-105,107-111,139-162,195-214,229-246,248,252-253
+docs/assets/site.js
+  s_eff66fbd11d5a1::t_434c32e274f87d 1-62
+docs/changelog.html
+  s_eff66fbd11d5a1::t_722aa4b58a32d8 1-76
+docs/assets/site.css
+  s_eff66fbd11d5a1::t_434c32e274f87d 302-303
+  s_eff66fbd11d5a1::t_0d10d999a1ecc3 101,112,206-301
+  s_eff66fbd11d5a1::t_67870e66f42832 1-100,102-111,113-205
+docs/assets/preview.js
+  s_eff66fbd11d5a1::t_e25332dad30c93 1-135,137-384,386-500,503-685,687-720
+  s_eff66fbd11d5a1::t_2913b4f38d7d21 136,686
+  s_eff66fbd11d5a1::t_93be1f0f27b3ce 385,501-502
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d9f89b4094c3e067292403d5ad60ed9b9285be48",
+  "prompts": {},
+  "sessions": {
+    "s_eff66fbd11d5a1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1e6c2aef-a994-4b7c-b7c0-26460337a3da",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Djalma Araujo <djalma.araujo@gmail.com>"
+    }
+  }
+}
