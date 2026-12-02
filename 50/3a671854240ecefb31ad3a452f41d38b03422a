@@ -1,0 +1,30 @@
+app/Sources/App/AgentService.swift
+  s_eff66fbd11d5a1::t_9d61932974a119 9-12,67,182-200
+  s_eff66fbd11d5a1::t_3c9e0a5007bb83 201
+app/Sources/Core/Agent.swift
+  s_eff66fbd11d5a1::t_9d61932974a119 19,38,63,87-97
+  s_eff66fbd11d5a1::t_08dad61267e8ef 98-99
+app/Tests/Tests.swift
+  s_eff66fbd11d5a1::t_9d61932974a119 258,279-284
+app/Sources/App/CaptureController.swift
+  s_eff66fbd11d5a1::t_d7e1b4e482fb55 9,46-47,49
+  s_eff66fbd11d5a1::t_9d61932974a119 45,48,50-51,54-55,173
+app/Sources/App/CLIClient.swift
+  s_eff66fbd11d5a1::t_9d61932974a119 47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "503a671854240ecefb31ad3a452f41d38b03422a",
+  "prompts": {},
+  "sessions": {
+    "s_eff66fbd11d5a1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1e6c2aef-a994-4b7c-b7c0-26460337a3da",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Djalma Araujo <djalma.araujo@gmail.com>"
+    }
+  }
+}
