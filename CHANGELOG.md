@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 — 2026-12-02
+
+### Fixed
+- `amazshot` installed by Homebrew couldn't find the app when run by name from the PATH.
+
 ## 1.1.0 — 2026-12-02
 
 ### Added

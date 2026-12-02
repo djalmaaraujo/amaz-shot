@@ -22,9 +22,17 @@ enum CLIClient {
     }
 
     private static var appBundle: Bundle {
-        let executable = URL(fileURLWithPath: CommandLine.arguments[0]).resolvingSymlinksInPath()
+        let executable = executableURL.resolvingSymlinksInPath()
         let app = executable.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         return Bundle(url: app) ?? .main
+    }
+
+    private static var executableURL: URL {
+        var size: UInt32 = 0
+        _NSGetExecutablePath(nil, &size)
+        var buffer = [CChar](repeating: 0, count: Int(size) + 1)
+        guard _NSGetExecutablePath(&buffer, &size) == 0 else { return Bundle.main.executableURL ?? URL(fileURLWithPath: "/") }
+        return URL(fileURLWithPath: String(cString: buffer))
     }
 
     private static func installSkill(in directory: String?) -> Never {
