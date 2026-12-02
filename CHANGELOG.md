@@ -11,6 +11,7 @@
 ### Changed
 - Captures requested by agents run inside the app, so only Amazshot needs Screen Recording access.
 - Links that open the app at launch are no longer missed.
+- Agent links only work with a key stored on your Mac, so a web page can't trigger captures or uploads.
 
 ## 1.0.0 — 2026-12-02
 

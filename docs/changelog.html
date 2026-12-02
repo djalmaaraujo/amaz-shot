@@ -15,13 +15,13 @@
 
 <div class="wrap">
   <nav>
-    <a class="brand" href="./"><img src="assets/icon.png" alt="">Amazshot</a>
+    <a class="brand" href="./"><img src="assets/icon.png" alt="">Amazshot <span class="slash">/</span> <span style="color:var(--dim);font-weight:400">for macOS</span></a>
     <div class="links">
       <a href="./#try">Try it</a>
       <a href="./#agents">Agents</a>
       <a href="changelog.html" class="active">Changelog</a>
       <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a>
-      <a class="btn" href="./#install">Install</a>
+      <a class="btn light" href="./#install">Install</a>
     </div>
   </nav>
 </div>
@@ -35,14 +35,14 @@
     </div>
     <div class="log">
     <article class="release reveal" id="v1.1.0">
-      <h2>v1.1.0 <small>December 2, 2026 · Agents</small></h2>
-      <h3>Added</h3><ul><li>The <code>amazshot</code> command: capture the screen, a window, a region or a dragged area, list windows and displays, open an image in the editor, pin it or upload it. Every capture prints a PNG path.</li><li><code>amazshot skill install</code> writes a skill that teaches Claude Code (or any agent) to use Amazshot.</li><li>Agent links: <code>amazshot://agent/…</code> URLs that the command uses under the hood.</li><li>Homebrew puts <code>amazshot</code> on your PATH.</li></ul><h3>Changed</h3><ul><li>Captures requested by agents run inside the app, so only Amazshot needs Screen Recording access.</li><li>Links that open the app at launch are no longer missed.</li></ul>
-      <p style="margin-top:14px"><a class="btn" href="https://github.com/djalmaaraujo/amaz-shot/releases/tag/v1.1.0">Release on GitHub</a></p>
+      <div class="when"><b>v1.1.0</b>December 2, 2026<br><span class="badge tag">Agents</span></div>
+      <div><h3>Added</h3><ul><li>The <code>amazshot</code> command: capture the screen, a window, a region or a dragged area, list windows and displays, open an image in the editor, pin it or upload it. Every capture prints a PNG path.</li><li><code>amazshot skill install</code> writes a skill that teaches Claude Code (or any agent) to use Amazshot.</li><li>Agent links: <code>amazshot://agent/…</code> URLs that the command uses under the hood.</li><li>Homebrew puts <code>amazshot</code> on your PATH.</li></ul><h3>Changed</h3><ul><li>Captures requested by agents run inside the app, so only Amazshot needs Screen Recording access.</li><li>Links that open the app at launch are no longer missed.</li><li>Agent links only work with a key stored on your Mac, so a web page can't trigger captures or uploads.</li></ul>
+      <a class="btn" href="https://github.com/djalmaaraujo/amaz-shot/releases/tag/v1.1.0">Release on GitHub</a></div>
     </article>
     <article class="release reveal" id="v1.0.0">
-      <h2>v1.0.0 <small>December 2, 2026 · First release</small></h2>
-      <h3>Added</h3><ul><li>Freeze-and-select area capture with crosshair lines, a pixel magnifier and a size label.</li><li>Pixel-perfect window capture with rounded corners and a soft shadow, and fullscreen capture.</li><li>Delayed capture, repeat last area, open from the clipboard or a file, restore the last capture.</li><li>Editor with arrow, text, rectangle, oval, pencil, highlighter, pixelate, numbered steps, spotlight and crop, one key each, with full undo.</li><li>Thumbnail that leaves on its own, pins that float above every window, drag-out to any app.</li><li>Uploads to any S3-compatible bucket, signed on your Mac, with the secret in your Keychain.</li><li>Global shortcuts you can change, <code>amazshot://</code> links, launch at login.</li></ul>
-      <p style="margin-top:14px"><a class="btn" href="https://github.com/djalmaaraujo/amaz-shot/releases/tag/v1.0.0">Release on GitHub</a></p>
+      <div class="when"><b>v1.0.0</b>December 2, 2026<br><span class="badge tag">First release</span></div>
+      <div><h3>Added</h3><ul><li>Freeze-and-select area capture with crosshair lines, a pixel magnifier and a size label.</li><li>Pixel-perfect window capture with rounded corners and a soft shadow, and fullscreen capture.</li><li>Delayed capture, repeat last area, open from the clipboard or a file, restore the last capture.</li><li>Editor with arrow, text, rectangle, oval, pencil, highlighter, pixelate, numbered steps, spotlight and crop, one key each, with full undo.</li><li>Thumbnail that leaves on its own, pins that float above every window, drag-out to any app.</li><li>Uploads to any S3-compatible bucket, signed on your Mac, with the secret in your Keychain.</li><li>Global shortcuts you can change, <code>amazshot://</code> links, launch at login.</li></ul>
+      <a class="btn" href="https://github.com/djalmaaraujo/amaz-shot/releases/tag/v1.0.0">Release on GitHub</a></div>
     </article>
     </div>
   </div>
@@ -50,7 +50,7 @@
 
 <section id="support">
   <div class="wrap">
-    <div class="pix reveal">
+    <div class="pix panel reveal">
       <div class="qr"><img src="assets/pix-qr.png" alt="Pix QR code to support Amazshot"></div>
       <div>
         <div class="eyebrow">Support the project</div>
@@ -66,9 +66,10 @@
   </div>
 </section>
 
-<footer>
-  Free and open source under the MIT license · <a href="changelog.html">Changelog</a> · <a href="https://github.com/djalmaaraujo/amaz-shot">github.com/djalmaaraujo/amaz-shot</a>
-</footer>
+<div class="wrap"><footer>
+  <span>Amazshot · free and open source · MIT</span>
+  <span><a href="changelog.html">Changelog</a> · <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a> · <a href="./#support">Support</a></span>
+</footer></div>
 
 <div class="toast-global" id="toast">Copied</div>
 <script src="assets/site.js"></script>
