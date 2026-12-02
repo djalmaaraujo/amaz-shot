@@ -1,0 +1,71 @@
+app/Sources/App/CanvasView.swift
+  s_eff66fbd11d5a1::t_05ffff14390dbf 1-431
+README.md
+  s_eff66fbd11d5a1::t_f21d500991948b 1-142
+app/Sources/App/SettingsView.swift
+  s_eff66fbd11d5a1::t_f21d500991948b 1-321
+docs/index.html
+  s_eff66fbd11d5a1::t_f21d500991948b 1-252
+CLAUDE.md
+  s_eff66fbd11d5a1::t_f21d500991948b 1-78
+app/Sources/App/CaptureController.swift
+  s_eff66fbd11d5a1::t_05ffff14390dbf 1-155
+app/Sources/App/HUD.swift
+  s_eff66fbd11d5a1::t_05ffff14390dbf 1-69
+.gitignore
+  s_eff66fbd11d5a1::t_f245feab5f3b54 1-5
+LICENSE
+  s_eff66fbd11d5a1::t_dc9a40ad0b4deb 1-21
+app/Info.plist
+  s_eff66fbd11d5a1::t_2ef21e23027400 1-46
+app/Sources/App/AppDelegate.swift
+  s_eff66fbd11d5a1::t_71ab65609484bc 1-208
+app/Sources/App/EditorModel.swift
+  s_eff66fbd11d5a1::t_04e99f2bfe6994 1-187
+app/Sources/App/EditorWindow.swift
+  s_eff66fbd11d5a1::t_342f5c5c7e11a0 1-415
+app/Sources/App/HotKeys.swift
+  s_eff66fbd11d5a1::t_0acdfb739ae09f 1-66
+app/Sources/App/Main.swift
+  s_eff66fbd11d5a1::t_a45eab245dc22b 1-14
+app/Sources/App/PinWindow.swift
+  s_eff66fbd11d5a1::t_ad274f942659ff 1-131
+app/Sources/App/ScreenCapture.swift
+  s_eff66fbd11d5a1::t_ff484defaa4e4d 1-136
+app/Sources/App/SelectionOverlay.swift
+  s_eff66fbd11d5a1::t_f9c9f64a962521 1-394
+app/Sources/App/Thumbnail.swift
+  s_eff66fbd11d5a1::t_f2797bf5952e2f 1-235
+app/Sources/Core/History.swift
+  s_eff66fbd11d5a1::t_64fbaa403d32e9 1-32
+app/Sources/Core/Renderer.swift
+  s_eff66fbd11d5a1::t_ea01b32edfe2e9 1-269
+app/Tests/Tests.swift
+  s_eff66fbd11d5a1::t_31c0de9b8a7763 1-265
+app/build.sh
+  s_eff66fbd11d5a1::t_f98be608ae610b 1-25
+app/make_icon.swift
+  s_eff66fbd11d5a1::t_806fef20be6f6d 1-116
+app/test.sh
+  s_eff66fbd11d5a1::t_f483f58fc3454a 1-11
+assets/logo.svg
+  s_eff66fbd11d5a1::t_54dd90fda3b834 1-26
+docs/assets/logo.svg
+  s_eff66fbd11d5a1::t_11f31a43981630 1-26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "dd0b53fbe29e5dba8f3e72f95601cc29da6cff0f",
+  "prompts": {},
+  "sessions": {
+    "s_eff66fbd11d5a1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1e6c2aef-a994-4b7c-b7c0-26460337a3da",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Djalma Araujo <djalma.araujo@gmail.com>"
+    }
+  }
+}
