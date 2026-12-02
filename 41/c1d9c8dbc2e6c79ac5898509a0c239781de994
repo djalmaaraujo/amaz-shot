@@ -1,0 +1,23 @@
+docs/index.html
+  s_eff66fbd11d5a1::t_7f2cd6f0392871 113,248-250
+  s_eff66fbd11d5a1::t_bdfe654e617af5 6-10,14-18,20-25,27-28,30,32-34,36,38-39,41-49,51-112,114-123,125-144,146-167,169,171-181,183-199,201-209,211-216,218-220,222-247,251-262,264-266,268-270,272,274,276-283,285-289,291-305,308-309,311-316,318-327,329-338,340-349,351-375,377-380,382-409,411-412,414-418,421-467,469-592,594-608
+  s_eff66fbd11d5a1::t_23ea4f5f47f0bc 124,290
+  s_eff66fbd11d5a1::t_52cc1d06530df4 145,593
+  s_eff66fbd11d5a1::t_72203347f86f38 168,170
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "41c1d9c8dbc2e6c79ac5898509a0c239781de994",
+  "prompts": {},
+  "sessions": {
+    "s_eff66fbd11d5a1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1e6c2aef-a994-4b7c-b7c0-26460337a3da",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Djalma Araujo <djalma.araujo@gmail.com>"
+    }
+  }
+}
