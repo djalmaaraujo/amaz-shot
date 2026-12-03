@@ -46,14 +46,32 @@ Ships as a Homebrew cask in a **separate repo**:
 `version` + `sha256`, so a GitHub release alone changes nothing for brew users.
 
 1. Bump `CFBundleShortVersionString` (and `CFBundleVersion`) in `app/Info.plist`, then:
-   `cd app; NO_OPEN=1 ./build.sh; ./make_dmg.sh; cd build; ditto -c -k --sequesterRsrc --keepParent Amazshot.app Amazshot.app.zip; shasum -a 256 Amazshot.app.zip`
-   Build releases with the default ad-hoc identity (no `AMAZSHOT_SIGN_IDENTITY`).
+   `cd app; RELEASE=1 NO_OPEN=1 ./build.sh; ./make_dmg.sh; cd build; ditto -c -k --sequesterRsrc --keepParent Amazshot.app Amazshot.app.zip; shasum -a 256 Amazshot.app.zip`
+   `RELEASE=1` signs with the self-signed **Amazshot Release** certificate (SHA-1
+   `3052718293EFA51436BB5E3B2D985F767BC1DC62`, login keychain) and fails if it can't. `make_dmg.sh` refuses any
+   other signature. Never ship an ad-hoc build: its designated requirement changes on every build, so macOS
+   asks for Screen Recording again and the built-in updater refuses it.
+   **The certificate must stay the same forever.** The designated requirement pins it, so a new certificate
+   loses everyone's Screen Recording permission and breaks in-app updates. Keep a backup (`.p12` export,
+   outside the repo).
 2. Tag + push, then `gh release create vX.Y.Z app/build/Amazshot.app.zip app/build/Amazshot.dmg --title vX.Y.Z --notes "..."`.
    The site links `releases/latest/download/Amazshot.dmg`, so every release must carry a file with that exact name.
 3. **Update the tap**: `version`, `sha256` in `Casks/amaz-shot.rb`. Commit + push there.
    The cask's `binary` stanza links `amazshot` to the app's executable.
+   The app updates itself now, so the cask should carry `auto_updates true` (not added yet).
 4. Add the release to `CHANGELOG.md` and to `docs/changelog.html`.
 5. Verify: `brew update; brew upgrade --cask amaz-shot; defaults read /Applications/Amazshot.app/Contents/Info.plist CFBundleShortVersionString`.
+
+## Updates and permission setup
+
+- **Updater** (`Updater`, `Core/Updates.swift`): checks `releases/latest` on launch and then once a day, downloads
+  `Amazshot.app.zip`, checks the new bundle against the running app's own designated requirement, bundle id and
+  the tag's version, then a `/bin/sh` helper swaps the bundle after the app quits and reopens it. Ad-hoc builds
+  never install, they only show the release page. Test against a fake server with
+  `defaults write com.djalma.amazshot updatesAPI http://127.0.0.1:8000/latest.json`.
+- **Screen Recording setup** (`PermissionSetup`): the only permission the app needs (hotkeys use Carbon, no
+  Accessibility). `amazshot://setup` opens it; `defaults write com.djalma.amazshot forcePermissionSetup -bool true`
+  shows it even when the permission is granted.
 
 ## Website
 
