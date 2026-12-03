@@ -67,8 +67,18 @@ try { var cached = JSON.parse(localStorage.getItem("amazshot-pricing") || "null"
       <p>Update with <code class="inline">brew upgrade --cask amaz-shot</code>.</p>
     </div>
     <div class="log">
+    <article class="release reveal" id="v1.6.1">
+      <div class="when"><b>v1.6.1</b>December 3, 2026<br><span class="badge tag">Latest</span></div>
+      <div><h3>Changed</h3><ul>
+        <li>Amazshot Cloud works on one computer at a time. Activating another computer signs out the previous one, and the email step says so.</li>
+        <li>When this computer was signed out of Amazshot Cloud, Amazshot removes the saved sign-in and shows a notice in Settings → Cloud. An upload then fails with a clear message instead of retrying. Amazshot checks at launch, when the network comes back and when you open the Cloud tab.</li>
+        <li>Amazshot Cloud copy says “computer” instead of “Mac”, and Disconnect is now Sign out.</li>
+        <li>Updated <a href="terms.html">Terms of Use</a> and <a href="privacy.html">Privacy Policy</a>: Amazshot Cloud is provided by Code Consultants Tecnologia LTDA, and the app stays an independent MIT project. They also cover account deletion, refunds and the emails we send.</li>
+      </ul>
+      <a class="btn" href="https://github.com/djalmaaraujo/amaz-shot/releases/tag/v1.6.1">Release on GitHub</a></div>
+    </article>
     <article class="release reveal" id="v1.6.0">
-      <div class="when"><b>v1.6.0</b>December 3, 2026<br><span class="badge tag">Latest</span></div>
+      <div class="when"><b>v1.6.0</b>December 3, 2026<br><span class="badge tag">Cloud</span></div>
       <div><h3>Added</h3><ul>
         <li>Amazshot Cloud is now a subscription: US$0.50/month, billed US$12 every 2 years at the launch price (until March 31, 2027). Auto-renew is one switch, and you can turn it off any time.</li>
         <li>A Cloud tab in Settings. Link this Mac with your email: open the link we send, or type the 6-digit code. Then pick your address, subscribe, and see your pass, your links and your renewal date in one place.</li>

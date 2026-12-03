@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.1 — 2026-12-03
+
+### Changed
+- Amazshot Cloud works on one computer at a time. Activating another computer signs out the previous one, and the email step says so.
+- When this computer was signed out of Amazshot Cloud, Amazshot removes the saved sign-in and shows a notice in Settings → Cloud. An upload then fails with a clear message instead of retrying. Amazshot checks at launch, when the network comes back and when you open the Cloud tab.
+- Amazshot Cloud copy says “computer” instead of “Mac”, and Disconnect is now Sign out.
+- Updated [Terms of Use](https://amazshot.cloud/terms.html) and [Privacy Policy](https://amazshot.cloud/privacy.html): Amazshot Cloud is provided by Code Consultants Tecnologia LTDA, and the app stays an independent MIT project. They also cover account deletion, refunds and the emails we send.
+
 ## 1.6.0 — 2026-12-03
 
 ### Added

@@ -56,8 +56,18 @@ try { var cached = JSON.parse(localStorage.getItem("amazshot-pricing") || "null"
       <p>Atualize com <code class="inline">brew upgrade --cask amaz-shot</code>.</p>
     </div>
     <div class="log">
+    <article class="release reveal" id="v1.6.1">
+      <div class="when"><b>v1.6.1</b>3 de dezembro de 2026<br><span class="badge tag">Atual</span></div>
+      <div><h3>Mudou</h3><ul>
+        <li>O Amazshot Cloud funciona em um computador por vez. Ativar outro computador desconecta o anterior, e a etapa do e-mail avisa isso.</li>
+        <li>Quando este computador é desconectado do Amazshot Cloud, o Amazshot apaga o login salvo e mostra um aviso em Settings → Cloud. Um upload então falha com uma mensagem clara, sem ficar tentando de novo. O Amazshot confere ao abrir, quando a rede volta e quando você abre a aba Cloud.</li>
+        <li>Os textos do Amazshot Cloud dizem “computador” em vez de “Mac”, e Disconnect agora é Sign out.</li>
+        <li><a href="terms.html">Termos de Uso</a> e <a href="privacy.html">Política de Privacidade</a> atualizados: o Amazshot Cloud é fornecido pela Code Consultants Tecnologia LTDA, e o app continua um projeto MIT independente. Eles também tratam da exclusão da conta, dos reembolsos e dos e-mails que mandamos.</li>
+      </ul>
+      <a class="btn" href="https://github.com/djalmaaraujo/amaz-shot/releases/tag/v1.6.1">Versão no GitHub</a></div>
+    </article>
     <article class="release reveal" id="v1.6.0">
-      <div class="when"><b>v1.6.0</b>3 de dezembro de 2026<br><span class="badge tag">Atual</span></div>
+      <div class="when"><b>v1.6.0</b>3 de dezembro de 2026<br><span class="badge tag">Cloud</span></div>
       <div><h3>Novo</h3><ul>
         <li>O Amazshot Cloud agora é uma assinatura: US$0,50/mês, cobrado US$12 a cada 2 anos no preço de lançamento (até 31 de março de 2027). A renovação automática é um botão, e você pode desligá-la quando quiser.</li>
         <li>Uma aba Cloud nos ajustes. Conecte este Mac com o seu e-mail: abra o link que enviamos, ou digite o código de 6 dígitos. Depois escolha o seu endereço, assine, e veja o seu acesso, os seus links e a data de renovação num só lugar.</li>
