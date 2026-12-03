@@ -190,6 +190,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
     func copyImage() {
         canvas.commitText()
         Outputs.shared.copy(model.rendered())
+        if SettingsStore.shared.settings.closeEditorOnCopy { window?.performClose(nil) }
     }
 
     func save() {

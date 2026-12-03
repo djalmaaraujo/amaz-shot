@@ -71,6 +71,7 @@ private struct GeneralSettings: View {
                     }
                 }
                 Toggle("Copy every capture to the clipboard", isOn: $store.settings.copyToClipboard)
+                Toggle("Close the editor after copying (⌘C)", isOn: $store.settings.closeEditorOnCopy)
                 Toggle("Play the shutter sound", isOn: $store.settings.playSound)
             }
             Section {

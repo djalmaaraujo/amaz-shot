@@ -50,7 +50,7 @@ Arrow, text, rectangle, oval, pencil, highlighter, pixelate, numbered steps, spo
 
 **Share**
 
-- Copy (<kbd>⌘C</kbd>), save (<kbd>⌘S</kbd>) or save as. Files are Retina-aware PNGs named from a template you control.
+- Copy (<kbd>⌘C</kbd>) closes the editor with the image on your clipboard (you can turn that off in Settings). Save (<kbd>⌘S</kbd>) or save as. Files are Retina-aware PNGs named from a template you control.
 - Pin (<kbd>⌘P</kbd>) a capture as a floating window above everything. Pinch to resize, scroll to fade it.
 - Drag the thumbnail into Slack, Finder, a browser — anything that takes a file.
 - In Finder, right-click images and choose **Open in Amazshot** or **Upload with Amazshot**. Without upload settings, Amazshot opens them for you.

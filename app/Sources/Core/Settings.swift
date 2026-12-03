@@ -37,6 +37,7 @@ struct AppSettings: Codable, Equatable {
     var afterCapture: AfterCapture = .thumbnail
     var thumbnailSeconds: Double = 6
     var copyToClipboard = true
+    var closeEditorOnCopy = true
     var autoSave = false
     var saveFolder = "~/Pictures/Amazshot"
     var filenameTemplate = Filename.defaultTemplate
@@ -57,7 +58,7 @@ struct AppSettings: Codable, Equatable {
     init() {}
 
     private enum CodingKeys: String, CodingKey {
-        case afterCapture, thumbnailSeconds, copyToClipboard, autoSave, saveFolder, filenameTemplate
+        case afterCapture, thumbnailSeconds, copyToClipboard, closeEditorOnCopy, autoSave, saveFolder, filenameTemplate
         case showCrosshair, showMagnifier, windowShadow, playSound, delaySeconds, shortcuts, s3
     }
 
@@ -67,6 +68,7 @@ struct AppSettings: Codable, Equatable {
         afterCapture = (try? c.decodeIfPresent(AfterCapture.self, forKey: .afterCapture)) ?? d.afterCapture
         thumbnailSeconds = try c.decodeIfPresent(Double.self, forKey: .thumbnailSeconds) ?? d.thumbnailSeconds
         copyToClipboard = try c.decodeIfPresent(Bool.self, forKey: .copyToClipboard) ?? d.copyToClipboard
+        closeEditorOnCopy = try c.decodeIfPresent(Bool.self, forKey: .closeEditorOnCopy) ?? d.closeEditorOnCopy
         autoSave = try c.decodeIfPresent(Bool.self, forKey: .autoSave) ?? d.autoSave
         saveFolder = try c.decodeIfPresent(String.self, forKey: .saveFolder) ?? d.saveFolder
         filenameTemplate = try c.decodeIfPresent(String.self, forKey: .filenameTemplate) ?? d.filenameTemplate
@@ -87,6 +89,7 @@ struct AppSettings: Codable, Equatable {
         try c.encode(afterCapture, forKey: .afterCapture)
         try c.encode(thumbnailSeconds, forKey: .thumbnailSeconds)
         try c.encode(copyToClipboard, forKey: .copyToClipboard)
+        try c.encode(closeEditorOnCopy, forKey: .closeEditorOnCopy)
         try c.encode(autoSave, forKey: .autoSave)
         try c.encode(saveFolder, forKey: .saveFolder)
         try c.encode(filenameTemplate, forKey: .filenameTemplate)

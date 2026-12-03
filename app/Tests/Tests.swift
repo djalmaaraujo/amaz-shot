@@ -190,12 +190,14 @@ enum TestRunner {
         s.afterCapture = .editor
         s.shortcuts[.delayedArea] = KeyCombo(keyCode: 0x02, modifiers: KeyCombo.command | KeyCombo.option)
         s.s3.bucket = "b"
+        s.closeEditorOnCopy = false
         let data = try! JSONEncoder().encode(s)
         let back = try! JSONDecoder().decode(AppSettings.self, from: data)
         expectEqual(back, s, "settings roundtrip")
         let partial = try! JSONDecoder().decode(AppSettings.self, from: Data(#"{"afterCapture":"editor","s3":{"bucket":"x"},"unknown":1}"#.utf8))
         expectEqual(partial.afterCapture, .editor, "partial keeps known key")
         expectEqual(partial.shortcuts, AppSettings.defaultShortcuts, "partial uses default shortcuts")
+        expectEqual(partial.closeEditorOnCopy, true, "close editor on copy defaults on")
         expectEqual(partial.s3.region, "us-east-1", "partial s3 default region")
         let bogus = try! JSONDecoder().decode(AppSettings.self, from: Data(#"{"afterCapture":"nope","shortcuts":{"area":{"keyCode":1,"modifiers":256},"ghost":{"keyCode":2,"modifiers":256}}}"#.utf8))
         expectEqual(bogus.afterCapture, .thumbnail, "unknown enum falls back")
