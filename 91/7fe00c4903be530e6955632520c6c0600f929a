@@ -1,0 +1,66 @@
+scripts/make_og.swift
+  s_eff66fbd11d5a1::t_70eb5c77bb2b29 59-61,135-139
+  s_eff66fbd11d5a1::t_d6a5d14f4d31d7 1-31,33-34,36-58,62-63,68-91,93-124,126-134,140-147
+  s_eff66fbd11d5a1::t_c43cb72d76b488 64-67
+  s_eff66fbd11d5a1::t_1a72e8638ce825 92
+  s_eff66fbd11d5a1::t_81d76aa019b51b 125
+  s_eff66fbd11d5a1::t_785af82acec592 32,35
+docs/terms.html
+  s_eff66fbd11d5a1::t_50c03ec73c94fe 45,48,53,144
+  s_eff66fbd11d5a1::t_c32236a57fec80 8-14,17-25,27
+docs/robots.txt
+  s_eff66fbd11d5a1::t_baae9ff62c6e23 1-4
+CLAUDE.md
+  s_eff66fbd11d5a1::t_927d821240fd1f 62,86-88
+  s_eff66fbd11d5a1::t_f35636a8c5ee83 89
+docs/pt-br/terms.html
+  s_eff66fbd11d5a1::t_7029ad2c10af28 8-14,17-25,27,34,37,42,133
+docs/pt-br/changelog.html
+  s_eff66fbd11d5a1::t_7029ad2c10af28 7-8,11-28,34,37,42,120
+docs/changelog.html
+  s_eff66fbd11d5a1::t_50c03ec73c94fe 45,48,53,131
+  s_eff66fbd11d5a1::t_c32236a57fec80 7-8,11-28
+scripts/site_pt.py
+  s_eff66fbd11d5a1::t_e810c4c47542df 48
+  s_eff66fbd11d5a1::t_baae9ff62c6e23 41
+  s_eff66fbd11d5a1::t_7029ad2c10af28 10,17-18,20-29,40,42-44,47,73,85,87-117,136-137,182,270-271,299,302
+README.md
+  s_eff66fbd11d5a1::t_69296360cc2e23 172,174
+docs/pt-br/index.html
+  s_eff66fbd11d5a1::t_baae9ff62c6e23 7,16,58
+  s_eff66fbd11d5a1::t_7029ad2c10af28 6,8,11-15,17-57,59-134,140,143,148,157,244-317,383
+  s_eff66fbd11d5a1::t_e810c4c47542df 163
+docs/assets/site.css
+  s_eff66fbd11d5a1::t_83941a3e4555b8 35
+  s_eff66fbd11d5a1::t_2760832f23f249 125-144,232-235
+  s_eff66fbd11d5a1::t_e810c4c47542df 244
+docs/index.html
+  s_eff66fbd11d5a1::t_c32236a57fec80 6-8,11-28
+  s_eff66fbd11d5a1::t_e810c4c47542df 174
+  s_eff66fbd11d5a1::t_2730557867a967 29-134,168,255-328
+  s_eff66fbd11d5a1::t_50c03ec73c94fe 151,154,159,394
+docs/sitemap.xml
+  s_eff66fbd11d5a1::t_baae9ff62c6e23 1-59
+docs/pt-br/privacy.html
+  s_eff66fbd11d5a1::t_7029ad2c10af28 8-14,17-25,27,34,37,42,94-95,148
+docs/privacy.html
+  s_eff66fbd11d5a1::t_c32236a57fec80 8-14,17-25,27
+  s_eff66fbd11d5a1::t_50c03ec73c94fe 45,48,53,159
+  s_eff66fbd11d5a1::t_6a50a873cbba9e 105-106
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "917fe00c4903be530e6955632520c6c0600f929a",
+  "prompts": {},
+  "sessions": {
+    "s_eff66fbd11d5a1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1e6c2aef-a994-4b7c-b7c0-26460337a3da",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Djalma Araujo <djalma.araujo@gmail.com>"
+    }
+  }
+}
