@@ -378,7 +378,7 @@ enum TestRunner {
         expectEqual(Array(swap.suffix(4)), ["42", "/Applications/Amaz shot.app", "/tmp/x/Amazshot.app", "/tmp/b.app"], "paths passed as arguments")
         expect(!swap[1].contains("Amaz shot"), "paths never inside the script")
         expectEqual(Updates.relaunchArguments(pid: 7, app: "/A.app").suffix(2), ["7", "/A.app"], "relaunch arguments")
-        expect(runSwapScript(), "swap script replaces the bundle")
+        expect(runSwapScript(), "swap script replaces the bundle and restores it when the new one is missing")
     }
 
     static func runSwapScript() -> Bool {
@@ -387,17 +387,30 @@ enum TestRunner {
         defer { try? fm.removeItem(at: dir) }
         let old = dir.appendingPathComponent("Old App.app")
         let new = dir.appendingPathComponent("new/Amazshot.app")
+        let backup = dir.appendingPathComponent("previous.app")
         try? fm.createDirectory(at: new, withIntermediateDirectories: true)
+        try? fm.createDirectory(at: old, withIntermediateDirectories: true)
         try? Data("new".utf8).write(to: new.appendingPathComponent("marker"))
+        try? Data("old".utf8).write(to: old.appendingPathComponent("marker"))
+        guard runSwap(old: old, new: new, backup: backup) else { return false }
+        let marker = try? String(contentsOf: old.appendingPathComponent("marker"), encoding: .utf8)
+        let swapped = marker == "new" && !fm.fileExists(atPath: new.path) && !fm.fileExists(atPath: backup.path)
+            && fm.fileExists(atPath: old.path + ".opened")
+        try? fm.removeItem(atPath: old.path + ".opened")
+        guard runSwap(old: old, new: dir.appendingPathComponent("missing.app"), backup: backup) else { return false }
+        let kept = try? String(contentsOf: old.appendingPathComponent("marker"), encoding: .utf8)
+        return swapped && kept == "new" && !fm.fileExists(atPath: backup.path) && fm.fileExists(atPath: old.path + ".opened")
+    }
+
+    static func runSwap(old: URL, new: URL, backup: URL) -> Bool {
         let script = Updates.swapScript.replacingOccurrences(of: #"open "$old""#, with: #"echo "$old" > "$old.opened""#)
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/bin/sh")
-        process.arguments = ["-c", script, "test", "999999", old.path, new.path, ""]
+        process.arguments = ["-c", script, "test", "999999", old.path, new.path, backup.path]
+        process.standardError = FileHandle.nullDevice
         guard (try? process.run()) != nil else { return false }
         process.waitUntilExit()
-        let marker = try? String(contentsOf: old.appendingPathComponent("marker"), encoding: .utf8)
-        return process.terminationStatus == 0 && marker == "new" && !fm.fileExists(atPath: new.path)
-            && fm.fileExists(atPath: old.path + ".opened")
+        return true
     }
 
     static func rendering() {

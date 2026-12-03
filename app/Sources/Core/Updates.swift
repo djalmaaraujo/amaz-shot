@@ -119,8 +119,8 @@ enum Updates {
     static let swapScript = """
     pid="$1"; old="$2"; new="$3"; backup="$4"
     while kill -0 "$pid" 2>/dev/null; do sleep 0.2; done
-    if ! mv "$new" "$old"; then
-        [ -n "$backup" ] && [ ! -e "$old" ] && mv "$backup" "$old"
+    if mv "$old" "$backup"; then
+        if mv "$new" "$old"; then rm -rf "$backup"; else mv "$backup" "$old"; fi
     fi
     open "$old"
     """

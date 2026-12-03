@@ -175,18 +175,11 @@ final class Updater: ObservableObject {
     }
 
     private func swap(to app: URL) throws {
-        let old = Bundle.main.bundleURL
-        var trashed: NSURL?
-        try FileManager.default.trashItem(at: old, resultingItemURL: &trashed)
         let helper = Process()
         helper.executableURL = URL(fileURLWithPath: "/bin/sh")
-        helper.arguments = Updates.swapArguments(pid: getpid(), old: old.path, new: app.path, backup: trashed?.path ?? "")
-        do {
-            try helper.run()
-        } catch {
-            if let trashed { try? FileManager.default.moveItem(at: trashed as URL, to: old) }
-            throw error
-        }
+        let backup = app.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("previous.app")
+        helper.arguments = Updates.swapArguments(pid: getpid(), old: Bundle.main.bundlePath, new: app.path, backup: backup.path)
+        try helper.run()
         NSApp.terminate(nil)
     }
 
