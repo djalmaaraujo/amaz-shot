@@ -175,7 +175,7 @@ Cloud prices come from `GET https://api.amazshot.cloud/v1/pricing`. The app cach
 
 Optional hosted links on `<username>.amazshot.cloud`.
 
-- **Set up:** open Settings → Cloud and type your email. Open the link we send you, or type the 6-digit code from the email, and this Mac is linked. Pick your address, then subscribe.
+- **Set up:** open Settings → Cloud and type your email. Open the link we send you, or type the 6-digit code from the email, and this computer is linked. Pick your address, then subscribe. One computer at a time: activating another computer signs out the previous one.
 - **Price:** US$0.50/month, billed US$12 every 2 years. That is the launch price until March 31, 2027 (regular US$19), and you keep it while you stay subscribed. The app and the site read the current price from the server.
 - **Links:** your plan holds 100 active links. Uploading past the limit replaces your oldest link, and the app asks first. Disable, enable or delete links in **Cloud Links…** (menu bar or Settings → Cloud).
 - **Auto-renew:** one switch, **Renew automatically**, in Settings → Cloud or the dashboard. Turn it off and your pass ends at the end of the paid period. We email you 30 and 7 days before each renewal.
