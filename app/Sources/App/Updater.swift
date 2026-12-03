@@ -96,13 +96,15 @@ final class Updater: ObservableObject {
         phase = .downloading
         message = nil
         if manual { HUD.show("Downloading Amazshot \(update.version)…", symbol: "arrow.down.circle.fill", duration: 2) }
+        let staging = FileManager.default.temporaryDirectory.appendingPathComponent("amazshot-update-\(UUID().uuidString)")
         Task {
             do {
-                let app = try await Self.download(update)
+                let app = try await Self.download(update, to: staging)
                 try Self.verify(app, requirement: requirement, version: update.version)
                 phase = .installing
                 try swap(to: app)
             } catch {
+                try? FileManager.default.removeItem(at: staging)
                 phase = .idle
                 message = "Update failed: \(error.localizedDescription)"
                 NSLog("Amazshot update failed: %@", error.localizedDescription)
@@ -132,8 +134,7 @@ final class Updater: ObservableObject {
         return requirement
     }
 
-    private static func download(_ update: AvailableUpdate) async throws -> URL {
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("amazshot-update-\(UUID().uuidString)")
+    private static func download(_ update: AvailableUpdate, to dir: URL) async throws -> URL {
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         var request = URLRequest(url: update.download, timeoutInterval: 120)
         request.setValue("application/octet-stream", forHTTPHeaderField: "Accept")

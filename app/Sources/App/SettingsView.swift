@@ -552,7 +552,7 @@ private struct AboutView: View {
                 }
             }
             .formStyle(.grouped)
-            .frame(height: 170)
+            .frame(height: 190)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
