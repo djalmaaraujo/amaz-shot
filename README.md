@@ -171,7 +171,7 @@ The website lives in `docs/` (GitHub Pages). The Portuguese pages in `docs/pt-br
 
 ## Amazshot Cloud
 
-Optional hosted links on `<username>.amazshot.cloud`. In Settings → Upload, pick Amazshot Cloud, type your email and open the link we send you. Then press <kbd>⌘U</kbd> and share the link. It costs US$0.50/month, billed US$12 every 2 years (launch price until March 31, 2027, kept while you stay subscribed; regular US$19). Your plan holds 100 active links: uploading past the limit replaces your oldest link, and the app asks first. Disable or delete links in **Cloud Links…**. Turn auto-renew off with one click in Settings or the dashboard. Full refund within 7 days of your first payment. Uploads to your own bucket stay free. [Pricing and FAQ](https://amazshot.cloud/#cloud) · [Sign in](https://app.amazshot.cloud/login).
+Optional hosted links on `<username>.amazshot.cloud`. In Settings → Cloud, type your email and open the link we send you. Then press <kbd>⌘U</kbd> and share the link. It costs US$0.50/month, billed US$12 every 2 years (launch price until March 31, 2027, kept while you stay subscribed; regular US$19). Your plan holds 100 active links: uploading past the limit replaces your oldest link, and the app asks first. Disable or delete links in **Cloud Links…**. Turn auto-renew off with one click in Settings or the dashboard. Full refund within 7 days of your first payment. Uploads to your own bucket stay free. [Pricing and FAQ](https://amazshot.cloud/#cloud) · [Sign in](https://app.amazshot.cloud/login).
 
 ## Privacy
 
