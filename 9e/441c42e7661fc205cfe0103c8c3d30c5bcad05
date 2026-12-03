@@ -1,0 +1,58 @@
+docs/pt-br/changelog.html
+  s_eff66fbd11d5a1::t_f62dfbde2c9e20 32
+  s_eff66fbd11d5a1::t_73080769aacf4b 121
+docs/pt-br/index.html
+  s_eff66fbd11d5a1::t_f62dfbde2c9e20 193
+  s_eff66fbd11d5a1::t_4d4175916799a6 67-69,71-76,78-94,134-135,137-140,142-143,145-148,150-151,153-156,158-159,322-323,446
+  s_eff66fbd11d5a1::t_73080769aacf4b 70,77,109,112,117,120,125,128-133,136,141,144,149,152,157,160,173,176,181,184,218,309,313,321,324-326,329-333,345,353-359,361-362
+README.md
+  s_eff66fbd11d5a1::t_000acfd272f273 178
+  s_eff66fbd11d5a1::t_9b55ed8bbfbdd6 174
+docs/index.html
+  s_eff66fbd11d5a1::t_f62dfbde2c9e20 204
+  s_eff66fbd11d5a1::t_3a99b7d5552f22 67-94,109,112,117,120,125,128-160,173,176,181,184,229,324,332-337,340-344,356,364-370,372-373
+  s_eff66fbd11d5a1::t_dab23a2b5cba93 320,457
+docs/pt-br/privacy.html
+  s_eff66fbd11d5a1::t_f62dfbde2c9e20 32
+  s_eff66fbd11d5a1::t_ce6838f231e025 54,60-61,68,72,81-84,93,98,108,152
+docs/terms.html
+  s_eff66fbd11d5a1::t_88b0d6d6626e81 65,73,77,85-90,94-95,97-106
+  s_eff66fbd11d5a1::t_f62dfbde2c9e20 43
+  s_eff66fbd11d5a1::t_dab23a2b5cba93 152
+docs/assets/site.css
+  s_eff66fbd11d5a1::t_dab23a2b5cba93 131-139,241-242
+  s_eff66fbd11d5a1::t_7f39acdd706884 118
+  s_eff66fbd11d5a1::t_ac0edd7f5bc21f 262
+  s_eff66fbd11d5a1::t_f62dfbde2c9e20 31-33
+scripts/make_og.swift
+  s_eff66fbd11d5a1::t_9282800c8b36d7 33,36
+docs/privacy.html
+  s_eff66fbd11d5a1::t_88b0d6d6626e81 65,71-72,79,83,92-95,104,109,119
+  s_eff66fbd11d5a1::t_f62dfbde2c9e20 43
+  s_eff66fbd11d5a1::t_dab23a2b5cba93 163
+docs/pt-br/terms.html
+  s_eff66fbd11d5a1::t_73080769aacf4b 54,62,66,74-79,83-84,86-95,141
+  s_eff66fbd11d5a1::t_f62dfbde2c9e20 32
+scripts/site_pt.py
+  s_eff66fbd11d5a1::t_ce6838f231e025 16,116-148,245-265,314-325
+  s_eff66fbd11d5a1::t_f62dfbde2c9e20 17
+docs/changelog.html
+  s_eff66fbd11d5a1::t_f62dfbde2c9e20 43
+  s_eff66fbd11d5a1::t_dab23a2b5cba93 132
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9e441c42e7661fc205cfe0103c8c3d30c5bcad05",
+  "prompts": {},
+  "sessions": {
+    "s_eff66fbd11d5a1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1e6c2aef-a994-4b7c-b7c0-26460337a3da",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Djalma Araujo <djalma.araujo@gmail.com>"
+    }
+  }
+}
