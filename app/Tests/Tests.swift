@@ -35,6 +35,8 @@ enum TestRunner {
         agentRequests()
         cliParsing()
         agentSkill()
+        skillInstaller()
+        commandLineTool()
         rendering()
         shapeFills()
         shadow()
@@ -332,6 +334,30 @@ enum TestRunner {
         expect(fails(["edit"]), "edit needs a file")
         expect(fails(["edit", "a", "b"]), "edit takes one file")
         expect(fails(["bogus"]), "unknown command")
+    }
+
+    static func skillInstaller() {
+        let home = FileManager.default.temporaryDirectory.appendingPathComponent("amazshot-skill-\(UUID().uuidString)").path
+        defer { try? FileManager.default.removeItem(atPath: home) }
+        try? FileManager.default.createDirectory(atPath: home + "/.gemini", withIntermediateDirectories: true)
+        let results = SkillInstaller.install(.everyAgent, home: home, cwd: "/")
+        expectEqual(results.map(\.target.agent), ["Agent Skills standard", "Claude Code", "Gemini CLI"], "installs for found agents")
+        expect(results.allSatisfy { $0.error == nil }, "every install succeeds")
+        let written = try? String(contentsOfFile: home + "/.gemini/skills/amazshot/SKILL.md", encoding: .utf8)
+        expectEqual(written, AgentSkill.markdown + "\n", "writes the skill file")
+        let blocked = SkillInstaller.install(.directory("/dev/null/nope"), home: home, cwd: "/")
+        expect(blocked.first?.error != nil, "reports a folder it can't write")
+    }
+
+    static func commandLineTool() {
+        let exe = "/Applications/Amazshot.app/Contents/MacOS/Amazshot"
+        expect(CommandLineTool.isOurs(linkTarget: exe, executable: exe), "same path is ours")
+        expect(!CommandLineTool.isOurs(linkTarget: "/opt/other/amazshot", executable: exe), "other target isn't ours")
+        expect(!CommandLineTool.isOurs(linkTarget: nil, executable: exe), "missing link isn't ours")
+        expectEqual(CommandLineTool.shellQuoted("/A b/it's"), "'/A b/it'\\''s'", "quotes for the shell")
+        expectEqual(CommandLineTool.installScript(executable: exe), "mkdir -p /usr/local/bin && ln -sf '\(exe)' /usr/local/bin/amazshot", "install script")
+        expectEqual(CommandLineTool.agentCommand(onPath: true, executable: exe), "amazshot skill install", "short command when on PATH")
+        expectEqual(CommandLineTool.agentCommand(onPath: false, executable: exe), "'\(exe)' skill install", "full path otherwise")
     }
 
     static func agentSkill() {

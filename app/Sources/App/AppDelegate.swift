@@ -113,6 +113,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
 
         menu.addItem(.separator())
+        let agents = NSMenuItem(title: "Command Line & AI Agents", action: nil, keyEquivalent: "")
+        agents.image = NSImage(systemSymbolName: "terminal", accessibilityDescription: nil)
+        let agentMenu = NSMenu()
+        if let path = AgentSetup.installedCommandPath {
+            let installed = NSMenuItem(title: "amazshot command installed", action: nil, keyEquivalent: "")
+            installed.toolTip = path
+            installed.state = .on
+            installed.isEnabled = false
+            agentMenu.addItem(installed)
+        } else {
+            agentMenu.addItem(item("Install Command Line Tool…", #selector(installCommandLineTool)))
+        }
+        agentMenu.addItem(item("Install Skill for AI Agents", #selector(installAgentSkill)))
+        agentMenu.addItem(item("Copy Agent Setup Command", #selector(copyAgentCommand)))
+        agents.submenu = agentMenu
+        menu.addItem(agents)
         let settings = item("Settings…", #selector(openSettings), symbol: "gearshape")
         settings.keyEquivalent = ","
         menu.addItem(settings)
@@ -142,6 +158,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func openFile() { capture.openFile() }
     @objc private func restoreLast() { capture.restoreLast() }
     @objc private func openSettings() { SettingsWindowController.shared.show() }
+    @objc private func installCommandLineTool() { AgentSetup.installCommandLineTool() }
+    @objc private func installAgentSkill() { AgentSetup.installSkill() }
+    @objc private func copyAgentCommand() { AgentSetup.copyAgentCommand() }
     @objc private func quit() { NSApp.terminate(nil) }
 
     @objc private func copyRecent(_ sender: NSMenuItem) {

@@ -100,10 +100,11 @@ Homebrew also puts the `amazshot` command on your PATH.
 
 ### Download
 
-Get [Amazshot.dmg](https://github.com/djalmaaraujo/amaz-shot/releases/latest/download/Amazshot.dmg) from the latest release and drag Amazshot to Applications. The app isn't notarized, so the first time right-click it in Applications and choose **Open** (or run `xattr -dr com.apple.quarantine /Applications/Amazshot.app`). For the command, link it yourself:
+Get [Amazshot.dmg](https://github.com/djalmaaraujo/amaz-shot/releases/latest/download/Amazshot.dmg) from the latest release and drag Amazshot to Applications. The app isn't notarized, so the first time right-click it in Applications and choose **Open** (or run `xattr -dr com.apple.quarantine /Applications/Amazshot.app`). For the `amazshot` command, open the menu bar icon → **Command Line & AI Agents** → **Install Command Line Tool…**. The same menu installs the agent skill or copies the setup command. By hand:
 
 ```bash
-ln -s /Applications/Amazshot.app/Contents/MacOS/Amazshot /usr/local/bin/amazshot
+sudo mkdir -p /usr/local/bin
+sudo ln -sf /Applications/Amazshot.app/Contents/MacOS/Amazshot /usr/local/bin/amazshot
 ```
 
 ### Build from source

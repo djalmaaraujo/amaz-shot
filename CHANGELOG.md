@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0 — 2026-12-02
+
+### Added
+- A Command Line & AI Agents menu: install the `amazshot` command in `/usr/local/bin` (asks for your password once), install the skill for every agent on your Mac, or copy the setup command.
+
 ## 1.2.0 — 2026-12-02
 
 ### Added
