@@ -26,10 +26,13 @@
 <link rel="icon" href="../assets/icon.png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="stylesheet" href="../assets/site.css">
+<script>
+try { var cached = JSON.parse(localStorage.getItem("amazshot-pricing") || "null"); if (cached && cached.differs) { document.documentElement.classList.add("price-pending"); setTimeout(function () { document.documentElement.classList.remove("price-pending"); }, 2000); } } catch (e) {}
+</script>
 </head>
 <body>
 
-<a class="announce" href="./#cloud"><b>Novo:</b> Amazshot Cloud — compartilhe um link com ⌘U por US$0,50/mês →</a>
+<a class="announce" href="./#cloud"><b>Novo:</b> Amazshot Cloud — compartilhe um link com ⌘U por <span data-price="monthly-text">US$0,50/mês</span> →</a>
 <div class="wrap">
   <nav>
     <a class="brand" href="./"><img src="../assets/icon.png" alt="">Amazshot <span class="slash">/</span> <span class="for">para macOS</span></a>
@@ -53,8 +56,25 @@
       <p>Atualize com <code class="inline">brew upgrade --cask amaz-shot</code>.</p>
     </div>
     <div class="log">
+    <article class="release reveal" id="v1.6.0">
+      <div class="when"><b>v1.6.0</b>3 de dezembro de 2026<br><span class="badge tag">Atual</span></div>
+      <div><h3>Novo</h3><ul>
+        <li>O Amazshot Cloud agora é uma assinatura: US$0,50/mês, cobrado US$12 a cada 2 anos no preço de lançamento (até 31 de março de 2027). A renovação automática é um botão, e você pode desligá-la quando quiser.</li>
+        <li>Uma aba Cloud nos ajustes. Conecte este Mac com o seu e-mail: abra o link que enviamos, ou digite o código de 6 dígitos. Depois escolha o seu endereço, assine, e veja o seu acesso, os seus links e a data de renovação num só lugar.</li>
+        <li>Uma janela Cloud Links (barra de menus → Cloud Links…): veja cada link com miniatura, e copie, abra, desative, ative ou apague.</li>
+        <li>Avisos do limite de links. Seu plano tem 100 links ativos. O Amazshot avisa em 90%, pergunta antes de um upload substituir o seu link mais antigo, e avisa quando substituiu. <code class="inline">amazshot upload</code> mostra um aviso quando substitui um.</li>
+      </ul>
+      <h3>Mudou</h3><ul>
+        <li>Os preços no app vêm do servidor do Amazshot Cloud, então estão sempre atualizados.</li>
+        <li>Os créditos e os links de 6 meses ou 1 ano acabaram. Os links ficam no ar enquanto a sua assinatura estiver ativa.</li>
+      </ul>
+      <h3>Corrigido</h3><ul>
+        <li>Enviar vários arquivos pelo Finder agora copia os links que subiram, mesmo quando um arquivo falha.</li>
+      </ul>
+      <a class="btn" href="https://github.com/djalmaaraujo/amaz-shot/releases/tag/v1.6.0">Versão no GitHub</a></div>
+    </article>
     <article class="release reveal" id="v1.5.0">
-      <div class="when"><b>v1.5.0</b>3 de dezembro de 2026<br><span class="badge tag">Atual</span></div>
+      <div class="when"><b>v1.5.0</b>3 de dezembro de 2026<br><span class="badge tag">Cloud</span></div>
       <div><p><b>Dê a permissão de Gravação de Tela mais uma vez depois de instalar a 1.5.0.</b> As versões agora são assinadas com um certificado fixo, então esta é a última vez: a permissão continua valendo em todas as atualizações depois desta.</p>
       <h3>Novo</h3><ul>
         <li>Amazshot Cloud: faça upload para links hospedados no amazshot.cloud. Escolha em Settings → Upload → Upload to e ligue este Mac à sua conta com um código (app.amazshot.cloud/link). Copie um link de página ou um link direto da imagem, e guarde as imagens por 6 meses ou 1 ano. O Amazshot avisa quando seus créditos acabam.</li>

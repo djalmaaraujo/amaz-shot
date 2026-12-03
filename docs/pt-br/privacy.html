@@ -26,10 +26,13 @@
 <link rel="icon" href="../assets/icon.png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="stylesheet" href="../assets/site.css">
+<script>
+try { var cached = JSON.parse(localStorage.getItem("amazshot-pricing") || "null"); if (cached && cached.differs) { document.documentElement.classList.add("price-pending"); setTimeout(function () { document.documentElement.classList.remove("price-pending"); }, 2000); } } catch (e) {}
+</script>
 </head>
 <body>
 
-<a class="announce" href="./#cloud"><b>Novo:</b> Amazshot Cloud — compartilhe um link com ⌘U por US$0,50/mês →</a>
+<a class="announce" href="./#cloud"><b>Novo:</b> Amazshot Cloud — compartilhe um link com ⌘U por <span data-price="monthly-text">US$0,50/mês</span> →</a>
 <div class="wrap">
   <nav>
     <a class="brand" href="./"><img src="../assets/icon.png" alt="">Amazshot <span class="slash">/</span> <span class="for">para macOS</span></a>
@@ -57,7 +60,7 @@
       <p>O Amazshot é mantido por Djalma Araujo, pessoa física no Brasil. É ele quem decide como os dados abaixo são usados. Para qualquer assunto sobre seus dados, mande um e-mail para <a href="mailto:privacy@amazshot.cloud">privacy@amazshot.cloud</a>.</p>
 
       <h2>O app para Mac</h2>
-      <p>O app Amazshot não coleta nenhum dado. Ele não tem analytics nem conta. Uma vez por dia, ele pergunta ao GitHub se há uma versão nova, e o GitHub vê esse pedido como qualquer acesso na web. Você pode desligar isso em Settings → About. Quando você faz upload para o seu próprio bucket S3, a imagem vai direto do seu Mac para esse bucket. Nós nunca a vemos.</p>
+      <p>O app Amazshot não coleta nenhum dado. Ele não tem analytics nem conta. Uma vez por dia, ele pergunta ao GitHub se há uma versão nova, e o GitHub vê esse pedido como qualquer acesso na web. Você pode desligar isso em Settings → About. A cada poucas horas, ele também lê o preço do Amazshot Cloud no nosso servidor. Esse pedido não leva nada sobre você nem sobre a sua conta. Quando você faz upload para o seu próprio bucket S3, a imagem vai direto do seu Mac para esse bucket. Nós nunca a vemos.</p>
       <p>Este site guarda sua escolha de idioma no seu navegador, e só lá. O rodapé mostra um botão do Buy Me a Coffee, que é carregado dos servidores do Buy Me a Coffee. Eles veem seu endereço IP e seu navegador, como qualquer site que você visita. <a href="https://www.buymeacoffee.com/privacy-policy">Política de privacidade do Buy Me a Coffee</a>.</p>
 
       <h2>O que o Amazshot Cloud guarda</h2>

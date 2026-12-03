@@ -84,7 +84,7 @@ amazshot pin shot.png
 amazshot upload shot.png                    # prints the public URL
 ```
 
-Run `amazshot help` for every option. Homebrew puts `amazshot` on your PATH. Otherwise, the menu bar icon → **Command Line & AI Agents** installs the command, installs the skill for every agent on your Mac, or copies the setup command to paste into an agent.
+Run `amazshot help` for every option. On Amazshot Cloud, `amazshot upload` never asks before it replaces your oldest link: it still prints only the URL on stdout, and prints a note with the replaced link on stderr. Homebrew puts `amazshot` on your PATH. Otherwise, the menu bar icon → **Command Line & AI Agents** installs the command, installs the skill for every agent on your Mac, or copies the setup command to paste into an agent.
 
 <p align="center">
   <img src="assets/screenshot-menu.png" alt="Amazshot menu bar menu" width="240">
@@ -169,13 +169,23 @@ swift make_icon.swift   # regenerate AppIcon.icns and the menu bar mark
 
 The website lives in `docs/` (GitHub Pages). The Portuguese pages in `docs/pt-br/` are generated from the English ones with `python3 scripts/site_pt.py`.
 
+Cloud prices come from `GET https://api.amazshot.cloud/v1/pricing`. The app caches the last answer and falls back to the launch values bundled in `CloudPricing.bundled`. The site shows the static prices in the HTML and `site.js` replaces them with the cached or fetched ones. The JSON-LD `Offer` in `docs/index.html` stays static: edit its price and `priceValidUntil` by hand after March 31, 2027, or whenever the price changes.
+
 ## Amazshot Cloud
 
-Optional hosted links on `<username>.amazshot.cloud`. In Settings → Cloud, type your email and open the link we send you. Then press <kbd>⌘U</kbd> and share the link. It costs US$0.50/month, billed US$12 every 2 years (launch price until March 31, 2027, kept while you stay subscribed; regular US$19). Your plan holds 100 active links: uploading past the limit replaces your oldest link, and the app asks first. Disable or delete links in **Cloud Links…**. Turn auto-renew off with one click in Settings or the dashboard. Full refund within 7 days of your first payment. Uploads to your own bucket stay free. [Pricing and FAQ](https://amazshot.cloud/#cloud) · [Sign in](https://app.amazshot.cloud/login).
+Optional hosted links on `<username>.amazshot.cloud`.
+
+- **Set up:** open Settings → Cloud and type your email. Open the link we send you, or type the 6-digit code from the email, and this Mac is linked. Pick your address, then subscribe.
+- **Price:** US$0.50/month, billed US$12 every 2 years. That is the launch price until March 31, 2027 (regular US$19), and you keep it while you stay subscribed. The app and the site read the current price from the server.
+- **Links:** your plan holds 100 active links. Uploading past the limit replaces your oldest link, and the app asks first. Disable, enable or delete links in **Cloud Links…** (menu bar or Settings → Cloud).
+- **Auto-renew:** one switch, **Renew automatically**, in Settings → Cloud or the dashboard. Turn it off and your pass ends at the end of the paid period. We email you 30 and 7 days before each renewal.
+- **Refund:** full refund within 7 days of your first payment.
+
+Uploads to your own bucket stay free. [Pricing and FAQ](https://amazshot.cloud/#cloud) · [Terms](https://amazshot.cloud/terms.html) · [Sign in](https://app.amazshot.cloud/login).
 
 ## Privacy
 
-No analytics, no telemetry, no account. Captures stay on your Mac. Amazshot goes online only to upload what you ask it to (straight to your bucket, or to Amazshot Cloud if you use it) and once a day to check GitHub for a new version. Turn that check off in Settings → About.
+No analytics, no telemetry, and the app needs no account. Captures stay on your Mac. Amazshot goes online only to upload what you ask it to (straight to your bucket, or to Amazshot Cloud if you use it), once a day to check GitHub for a new version (turn that off in Settings → About), and every few hours to read the Amazshot Cloud price from `api.amazshot.cloud`. The price check sends nothing about you or your Mac.
 
 ## License
 

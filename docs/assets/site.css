@@ -280,3 +280,5 @@ footer .bmc { display: flex; align-items: center; }
 .legal li + li { margin-top: 4px; }
 .legal b { color: var(--text); font-weight: 600; }
 .legal a { color: var(--cyan); }
+.price-pending [data-price] { visibility: hidden; }
+.price-note::first-letter { text-transform: uppercase; }

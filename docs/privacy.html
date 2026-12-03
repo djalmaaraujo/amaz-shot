@@ -37,10 +37,13 @@
   } catch (e) {}
 })();
 </script>
+<script>
+try { var cached = JSON.parse(localStorage.getItem("amazshot-pricing") || "null"); if (cached && cached.differs) { document.documentElement.classList.add("price-pending"); setTimeout(function () { document.documentElement.classList.remove("price-pending"); }, 2000); } } catch (e) {}
+</script>
 </head>
 <body>
 
-<a class="announce" href="./#cloud"><b>New:</b> Amazshot Cloud — share a link with ⌘U for US$0.50/month →</a>
+<a class="announce" href="./#cloud"><b>New:</b> Amazshot Cloud — share a link with ⌘U for <span data-price="monthly-text">US$0.50/month</span> →</a>
 <div class="wrap">
   <nav>
     <a class="brand" href="./"><img src="assets/icon.png" alt="">Amazshot <span class="slash">/</span> <span class="for">for macOS</span></a>
@@ -68,7 +71,7 @@
       <p>Amazshot is run by Djalma Araujo, an individual in Brazil. He decides how the data below is used. For anything about your data, email <a href="mailto:privacy@amazshot.cloud">privacy@amazshot.cloud</a>.</p>
 
       <h2>The desktop app</h2>
-      <p>The Amazshot app collects no data. It has no analytics and no account. Once a day it asks GitHub whether there is a new version, which GitHub sees like any web request. You can turn that off in Settings → About. When you upload to your own S3 bucket, the image goes straight from your Mac to that bucket. We never see it.</p>
+      <p>The Amazshot app collects no data. It has no analytics and no account. Once a day it asks GitHub whether there is a new version, which GitHub sees like any web request. You can turn that off in Settings → About. Every few hours it also reads the Amazshot Cloud price from our server. That request carries nothing about you or your account. When you upload to your own S3 bucket, the image goes straight from your Mac to that bucket. We never see it.</p>
       <p>This website saves your language choice in your browser, and only there. Its footer shows a Buy Me a Coffee button, which loads from Buy Me a Coffee’s servers. They see your IP address and browser, like any website you visit. <a href="https://www.buymeacoffee.com/privacy-policy">Buy Me a Coffee’s privacy policy</a>.</p>
 
       <h2>What Amazshot Cloud stores</h2>

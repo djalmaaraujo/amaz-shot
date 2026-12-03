@@ -59,7 +59,7 @@
    "url": "https://amazshot.cloud/",
    "operatingSystem": "macOS 14 or later",
    "applicationCategory": "UtilitiesApplication",
-   "softwareVersion": "1.5.0",
+   "softwareVersion": "1.6.0",
    "downloadUrl": "https://github.com/djalmaaraujo/amaz-shot/releases/latest/download/Amazshot.dmg",
    "image": "https://amazshot.cloud/assets/og/home.png",
    "screenshot": "https://amazshot.cloud/assets/screenshot-editor.png",
@@ -198,10 +198,13 @@
   } catch (e) {}
 })();
 </script>
+<script>
+try { var cached = JSON.parse(localStorage.getItem("amazshot-pricing") || "null"); if (cached && cached.differs) { document.documentElement.classList.add("price-pending"); setTimeout(function () { document.documentElement.classList.remove("price-pending"); }, 2000); } } catch (e) {}
+</script>
 </head>
 <body>
 
-<a class="announce" href="./#cloud"><b>New:</b> Amazshot Cloud — share a link with ⌘U for US$0.50/month →</a>
+<a class="announce" href="./#cloud"><b>New:</b> Amazshot Cloud — share a link with ⌘U for <span data-price="monthly-text">US$0.50/month</span> →</a>
 <div class="wrap">
   <nav>
     <a class="brand" href="./"><img src="assets/icon.png" alt="">Amazshot <span class="slash">/</span> <span class="for">for macOS</span></a>
@@ -226,7 +229,7 @@
           <a class="btn light big" href="#try">Try it in your browser →</a>
         </div>
         <p class="hero-note">or <code>brew install djalmaaraujo/tap/amaz-shot</code> <button class="btn" data-copy="brew install djalmaaraujo/tap/amaz-shot">Copy</button></p>
-        <p class="hero-note cloud-note">Need a link to share? <a href="#cloud">Amazshot Cloud</a> is US$0.50/month, billed US$12 every 2 years.</p>
+        <p class="hero-note cloud-note">Need a link to share? <a href="#cloud">Amazshot Cloud</a> is <span data-price="monthly-text">US$0.50/month</span><span data-price="billed">, billed <span data-price="bill">US$12 every 2 years</span></span>.</p>
       </div>
       <div class="panel grid-bg hero-shot reveal seen">
         <img src="assets/editor-window.png" alt="The Amazshot editor with arrows, numbered steps, pixelated text and a label">
@@ -332,12 +335,12 @@
         <h3 class="sub">One plan</h3>
         <div class="price">
           <div class="price-name">Amazshot Cloud</div>
-          <div class="price-main"><b>US$0.50</b><span>/month</span></div>
-          <p class="price-bill">Billed <b>US$12 every 2 years</b> <s>US$19</s></p>
-          <p class="price-note">Launch price, locked in while you stay subscribed · until March 31, 2027 · cancel any time</p>
+          <div class="price-main"><b data-price="monthly">US$0.50</b><span data-price="per">/month</span></div>
+          <p class="price-bill">Billed <b data-price="bill">US$12 every 2 years</b> <s data-price="regular">US$19</s></p>
+          <p class="price-note"><span data-price="launch">Launch price, locked in while you stay subscribed<span data-price="until-wrap"> · until <span data-price="until">March 31, 2027</span></span> · </span>cancel any time</p>
         </div>
         <ul class="facts">
-          <li><b>100 active links.</b> Uploading past the limit replaces your oldest link.</li>
+          <li><b><span data-price="limit">100</span> active links.</b> Uploading past the limit replaces your oldest link.</li>
           <li><b>Your own subdomain,</b> <code class="inline">you.amazshot.cloud</code>.</li>
           <li><b>Disable or delete any link,</b> from the app or the dashboard.</li>
           <li><b>Auto-renew off with one click</b> in the app or the dashboard. Your pass simply ends at the end of the paid period.</li>
