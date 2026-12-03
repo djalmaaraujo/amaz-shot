@@ -20,6 +20,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         HotKeyCenter.shared.onTrigger = { [weak self] action in self?.capture.perform(action) }
         let failed = HotKeyCenter.shared.apply(SettingsStore.shared.settings.shortcuts)
         Outputs.shared.openUploadSettings = { SettingsWindowController.shared.show(tab: .upload) }
+        NSApp.servicesProvider = FinderService.shared
+        NSUpdateDynamicServices()
         SettingsStore.shared.$settings
             .map(\.shortcuts)
             .removeDuplicates()
