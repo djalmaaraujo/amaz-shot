@@ -1,0 +1,24 @@
+app/Info.plist
+  s_eff66fbd11d5a1::t_bd86cfad69943b 45-48,53-59,63-65,70-76,80-81
+  s_eff66fbd11d5a1::t_41d6207b6c2ceb 18,31,49-52,60-62,66-69,77-79
+app/Sources/App/AppDelegate.swift
+  s_eff66fbd11d5a1::t_bd86cfad69943b 23-24
+app/Sources/App/FinderService.swift
+  s_eff66fbd11d5a1::t_bd86cfad69943b 1-57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "db700ccef63a06e2c198fc1c93d0d8a9d2e216f5",
+  "prompts": {},
+  "sessions": {
+    "s_eff66fbd11d5a1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1e6c2aef-a994-4b7c-b7c0-26460337a3da",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Djalma Araujo <djalma.araujo@gmail.com>"
+    }
+  }
+}
