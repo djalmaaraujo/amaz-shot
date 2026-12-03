@@ -1,0 +1,24 @@
+app/make_dmg.sh
+  s_eff66fbd11d5a1::t_6680f80e781149 7-8
+  s_eff66fbd11d5a1::t_4fcc885cfda0f7 9,11
+  s_eff66fbd11d5a1::t_ad7ea4aca07b4b 6,10
+app/build.sh
+  s_eff66fbd11d5a1::t_6680f80e781149 29
+  s_eff66fbd11d5a1::t_ad7ea4aca07b4b 7,23-28,30-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "568990023e5eb418101ba5fb08770f765d57976b",
+  "prompts": {},
+  "sessions": {
+    "s_eff66fbd11d5a1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1e6c2aef-a994-4b7c-b7c0-26460337a3da",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Djalma Araujo <djalma.araujo@gmail.com>"
+    }
+  }
+}
