@@ -245,47 +245,166 @@ extension Notification.Name {
 
 private struct UploadSettings: View {
     @ObservedObject var store: SettingsStore
+
+    var body: some View {
+        Form {
+            Section {
+                Picker("Upload to", selection: $store.settings.uploadDestination) {
+                    ForEach(UploadDestination.allCases, id: \.self) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                Text("The link is copied to the clipboard after the upload.")
+                    .font(.caption).foregroundColor(.secondary)
+            }
+            switch store.settings.uploadDestination {
+            case .cloud: CloudUploadSettings(store: store, connection: CloudConnection.shared)
+            case .s3: S3UploadSettings(store: store)
+            }
+        }
+        .formStyle(.grouped)
+    }
+}
+
+private struct CloudUploadSettings: View {
+    @ObservedObject var store: SettingsStore
+    @ObservedObject var connection: CloudConnection
+
+    var body: some View {
+        if case let .waiting(code) = connection.phase {
+            waiting(code)
+        } else if !store.cloudToken.isEmpty {
+            linked
+        } else {
+            notLinked
+        }
+    }
+
+    private var notLinked: some View {
+        Section {
+            Text("Amazshot Cloud hosts your screenshots and gives you a short link to share. Connect this Mac to your account to upload there.")
+                .font(.callout).foregroundColor(.secondary)
+            HStack {
+                Button(connection.phase == .starting ? "Connecting…" : "Connect account…", action: connection.connect)
+                    .buttonStyle(.borderedProminent)
+                    .disabled(connection.phase == .starting)
+                Spacer()
+            }
+            failure
+        }
+    }
+
+    private func waiting(_ code: CloudDeviceCode) -> some View {
+        Section {
+            VStack(spacing: 12) {
+                Text("Approve this Mac in your browser. Check that it shows this code:")
+                    .font(.callout).foregroundColor(.secondary).multilineTextAlignment(.center)
+                Text(verbatim: code.userCode)
+                    .font(.system(size: 36, weight: .bold, design: .monospaced))
+                    .textSelection(.enabled)
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text("Waiting for approval…").foregroundColor(.secondary)
+                }
+                HStack {
+                    Button("Open the page again") {
+                        if let url = URL(string: code.verificationURIComplete) { NSWorkspace.shared.open(url) }
+                    }
+                    Button("Cancel", action: connection.cancel)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 8)
+        }
+    }
+
+    @ViewBuilder private var linked: some View {
+        Section("Account") {
+            HStack {
+                Image(systemName: "checkmark.circle.fill").foregroundColor(.green)
+                Text(verbatim: accountLine)
+                Spacer()
+            }
+            HStack {
+                Button("Open dashboard") { NSWorkspace.shared.open(store.cloudDashboard) }
+                Spacer()
+                Button("Disconnect", role: .destructive, action: connection.disconnect)
+            }
+            failure
+        }
+        .onAppear(perform: connection.refresh)
+        Section {
+            Picker("Copy", selection: $store.settings.cloudLinkKind) {
+                ForEach(CloudLinkKind.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
+            Picker("Keep images for", selection: $store.settings.cloudRetention) {
+                ForEach(CloudRetention.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
+        } header: {
+            Text("Links")
+        } footer: {
+            Text(verbatim: linkExample).font(.caption).foregroundColor(.secondary)
+        }
+    }
+
+    @ViewBuilder private var failure: some View {
+        if let message = connection.message {
+            Text(verbatim: message).font(.caption).foregroundColor(.red)
+        }
+    }
+
+    private var accountLine: String {
+        guard let account = store.cloudAccount else { return "Connected" }
+        return "Connected as \(account.username) · \(account.credits) credit\(account.credits == 1 ? "" : "s")"
+    }
+
+    private var linkExample: String {
+        let user = store.cloudAccount?.username ?? "you"
+        switch store.settings.cloudLinkKind {
+        case .page: return "A page that shows the image: \(user).amazshot.cloud/k3x9…"
+        case .image: return "The image file itself, for Markdown and chat embeds: \(user).amazshot.cloud/\(store.settings.cloudRetention.rawValue)/k3x9….png"
+        }
+    }
+}
+
+private struct S3UploadSettings: View {
+    @ObservedObject var store: SettingsStore
     @State private var secret = SettingsStore.shared.s3Secret
     @State private var testing = false
     @State private var testResult: (ok: Bool, message: String)?
 
     var body: some View {
-        Form {
-            Section {
-                Toggle("Upload to S3 or an S3-compatible service", isOn: $store.settings.s3.enabled)
-                Text("Works with AWS S3, Cloudflare R2, Backblaze B2, DigitalOcean Spaces, Wasabi and MinIO. The link is copied to the clipboard after the upload.")
-                    .font(.caption).foregroundColor(.secondary)
-            }
-            Section("Bucket") {
-                TextField("Endpoint", text: $store.settings.s3.endpoint, prompt: Text("empty = AWS · e.g. <account>.r2.cloudflarestorage.com"))
-                TextField("Region", text: $store.settings.s3.region, prompt: Text("us-east-1 · auto for R2"))
-                TextField("Bucket", text: $store.settings.s3.bucket)
-                TextField("Folder", text: $store.settings.s3.pathPrefix, prompt: Text("amazshot"))
-                Toggle("Path-style URLs (MinIO and most self-hosted servers)", isOn: $store.settings.s3.pathStyle)
-            }
-            Section("Credentials") {
-                TextField("Access key ID", text: $store.settings.s3.accessKeyID)
-                SecureField("Secret access key", text: $secret)
-                    .onChange(of: secret) { _, value in store.s3Secret = value }
-                Text("The secret lives in your Keychain, never in a settings file.").font(.caption).foregroundColor(.secondary)
-            }
-            Section("Public link") {
-                TextField("Public base URL", text: $store.settings.s3.publicBaseURL, prompt: Text("optional · e.g. https://shots.example.com"))
-                Toggle("Send x-amz-acl: public-read", isOn: $store.settings.s3.publicReadACL)
-            }
-            Section {
-                HStack {
-                    Button(testing ? "Testing…" : "Test connection", action: test)
-                        .disabled(testing || !store.settings.s3.isComplete || secret.isEmpty)
-                    if let testResult {
-                        Image(systemName: testResult.ok ? "checkmark.circle.fill" : "xmark.octagon.fill")
-                            .foregroundColor(testResult.ok ? .green : .red)
-                        Text(verbatim: testResult.message).font(.caption).lineLimit(2)
-                    }
+        Section {
+            Text("Works with AWS S3, Cloudflare R2, Backblaze B2, DigitalOcean Spaces, Wasabi and MinIO.")
+                .font(.caption).foregroundColor(.secondary)
+        }
+        Section("Bucket") {
+            TextField("Endpoint", text: $store.settings.s3.endpoint, prompt: Text("empty = AWS · e.g. <account>.r2.cloudflarestorage.com"))
+            TextField("Region", text: $store.settings.s3.region, prompt: Text("us-east-1 · auto for R2"))
+            TextField("Bucket", text: $store.settings.s3.bucket)
+            TextField("Folder", text: $store.settings.s3.pathPrefix, prompt: Text("amazshot"))
+            Toggle("Path-style URLs (MinIO and most self-hosted servers)", isOn: $store.settings.s3.pathStyle)
+        }
+        Section("Credentials") {
+            TextField("Access key ID", text: $store.settings.s3.accessKeyID)
+            SecureField("Secret access key", text: $secret)
+                .onChange(of: secret) { _, value in store.s3Secret = value }
+            Text("The secret lives in your Keychain, never in a settings file.").font(.caption).foregroundColor(.secondary)
+        }
+        Section("Public link") {
+            TextField("Public base URL", text: $store.settings.s3.publicBaseURL, prompt: Text("optional · e.g. https://shots.example.com"))
+            Toggle("Send x-amz-acl: public-read", isOn: $store.settings.s3.publicReadACL)
+        }
+        Section {
+            HStack {
+                Button(testing ? "Testing…" : "Test connection", action: test)
+                    .disabled(testing || !store.settings.s3.isComplete || secret.isEmpty)
+                if let testResult {
+                    Image(systemName: testResult.ok ? "checkmark.circle.fill" : "xmark.octagon.fill")
+                        .foregroundColor(testResult.ok ? .green : .red)
+                    Text(verbatim: testResult.message).font(.caption).lineLimit(2)
                 }
             }
         }
-        .formStyle(.grouped)
     }
 
     private func test() {
@@ -300,6 +419,92 @@ private struct UploadSettings: View {
                 testResult = (false, error.localizedDescription)
             }
             testing = false
+        }
+    }
+}
+
+@MainActor
+final class CloudConnection: ObservableObject {
+    static let shared = CloudConnection()
+
+    enum Phase: Equatable {
+        case idle, starting
+        case waiting(CloudDeviceCode)
+    }
+
+    @Published private(set) var phase: Phase = .idle
+    @Published private(set) var message: String?
+    private var task: Task<Void, Never>?
+    private var store: SettingsStore { .shared }
+
+    func connect() {
+        task?.cancel()
+        message = nil
+        phase = .starting
+        task = Task { await link() }
+    }
+
+    func cancel() {
+        task?.cancel()
+        task = nil
+        phase = .idle
+    }
+
+    func disconnect() {
+        cancel()
+        message = nil
+        store.disconnectCloud()
+    }
+
+    func refresh() {
+        let token = store.cloudToken
+        guard !token.isEmpty else { return }
+        Task {
+            do {
+                store.cloudAccount = try await CloudClient().me(token: token)
+                message = nil
+            } catch CloudError.unauthorized {
+                store.disconnectCloud()
+                message = "This Mac was disconnected from Amazshot Cloud. Connect it again."
+            } catch {
+                message = error.localizedDescription
+            }
+        }
+    }
+
+    private func link() async {
+        let client = CloudClient()
+        do {
+            let code = try await client.start(name: Host.current().localizedName ?? "Mac")
+            try Task.checkCancellation()
+            phase = .waiting(code)
+            if let url = URL(string: code.verificationURIComplete) { NSWorkspace.shared.open(url) }
+            var flow = DeviceFlow(code, now: Date())
+            var wait = flow.interval
+            while true {
+                try await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
+                let poll = try await client.poll(deviceCode: code.deviceCode)
+                try Task.checkCancellation()
+                switch flow.next(poll, now: Date()) {
+                case let .wait(seconds):
+                    wait = seconds
+                case let .done(token):
+                    store.cloudToken = token.accessToken
+                    store.cloudAccount = try? await client.me(token: token.accessToken)
+                    phase = .idle
+                    NSApp.activate(ignoringOtherApps: true)
+                    return
+                case let .fail(text):
+                    message = text
+                    phase = .idle
+                    return
+                }
+            }
+        } catch is CancellationError {
+        } catch {
+            guard !Task.isCancelled else { return }
+            message = error.localizedDescription
+            phase = .idle
         }
     }
 }

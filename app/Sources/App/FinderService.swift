@@ -21,12 +21,12 @@ final class FinderService: NSObject {
     @objc func uploadWithAmazshot(_ pasteboard: NSPasteboard, userData: String?, error: AutoreleasingUnsafeMutablePointer<NSString?>) {
         let files = Self.imageFiles(pasteboard)
         guard !files.isEmpty else { return }
-        let uploader: S3Uploader
+        let uploader: ImageUploader
         do {
-            uploader = try S3Uploader.current()
+            uploader = try Uploader.current()
         } catch {
             NSApp.activate(ignoringOtherApps: true)
-            HUD.show("Uploads aren't set up yet — add your bucket in Settings", symbol: "icloud.slash", duration: 3.5)
+            HUD.show(Uploader.notConfiguredMessage, symbol: "icloud.slash", duration: 3.5)
             Outputs.shared.openUploadSettings?()
             return
         }
@@ -41,7 +41,7 @@ final class FinderService: NSObject {
                     SettingsStore.shared.addRecentUpload(link)
                     links.append(link.absoluteString)
                 } catch {
-                    HUD.show("Upload failed: \(error.localizedDescription)", symbol: "exclamationmark.triangle.fill", duration: 4)
+                    Outputs.shared.uploadFailed(error)
                     return
                 }
             }

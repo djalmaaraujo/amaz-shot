@@ -48,11 +48,11 @@ final class Outputs {
     }
 
     func upload(_ capture: CapturedImage) {
-        let uploader: S3Uploader
+        let uploader: ImageUploader
         do {
-            uploader = try S3Uploader.current()
+            uploader = try Uploader.current()
         } catch {
-            HUD.show("Set up uploads in Settings first", symbol: "icloud.slash", duration: 2.5)
+            HUD.show(Uploader.notConfiguredMessage, symbol: "icloud.slash", duration: 2.5)
             openUploadSettings?()
             return
         }
@@ -65,8 +65,25 @@ final class Outputs {
                 SettingsStore.shared.addRecentUpload(url)
                 HUD.show("Uploaded — link copied", symbol: "link.circle.fill", duration: 2.2)
             } catch {
-                HUD.show("Upload failed: \(error.localizedDescription)", symbol: "exclamationmark.triangle.fill", duration: 4)
+                uploadFailed(error)
             }
+        }
+    }
+
+    func uploadFailed(_ error: Error) {
+        guard case CloudError.outOfCredit = error else {
+            HUD.show("Upload failed: \(error.localizedDescription)", symbol: "exclamationmark.triangle.fill", duration: 4)
+            return
+        }
+        HUD.show("Out of credit", symbol: "exclamationmark.triangle.fill", duration: 2.5)
+        NSApp.activate(ignoringOtherApps: true)
+        let alert = NSAlert()
+        alert.messageText = "Out of credit"
+        alert.informativeText = "Your Amazshot Cloud account has no credit left for this upload. Add credit in the dashboard, then try again."
+        alert.addButton(withTitle: "Open Dashboard")
+        alert.addButton(withTitle: "Cancel")
+        if alert.runModal() == .alertFirstButtonReturn {
+            NSWorkspace.shared.open(SettingsStore.shared.cloudDashboard)
         }
     }
 }

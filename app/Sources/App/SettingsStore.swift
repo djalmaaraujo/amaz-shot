@@ -7,12 +7,22 @@ final class SettingsStore: ObservableObject {
 
     private static let key = "settings.v1"
     private static let recentUploadsKey = "recentUploads.v1"
+    private static let cloudAccountKey = "cloudAccount.v1"
 
     @Published var settings: AppSettings {
         didSet { if settings != oldValue { save() } }
     }
 
     @Published private(set) var recentUploads: [String]
+    @Published var cloudAccount: CloudAccount? {
+        didSet {
+            if let data = cloudAccount.flatMap({ try? JSONEncoder().encode($0) }) {
+                UserDefaults.standard.set(data, forKey: Self.cloudAccountKey)
+            } else {
+                UserDefaults.standard.removeObject(forKey: Self.cloudAccountKey)
+            }
+        }
+    }
 
     private init() {
         let defaults = UserDefaults.standard
@@ -22,6 +32,7 @@ final class SettingsStore: ObservableObject {
             settings = AppSettings()
         }
         recentUploads = defaults.stringArray(forKey: Self.recentUploadsKey) ?? []
+        cloudAccount = defaults.data(forKey: Self.cloudAccountKey).flatMap { try? JSONDecoder().decode(CloudAccount.self, from: $0) }
     }
 
     private func save() {
@@ -45,6 +56,29 @@ final class SettingsStore: ObservableObject {
             if newValue.isEmpty { Keychain.delete(account: "s3-secret") } else { Keychain.set(newValue, account: "s3-secret") }
             objectWillChange.send()
         }
+    }
+}
+
+extension SettingsStore {
+    var cloudToken: String {
+        get { Keychain.get(account: "cloud-token") ?? "" }
+        set {
+            if newValue.isEmpty { Keychain.delete(account: "cloud-token") } else { Keychain.set(newValue, account: "cloud-token") }
+            objectWillChange.send()
+        }
+    }
+
+    var cloudDashboard: URL {
+        URL(string: cloudAccount?.dashboard ?? "") ?? URL(string: CloudAPI.defaultDashboard)!
+    }
+
+    func updateCloudCredits(_ credits: Int) {
+        cloudAccount?.credits = credits
+    }
+
+    func disconnectCloud() {
+        cloudToken = ""
+        cloudAccount = nil
     }
 }
 

@@ -47,7 +47,12 @@ struct AgentService {
             let url = try inputURL(request)
             let data = try Data(contentsOf: url)
             let type = UTType(filenameExtension: url.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
-            let link = try await S3Uploader.current().upload(data, contentType: type)
+            let link: URL
+            do {
+                link = try await Uploader.current().upload(data, contentType: type)
+            } catch CloudError.outOfCredit {
+                throw AgentError("Out of credit. Add credit at \(SettingsStore.shared.cloudDashboard.absoluteString)")
+            }
             SettingsStore.shared.addRecentUpload(link)
             if request.copy { ImageOutput.copyText(link.absoluteString) }
             return AgentReply(token: request.token, link: link.absoluteString)

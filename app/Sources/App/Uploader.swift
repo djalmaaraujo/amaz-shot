@@ -1,7 +1,23 @@
 import Foundation
 
-protocol Uploader {
+protocol ImageUploader {
     func upload(_ data: Data, contentType: String) async throws -> URL
+}
+
+enum Uploader {
+    static func current() throws -> ImageUploader {
+        switch SettingsStore.shared.settings.uploadDestination {
+        case .s3: return try S3Uploader.current()
+        case .cloud: return try CloudUploader.current()
+        }
+    }
+
+    static var notConfiguredMessage: String {
+        switch SettingsStore.shared.settings.uploadDestination {
+        case .s3: return "Uploads aren't set up yet — add your bucket in Settings"
+        case .cloud: return "Connect your Amazshot Cloud account in Settings"
+        }
+    }
 }
 
 enum UploadError: LocalizedError {
@@ -18,7 +34,7 @@ enum UploadError: LocalizedError {
     }
 }
 
-struct S3Uploader: Uploader {
+struct S3Uploader: ImageUploader {
     let config: S3Config
     let secret: String
     var session: URLSession = .shared
@@ -27,7 +43,7 @@ struct S3Uploader: Uploader {
         let store = SettingsStore.shared
         let config = store.settings.s3
         let secret = store.s3Secret
-        guard config.enabled, config.isComplete, !secret.isEmpty else { throw UploadError.notConfigured }
+        guard config.isComplete, !secret.isEmpty else { throw UploadError.notConfigured }
         return S3Uploader(config: config, secret: secret)
     }
 
@@ -75,5 +91,57 @@ struct S3Uploader: Uploader {
             return String(body.prefix(160))
         }
         return String(body[start.upperBound..<end.lowerBound])
+    }
+}
+
+struct CloudUploader: ImageUploader {
+    let client: CloudClient
+    let token: String
+    let retention: CloudRetention
+    let linkKind: CloudLinkKind
+
+    static func current() throws -> CloudUploader {
+        let store = SettingsStore.shared
+        let token = store.cloudToken
+        guard !token.isEmpty else { throw UploadError.notConfigured }
+        return CloudUploader(client: CloudClient(), token: token, retention: store.settings.cloudRetention, linkKind: store.settings.cloudLinkKind)
+    }
+
+    func upload(_ data: Data, contentType: String = "image/png") async throws -> URL {
+        let image = try await client.upload(data, contentType: contentType, token: token, retention: retention)
+        if let credits = image.credits { await MainActor.run { SettingsStore.shared.updateCloudCredits(credits) } }
+        guard let link = image.link(linkKind) else { throw CloudError.badResponse }
+        return link
+    }
+}
+
+struct CloudClient {
+    let api = CloudAPI(override: UserDefaults.standard.string(forKey: CloudAPI.overrideKey))
+    var session: URLSession = .shared
+
+    func start(name: String) async throws -> CloudDeviceCode {
+        let (status, data) = try await send(api.startRequest(name: name))
+        return try CloudAPI.decode(CloudDeviceCode.self, status: status, data: data)
+    }
+
+    func poll(deviceCode: String) async throws -> DevicePoll {
+        let (status, data) = try await send(api.tokenRequest(deviceCode: deviceCode))
+        return DevicePoll.from(status: status, data: data)
+    }
+
+    func me(token: String) async throws -> CloudAccount {
+        let (status, data) = try await send(api.meRequest(token: token))
+        return try CloudAPI.decode(CloudAccount.self, status: status, data: data)
+    }
+
+    func upload(_ body: Data, contentType: String, token: String, retention: CloudRetention) async throws -> CloudImage {
+        let request = api.uploadRequest(token: token, retention: retention, contentType: contentType)
+        let (data, response) = try await session.upload(for: request, from: body)
+        return try CloudAPI.decode(CloudImage.self, status: (response as? HTTPURLResponse)?.statusCode ?? 0, data: data)
+    }
+
+    private func send(_ request: URLRequest) async throws -> (Int, Data) {
+        let (data, response) = try await session.data(for: request)
+        return ((response as? HTTPURLResponse)?.statusCode ?? 0, data)
     }
 }
