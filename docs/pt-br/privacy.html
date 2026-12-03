@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Política de Privacidade — Amazshot</title>
+<meta name="description" content="Quais dados o app Amazshot e o Amazshot Cloud guardam, por quê e por quanto tempo.">
+<meta property="og:title" content="Política de Privacidade — Amazshot">
+<meta property="og:description" content="Quais dados o app Amazshot e o Amazshot Cloud guardam, por quê e por quanto tempo.">
+<meta property="og:image" content="https://amazshot.cloud/assets/screenshot-editor.png">
+<link rel="icon" href="../assets/icon.png">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="canonical" href="https://amazshot.cloud/pt-br/privacy.html">
+<link rel="alternate" hreflang="en" href="https://amazshot.cloud/privacy.html">
+<link rel="alternate" hreflang="pt-BR" href="https://amazshot.cloud/pt-br/privacy.html">
+</head>
+<body>
+
+<div class="wrap">
+  <nav>
+    <a class="brand" href="./"><img src="../assets/icon.png" alt="">Amazshot <span class="slash">/</span> <span style="color:var(--dim);font-weight:400">para macOS</span></a>
+    <div class="links">
+      <a href="./#try">Testar</a>
+      <a href="./#agents">Agentes</a>
+      <a href="changelog.html">Changelog</a>
+      <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a>
+      <span class="lang"><a href="../privacy.html" data-lang="en">EN</a><a href="privacy.html" data-lang="pt-br" class="on">PT</a></span>
+      <a class="btn light" href="./#install">Instalar</a>
+    </div>
+  </nav>
+</div>
+
+<section class="legal-page">
+  <div class="wrap">
+    <article class="legal">
+      <div class="eyebrow">Legal</div>
+      <h1>Política de Privacidade</h1>
+      <p class="updated">Última atualização: 3 de dezembro de 2026</p>
+      <p class="summary"><b>Em resumo:</b> links não listados, e não privados · imagens se apagam sozinhas após 6 ou 12 meses · ao excluir a conta, apagamos tudo em até 5 dias úteis · sem treino de IA · sem anúncios.</p>
+
+      <h2>Quem somos</h2>
+      <p>O Amazshot é mantido por Djalma Araujo, pessoa física no Brasil. É ele quem decide como os dados abaixo são usados. Para qualquer assunto sobre seus dados, mande um e-mail para <a href="mailto:privacy@amazshot.cloud">privacy@amazshot.cloud</a>.</p>
+
+      <h2>O app para Mac</h2>
+      <p>O app Amazshot não coleta nenhum dado. Ele não tem analytics nem conta. Quando você faz upload para o seu próprio bucket S3, a imagem vai direto do seu Mac para esse bucket. Nós nunca a vemos.</p>
+      <p>Este site guarda sua escolha de idioma no seu navegador, e só lá.</p>
+
+      <h2>O que o Amazshot Cloud guarda</h2>
+      <p>O Amazshot Cloud é um serviço pago e opcional. Se você usar, guardamos:</p>
+      <ul>
+        <li>Seu e-mail e o nome de usuário que você escolheu.</li>
+        <li>Seus códigos de login, com hash. Cada código vale por 10 minutos.</li>
+        <li>Seus tokens de sessão, com hash.</li>
+        <li>Os nomes dos Macs que você ligou à conta, com os tokens de acesso deles, com hash.</li>
+        <li>As imagens que você envia.</li>
+        <li>Seu id de cliente na Stripe, e o valor, a data e os créditos de cada compra.</li>
+      </ul>
+      <p>Você entra com um código de 6 dígitos enviado por e-mail, então não existe senha para guardar. Não guardamos endereços IP no nosso banco de dados.</p>
+
+      <h2>Suas imagens</h2>
+      <ul>
+        <li>Guardamos suas imagens no Cloudflare R2.</li>
+        <li><b>Os links são não listados, e não privados.</b> Qualquer pessoa com o link pode ver a imagem.</li>
+        <li>Os links ficam em <code class="inline">&lt;usuário&gt;.amazshot.cloud</code>.</li>
+        <li>Cada imagem é apagada automaticamente após 6 meses, ou após 12 meses se você escolheu essa opção. Você pode apagar uma imagem a qualquer momento.</li>
+        <li>Caches de borda podem continuar servindo uma imagem apagada por até 24 horas.</li>
+        <li>Não guardamos backups das imagens.</li>
+      </ul>
+
+      <h2>Métricas de uso</h2>
+      <p>Cada vez que alguém vê uma das suas imagens, registramos o horário, a imagem, seu nome de usuário, o país de quem viu e os bytes enviados. Esses registros vão para o Cloudflare Workers Analytics Engine, que os guarda por 3 meses.</p>
+      <p>Usamos esses registros para mostrar suas próprias estatísticas, evitar abusos e planejar a capacidade do serviço. Não vendemos nenhum dado, nem compartilhamos dados para publicidade.</p>
+
+      <h2>Pagamentos</h2>
+      <p>A Stripe processa os pagamentos. Os dados do seu cartão vão para a Stripe e nunca chegam até nós. Guardamos só seu id de cliente na Stripe, e o valor, a data e os créditos de cada compra.</p>
+
+      <h2>Empresas que tratam dados para nós</h2>
+      <ul>
+        <li>A <b>Cloudflare</b> hospeda o serviço, guarda as imagens, entrega nossos e-mails e protege o serviço. Para entregar as páginas e barrar ataques DDoS, a Cloudflare trata endereços IP. <a href="https://www.cloudflare.com/privacypolicy/">Política de privacidade da Cloudflare</a>.</li>
+        <li>A <b>Stripe</b> processa os pagamentos. <a href="https://stripe.com/privacy">Política de privacidade da Stripe</a>.</li>
+      </ul>
+
+      <h2>IA</h2>
+      <p>Não usamos suas imagens nem nenhum conteúdo seu para treinar modelos de IA.</p>
+      <p>Planejamos um recurso que usa IA para analisar imagens. Ele só vai funcionar se você ativar, e vamos descrevê-lo aqui antes do lançamento.</p>
+
+      <h2>Por quanto tempo guardamos os dados</h2>
+      <ul>
+        <li>Imagens: 6 ou 12 meses, ou até você apagá-las.</li>
+        <li>Registros de visualização: 3 meses.</li>
+        <li>Códigos de login: 10 minutos.</li>
+        <li>Dados da conta: até você excluir sua conta.</li>
+        <li>Registros de pagamento: pelo tempo que a lei tributária exigir.</li>
+      </ul>
+
+      <h2>Excluir sua conta</h2>
+      <p>Você pode excluir sua conta no painel: <b>Account → Delete my account</b>.</p>
+      <ul>
+        <li>O login e seus links param de funcionar na hora.</li>
+        <li>Apagamos todas as suas imagens e os dados da conta em até 5 dias úteis.</li>
+        <li>Guardamos os registros de pagamento, na Stripe e conosco, pelo tempo que a lei tributária exige.</li>
+        <li>Não há backups das imagens, então nada volta depois.</li>
+      </ul>
+
+      <h2>Seus direitos</h2>
+      <p>Pela Lei Geral de Proteção de Dados (LGPD), e pelo GDPR quando ele se aplica, você pode nos pedir para:</p>
+      <ul>
+        <li>mostrar os dados que temos sobre você;</li>
+        <li>corrigi-los;</li>
+        <li>exportá-los;</li>
+        <li>apagá-los;</li>
+        <li>parar de usá-los, se você se opuser.</li>
+      </ul>
+      <p>Mande um e-mail para <a href="mailto:privacy@amazshot.cloud">privacy@amazshot.cloud</a>. Respondemos em até 15 dias.</p>
+
+      <h2>Mudanças nesta política</h2>
+      <p>Podemos atualizar esta política. Quando isso acontecer, mudamos a data de “Última atualização” no topo desta página.</p>
+
+      <h2>Contato</h2>
+      <ul>
+        <li>Privacidade e seus dados: <a href="mailto:privacy@amazshot.cloud">privacy@amazshot.cloud</a></li>
+        <li>Ajuda com o serviço: <a href="mailto:support@amazshot.cloud">support@amazshot.cloud</a></li>
+        <li>Abuso e direitos autorais: <a href="mailto:abuse@amazshot.cloud">abuse@amazshot.cloud</a></li>
+      </ul>
+      <p>Veja também os <a href="terms.html">Termos de Uso</a>.</p>
+    </article>
+  </div>
+</section>
+
+<div class="wrap"><footer>
+  <span>Amazshot · grátis e open source · MIT</span>
+  <span><a href="changelog.html">Changelog</a> · <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a> · <a href="terms.html">Termos</a> · <a href="privacy.html">Privacidade</a> · <a href="../privacy.html" data-lang="en">English</a> · <a href="privacy.html" data-lang="pt-br">Português</a></span>
+</footer></div>
+
+<div class="toast-global" id="toast">Copiado</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>
