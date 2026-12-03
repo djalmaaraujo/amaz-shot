@@ -30,10 +30,10 @@ let cards = [
          footer: "Capture · anote · copie, fixe ou compartilhe um link", address: nil),
     Card(file: "cloud.png", eyebrow: "AMAZSHOT CLOUD",
          title: "Press ⌘U.\nShare a link.",
-         footer: "Links from US$0.005 · credits never expire", address: "you.amazshot.cloud"),
+         footer: "US$0.50/month · billed US$12 every 2 years", address: "you.amazshot.cloud"),
     Card(file: "cloud-pt.png", eyebrow: "AMAZSHOT CLOUD",
          title: "Aperte ⌘U.\nCompartilhe um link.",
-         footer: "Links a partir de US$0,005 · créditos não expiram", address: "voce.amazshot.cloud"),
+         footer: "US$0,50/mês · cobrado US$12 a cada 2 anos", address: "voce.amazshot.cloud"),
 ]
 
 func load(_ url: URL) -> CGImage {

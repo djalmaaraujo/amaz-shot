@@ -171,11 +171,11 @@ The website lives in `docs/` (GitHub Pages). The Portuguese pages in `docs/pt-br
 
 ## Amazshot Cloud
 
-Optional hosted links. Connect the app in Settings → Upload, press <kbd>⌘U</kbd>, and share a link on `<username>.amazshot.cloud`. You pay with credits that never expire: US$5 buys 1,000 credits, and a 6-month link costs 1 credit. Uploads to your own bucket stay free. [Pricing and FAQ](https://amazshot.cloud/#cloud) · [Sign in](https://app.amazshot.cloud/login).
+Optional hosted links on `<username>.amazshot.cloud`. In Settings → Upload, pick Amazshot Cloud, type your email and open the link we send you. Then press <kbd>⌘U</kbd> and share the link. It costs US$0.50/month, billed US$12 every 2 years (launch price until March 31, 2027, kept while you stay subscribed; regular US$19). Your plan holds 100 active links: uploading past the limit replaces your oldest link, and the app asks first. Disable or delete links in **Cloud Links…**. Turn auto-renew off with one click in Settings or the dashboard. Full refund within 7 days of your first payment. Uploads to your own bucket stay free. [Pricing and FAQ](https://amazshot.cloud/#cloud) · [Sign in](https://app.amazshot.cloud/login).
 
 ## Privacy
 
-No analytics, no telemetry, no account. Captures stay on your Mac. The only network call is the upload you ask for, straight to the bucket you configured.
+No analytics, no telemetry, no account. Captures stay on your Mac. Amazshot goes online only to upload what you ask it to (straight to your bucket, or to Amazshot Cloud if you use it) and once a day to check GitHub for a new version. Turn that check off in Settings → About.
 
 ## License
 

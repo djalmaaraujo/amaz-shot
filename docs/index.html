@@ -64,11 +64,34 @@
    "image": "https://amazshot.cloud/assets/og/home.png",
    "screenshot": "https://amazshot.cloud/assets/screenshot-editor.png",
    "license": "https://opensource.org/licenses/MIT",
-   "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD"
-   },
+   "offers": [
+    {
+     "@type": "Offer",
+     "name": "Amazshot for macOS",
+     "price": "0",
+     "priceCurrency": "USD"
+    },
+    {
+     "@type": "Offer",
+     "name": "Amazshot Cloud",
+     "description": "Hosted screenshot links on your own subdomain, 100 active links. Subscription billed US$12 every 2 years at the launch price.",
+     "url": "https://amazshot.cloud/#cloud",
+     "price": "12",
+     "priceCurrency": "USD",
+     "priceValidUntil": "2027-03-31",
+     "priceSpecification": {
+      "@type": "UnitPriceSpecification",
+      "price": "12",
+      "priceCurrency": "USD",
+      "billingDuration": "P2Y",
+      "referenceQuantity": {
+       "@type": "QuantitativeValue",
+       "value": "2",
+       "unitCode": "ANN"
+      }
+     }
+    }
+   ],
    "publisher": {
     "@id": "https://amazshot.cloud/#org"
    }
@@ -83,26 +106,58 @@
  "mainEntity": [
   {
    "@type": "Question",
-   "name": "Do credits expire?",
+   "name": "Is Amazshot Cloud a subscription?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "No. Credits never expire. Buy once and use them when you need them."
+    "text": "Yes. It costs US$0.50 a month, billed US$12 every 2 years. It renews by itself until you turn auto-renew off, and you can cancel any time. Subscribe at the launch price before March 31, 2027 and you keep US$12 for as long as you stay subscribed. The regular price is US$19 every 2 years."
    }
   },
   {
    "@type": "Question",
-   "name": "What happens when a link reaches 6 months?",
+   "name": "Can I pay once without auto-renew?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "The link stops working and the image is deleted. Need it longer? Before you upload, set Keep images for to 12 months in Settings → Upload. That link costs 2 credits."
+    "text": "Yes. Untick Renew automatically at checkout, or turn auto-renew off with one click in the app (Settings → Upload) or the dashboard. Your pass simply ends at the end of the paid period."
    }
   },
   {
    "@type": "Question",
-   "name": "Can I delete my images?",
+   "name": "What happens if I cancel?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Yes. Delete any image at any time in the dashboard. You can also delete your account: we erase all your images and account data within 5 business days."
+    "text": "Your pass runs until the end of the period you paid for. Then uploads stop, your links keep working for 30 more days, and after that we delete them and their images."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Will you remind me before a renewal?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes. We email you 30 days and 7 days before each renewal, so you have time to turn auto-renew off."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "What happens when I reach my link limit?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Your plan includes 100 active links. When you upload past the limit, your oldest link is replaced: it stops working and its image is deleted. The app asks before it does that, unless you tell it not to."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Can I disable or delete links?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes, in the app (Cloud Links…) or the dashboard. A disabled link shows “not found” but keeps the image, and you can turn it back on. It still counts toward your limit. Deleting a link deletes its image. Changes can take up to an hour to show everywhere."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Can I get a refund?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes. Ask within 7 days of your first payment and we refund it in full. Email support@amazshot.cloud."
    }
   },
   {
@@ -115,18 +170,18 @@
   },
   {
    "@type": "Question",
-   "name": "Can I still upload to my own S3 bucket?",
+   "name": "Can I delete my account?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Yes. Uploads to your own S3-compatible bucket stay free and built into the app. Amazshot Cloud is optional."
+    "text": "Yes, at any time in the dashboard. We erase all your images and account data within 5 business days."
    }
   },
   {
    "@type": "Question",
-   "name": "Do I need an account to use the app?",
+   "name": "Does the app need Amazshot Cloud?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "No. The app is free and works without an account. You need one only for Amazshot Cloud."
+    "text": "No. The app is free and works without an account. Uploads to your own S3-compatible bucket stay free and built in. Amazshot Cloud is optional."
    }
   }
  ]
@@ -146,6 +201,7 @@
 </head>
 <body>
 
+<a class="announce" href="./#cloud"><b>New:</b> Amazshot Cloud — share a link with ⌘U for US$0.50/month →</a>
 <div class="wrap">
   <nav>
     <a class="brand" href="./"><img src="assets/icon.png" alt="">Amazshot <span class="slash">/</span> <span class="for">for macOS</span></a>
@@ -156,7 +212,6 @@
       <a href="changelog.html">Changelog</a>
       <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a>
       <span class="lang"><a href="./" data-lang="en" class="on">EN</a><a href="pt-br/" data-lang="pt-br">PT</a></span>
-      <a class="btn signin" href="https://app.amazshot.cloud/login">Sign in</a>
       <a class="btn light" href="./#install">Install</a>
     </div>
   </nav>
@@ -171,7 +226,7 @@
           <a class="btn light big" href="#try">Try it in your browser →</a>
         </div>
         <p class="hero-note">or <code>brew install djalmaaraujo/tap/amaz-shot</code> <button class="btn" data-copy="brew install djalmaaraujo/tap/amaz-shot">Copy</button></p>
-        <p class="hero-note cloud-note">Need a link to share? <a href="#cloud">Amazshot Cloud</a> links cost half a cent.</p>
+        <p class="hero-note cloud-note">Need a link to share? <a href="#cloud">Amazshot Cloud</a> is US$0.50/month, billed US$12 every 2 years.</p>
       </div>
       <div class="panel grid-bg hero-shot reveal seen">
         <img src="assets/editor-window.png" alt="The Amazshot editor with arrows, numbered steps, pixelated text and a label">
@@ -262,11 +317,11 @@
     <div class="head reveal">
       <div class="eyebrow">Amazshot Cloud</div>
       <h2>Press ⌘U. <span class="grad-text">Share a link.</span></h2>
-      <p>Optional hosted links for your screenshots. No bucket to set up and no subscription: buy credits once, and each link costs half a cent.</p>
+      <p>Optional hosted links for your screenshots, on your own address. No bucket to set up. One plan, billed every 2 years.</p>
     </div>
     <div class="grid">
       <div class="card reveal"><span class="idx">01</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></div>
-        <h3>Connect</h3><p>Create an account. In the app, open Settings → Upload, pick Amazshot Cloud and click <b>Connect account…</b>. Approve the short code in your browser.</p></div>
+        <h3>Connect</h3><p>In the app, open Settings → Upload, pick Amazshot Cloud and type your email. Open the link we send you, and this Mac is ready.</p></div>
       <div class="card reveal"><span class="idx">02</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a5 5 0 0 1-.6-9.96A7 7 0 0 1 20 10a4 4 0 0 1-1 7.9"/><path d="M12 12v9M9 15l3-3 3 3"/></svg></div>
         <h3>Press ⌘U</h3><p>Upload from the editor, or from the thumbnail after a capture. The link lands on your clipboard.</p></div>
       <div class="card reveal"><span class="idx">03</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></div>
@@ -274,16 +329,19 @@
     </div>
     <div class="split cloud-split">
       <div class="reveal">
-        <h3 class="sub">Pay for what you share</h3>
-        <div class="packs">
-          <div class="pack"><b>US$5</b><span>1,000 credits</span></div>
-          <div class="pack"><b>US$10</b><span>2,000 credits</span></div>
-          <div class="pack"><b>US$25</b><span>5,000 credits</span></div>
+        <h3 class="sub">One plan</h3>
+        <div class="price">
+          <div class="price-name">Amazshot Cloud</div>
+          <div class="price-main"><b>US$0.50</b><span>/month</span></div>
+          <p class="price-bill">Billed <b>US$12 every 2 years</b> <s>US$19</s></p>
+          <p class="price-note">Launch price, locked in while you stay subscribed · until March 31, 2027 · cancel any time</p>
         </div>
         <ul class="facts">
-          <li><b>6-month link</b> 1 credit · US$0.005</li>
-          <li><b>1-year link</b> 2 credits · US$0.01 · up to 20% of your active images</li>
-          <li><b>Credits never expire.</b> Pay with Stripe.</li>
+          <li><b>100 active links.</b> Uploading past the limit replaces your oldest link.</li>
+          <li><b>Your own subdomain,</b> <code class="inline">you.amazshot.cloud</code>.</li>
+          <li><b>Disable or delete any link,</b> from the app or the dashboard.</li>
+          <li><b>Auto-renew off with one click</b> in the app or the dashboard. Your pass simply ends at the end of the paid period.</li>
+          <li><b>Full refund within 7 days</b> of your first payment. Pay with Stripe.</li>
         </ul>
       </div>
       <div class="reveal">
@@ -295,7 +353,7 @@
           <li>No ads. Your images never train AI.</li>
         </ul>
         <div class="hero-ctas">
-          <a class="btn solid" href="https://app.amazshot.cloud/login">Create account</a>
+          <a class="btn solid" href="https://app.amazshot.cloud/login">Get Amazshot Cloud</a>
           <a class="btn light" href="https://app.amazshot.cloud/login">Sign in</a>
           <a class="btn" href="https://github.com/djalmaaraujo/amaz-shot/releases/latest/download/Amazshot.dmg">Download for Mac</a>
         </div>
@@ -303,12 +361,16 @@
     </div>
     <div class="faq reveal">
       <h3 class="sub">Questions</h3>
-      <details><summary>Do credits expire?</summary><p>No. Credits never expire. Buy once and use them when you need them.</p></details>
-      <details><summary>What happens when a link reaches 6 months?</summary><p>The link stops working and the image is deleted. Need it longer? Before you upload, set Keep images for to 12 months in Settings → Upload. That link costs 2 credits.</p></details>
-      <details><summary>Can I delete my images?</summary><p>Yes. Delete any image at any time in the dashboard. You can also delete your account: we erase all your images and account data within 5 business days.</p></details>
+      <details><summary>Is Amazshot Cloud a subscription?</summary><p>Yes. It costs US$0.50 a month, billed US$12 every 2 years. It renews by itself until you turn auto-renew off, and you can cancel any time. Subscribe at the launch price before March 31, 2027 and you keep US$12 for as long as you stay subscribed. The regular price is US$19 every 2 years.</p></details>
+      <details><summary>Can I pay once without auto-renew?</summary><p>Yes. Untick Renew automatically at checkout, or turn auto-renew off with one click in the app (Settings → Upload) or the dashboard. Your pass simply ends at the end of the paid period.</p></details>
+      <details><summary>What happens if I cancel?</summary><p>Your pass runs until the end of the period you paid for. Then uploads stop, your links keep working for 30 more days, and after that we delete them and their images.</p></details>
+      <details><summary>Will you remind me before a renewal?</summary><p>Yes. We email you 30 days and 7 days before each renewal, so you have time to turn auto-renew off.</p></details>
+      <details><summary>What happens when I reach my link limit?</summary><p>Your plan includes 100 active links. When you upload past the limit, your oldest link is replaced: it stops working and its image is deleted. The app asks before it does that, unless you tell it not to.</p></details>
+      <details><summary>Can I disable or delete links?</summary><p>Yes, in the app (Cloud Links…) or the dashboard. A disabled link shows “not found” but keeps the image, and you can turn it back on. It still counts toward your limit. Deleting a link deletes its image. Changes can take up to an hour to show everywhere.</p></details>
+      <details><summary>Can I get a refund?</summary><p>Yes. Ask within 7 days of your first payment and we refund it in full. Email support@amazshot.cloud.</p></details>
       <details><summary>Are links private?</summary><p>Links are unlisted, not private. Anyone with the link can see the image, so don’t upload anything you wouldn’t want a stranger to see.</p></details>
-      <details><summary>Can I still upload to my own S3 bucket?</summary><p>Yes. Uploads to your own S3-compatible bucket stay free and built into the app. Amazshot Cloud is optional.</p></details>
-      <details><summary>Do I need an account to use the app?</summary><p>No. The app is free and works without an account. You need one only for Amazshot Cloud.</p></details>
+      <details><summary>Can I delete my account?</summary><p>Yes, at any time in the dashboard. We erase all your images and account data within 5 business days.</p></details>
+      <details><summary>Does the app need Amazshot Cloud?</summary><p>No. The app is free and works without an account. Uploads to your own S3-compatible bucket stay free and built in. Amazshot Cloud is optional.</p></details>
     </div>
   </div>
 </section>
@@ -392,6 +454,7 @@
 <div class="wrap"><footer>
   <span>Amazshot · free and open source · MIT</span>
   <span><a href="changelog.html">Changelog</a> · <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="https://app.amazshot.cloud/login">Sign in</a> · <a href="./" data-lang="en">English</a> · <a href="pt-br/" data-lang="pt-br">Português</a></span>
+  <span class="bmc"><script type="text/javascript" src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js" data-name="bmc-button" data-slug="djalmaaraujo" data-color="#FFDD00" data-emoji=""  data-font="Cookie" data-text="Buy me a coffee" data-outline-color="#000000" data-font-color="#000000" data-coffee-color="#ffffff" ></script></span>
 </footer></div>
 
 <div class="toast-global" id="toast">Copied</div>

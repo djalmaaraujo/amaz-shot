@@ -40,6 +40,7 @@
 </head>
 <body>
 
+<a class="announce" href="./#cloud"><b>New:</b> Amazshot Cloud — share a link with ⌘U for US$0.50/month →</a>
 <div class="wrap">
   <nav>
     <a class="brand" href="./"><img src="assets/icon.png" alt="">Amazshot <span class="slash">/</span> <span class="for">for macOS</span></a>
@@ -50,7 +51,6 @@
       <a href="changelog.html">Changelog</a>
       <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a>
       <span class="lang"><a href="privacy.html" data-lang="en" class="on">EN</a><a href="pt-br/privacy.html" data-lang="pt-br">PT</a></span>
-      <a class="btn signin" href="https://app.amazshot.cloud/login">Sign in</a>
       <a class="btn light" href="./#install">Install</a>
     </div>
   </nav>
@@ -62,24 +62,25 @@
       <div class="eyebrow">Legal</div>
       <h1>Privacy Policy</h1>
       <p class="updated">Last updated: December 3, 2026</p>
-      <p class="summary"><b>In short:</b> links are unlisted, not private · images delete themselves after 6 or 12 months · deleting your account erases everything within 5 business days · no AI training · no ads.</p>
+      <p class="summary"><b>In short:</b> links are unlisted, not private · we keep your images while your subscription is active, plus 30 days · deleting your account erases everything within 5 business days · no AI training · no ads.</p>
 
       <h2>Who we are</h2>
       <p>Amazshot is run by Djalma Araujo, an individual in Brazil. He decides how the data below is used. For anything about your data, email <a href="mailto:privacy@amazshot.cloud">privacy@amazshot.cloud</a>.</p>
 
       <h2>The desktop app</h2>
-      <p>The Amazshot app collects no data. It has no analytics and no account. When you upload to your own S3 bucket, the image goes straight from your Mac to that bucket. We never see it.</p>
-      <p>This website saves your language choice in your browser, and only there.</p>
+      <p>The Amazshot app collects no data. It has no analytics and no account. Once a day it asks GitHub whether there is a new version, which GitHub sees like any web request. You can turn that off in Settings → About. When you upload to your own S3 bucket, the image goes straight from your Mac to that bucket. We never see it.</p>
+      <p>This website saves your language choice in your browser, and only there. Its footer shows a Buy Me a Coffee button, which loads from Buy Me a Coffee’s servers. They see your IP address and browser, like any website you visit. <a href="https://www.buymeacoffee.com/privacy-policy">Buy Me a Coffee’s privacy policy</a>.</p>
 
       <h2>What Amazshot Cloud stores</h2>
       <p>Amazshot Cloud is an optional paid service. If you use it, we store:</p>
       <ul>
         <li>Your email address and the username you chose.</li>
         <li>Your sign-in codes, hashed. Each code is valid for 10 minutes.</li>
+        <li>The one-time links and codes that link a Mac, hashed, until they expire.</li>
         <li>Your session tokens, hashed.</li>
         <li>The names of the Macs you linked, with their access tokens, hashed.</li>
         <li>The images you upload.</li>
-        <li>Your Stripe customer id, and the amount, date and credits of each purchase.</li>
+        <li>Your Stripe customer and subscription ids, whether auto-renew is on, when your pass ends, and the amount and date of each payment.</li>
       </ul>
       <p>You sign in with a 6-digit code sent by email, so there is no password to store. We don’t store IP addresses in our database.</p>
 
@@ -88,8 +89,10 @@
         <li>We store your images in Cloudflare R2.</li>
         <li><b>Links are unlisted, not private.</b> Anyone with the link can see the image.</li>
         <li>Links live at <code class="inline">&lt;username&gt;.amazshot.cloud</code>.</li>
-        <li>Each image is deleted automatically after 6 months, or after 12 months if you chose that. You can delete one at any time.</li>
-        <li>Edge caches may keep serving a deleted image for up to 24 hours.</li>
+        <li>We keep each image while your subscription is active, and for 30 days after it ends. Then we delete it.</li>
+        <li>We delete an image when you delete its link, or when an upload past your plan’s active-link limit replaces it.</li>
+        <li>When you disable a link, we keep its image until you enable or delete the link.</li>
+        <li>Edge caches may keep serving a deleted, disabled or replaced image for up to 1 hour.</li>
         <li>We keep no backups of images.</li>
       </ul>
 
@@ -98,12 +101,12 @@
       <p>We use them to show you your own stats, to prevent abuse and to plan capacity. We don’t sell any data, and we don’t share any for advertising.</p>
 
       <h2>Payments</h2>
-      <p>Stripe processes payments. Your card details go to Stripe and never reach us. We keep only your Stripe customer id, and the amount, date and credits of each purchase.</p>
+      <p>Stripe processes payments. Your card details go to Stripe and never reach us. We keep only your Stripe customer and subscription ids, and the amount and date of each payment.</p>
 
       <h2>Companies that process data for us</h2>
       <ul>
         <li><b>Cloudflare</b> hosts the service (Workers and D1), stores images (R2) and protects the service. To deliver pages and stop DDoS attacks, Cloudflare processes IP addresses. <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>.</li>
-        <li><b>Amazon Web Services</b> sends our sign-in emails with Amazon SES, from <code class="inline">emails.amazshot.cloud</code>. To send them, it processes your email address. <a href="https://aws.amazon.com/privacy/">AWS’s privacy policy</a>.</li>
+        <li><b>Amazon Web Services</b> sends our emails with Amazon SES, from <code class="inline">emails.amazshot.cloud</code>: sign-in and Mac activation emails, and the reminders we send 30 and 7 days before each renewal. To send them, it processes your email address. <a href="https://aws.amazon.com/privacy/">AWS’s privacy policy</a>.</li>
         <li><b>Stripe</b> processes payments. <a href="https://stripe.com/privacy">Stripe’s privacy policy</a>.</li>
       </ul>
 
@@ -113,7 +116,7 @@
 
       <h2>How long we keep data</h2>
       <ul>
-        <li>Images: 6 or 12 months, or until you delete them.</li>
+        <li>Images: while your subscription is active, plus 30 days, or until you delete them or an upload replaces them.</li>
         <li>View records: 3 months.</li>
         <li>Sign-in codes: 10 minutes.</li>
         <li>Account data: until you delete your account.</li>
@@ -157,6 +160,7 @@
 <div class="wrap"><footer>
   <span>Amazshot · free and open source · MIT</span>
   <span><a href="changelog.html">Changelog</a> · <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="https://app.amazshot.cloud/login">Sign in</a> · <a href="privacy.html" data-lang="en">English</a> · <a href="pt-br/privacy.html" data-lang="pt-br">Português</a></span>
+  <span class="bmc"><script type="text/javascript" src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js" data-name="bmc-button" data-slug="djalmaaraujo" data-color="#FFDD00" data-emoji=""  data-font="Cookie" data-text="Buy me a coffee" data-outline-color="#000000" data-font-color="#000000" data-coffee-color="#ffffff" ></script></span>
 </footer></div>
 
 <div class="toast-global" id="toast">Copied</div>

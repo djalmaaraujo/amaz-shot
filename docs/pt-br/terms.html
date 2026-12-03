@@ -29,6 +29,7 @@
 </head>
 <body>
 
+<a class="announce" href="./#cloud"><b>Novo:</b> Amazshot Cloud — compartilhe um link com ⌘U por US$0,50/mês →</a>
 <div class="wrap">
   <nav>
     <a class="brand" href="./"><img src="../assets/icon.png" alt="">Amazshot <span class="slash">/</span> <span class="for">para macOS</span></a>
@@ -39,7 +40,6 @@
       <a href="changelog.html">Changelog</a>
       <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a>
       <span class="lang"><a href="../terms.html" data-lang="en">EN</a><a href="terms.html" data-lang="pt-br" class="on">PT</a></span>
-      <a class="btn signin" href="https://app.amazshot.cloud/login">Entrar</a>
       <a class="btn light" href="./#install">Instalar</a>
     </div>
   </nav>
@@ -51,7 +51,7 @@
       <div class="eyebrow">Legal</div>
       <h1>Termos de Uso</h1>
       <p class="updated">Última atualização: 3 de dezembro de 2026</p>
-      <p class="summary"><b>Em resumo:</b> links não listados, e não privados · imagens se apagam sozinhas após 6 ou 12 meses · ao excluir a conta, apagamos tudo em até 5 dias úteis · sem treino de IA · sem anúncios.</p>
+      <p class="summary"><b>Em resumo:</b> links não listados, e não privados · assinatura cobrada a cada 2 anos, com renovação automática que você desliga com um clique · reembolso total em até 7 dias do primeiro pagamento · ao excluir a conta, apagamos tudo em até 5 dias úteis · sem treino de IA · sem anúncios.</p>
 
       <h2>Quem somos</h2>
       <p>O Amazshot é mantido por Djalma Araujo, pessoa física no Brasil. Nestes termos, “nós” é ele, e “você” é qualquer pessoa que usa o app Amazshot, este site ou o Amazshot Cloud.</p>
@@ -59,11 +59,11 @@
 
       <h2>O app para Mac</h2>
       <p>O app Amazshot para macOS é grátis e open source. O código segue a licença MIT.</p>
-      <p>O app não coleta nenhum dado. Quando você faz upload para o seu próprio bucket S3, a imagem vai direto para lá. Nós nunca a vemos.</p>
+      <p>O app não tem analytics nem conta. Uma vez por dia, ele pergunta ao GitHub se há uma versão nova. Você pode desligar isso em Settings → About. Quando você faz upload para o seu próprio bucket S3, a imagem vai direto para lá. Nós nunca a vemos.</p>
 
       <h2>Amazshot Cloud</h2>
       <p>O Amazshot Cloud é um serviço pago e opcional. Ele hospeda as imagens que você envia e dá um link para cada uma. Você não precisa dele para usar o app.</p>
-      <p>Para usar, você cria uma conta com seu e-mail e escolhe um nome de usuário. Você entra com um código de 6 dígitos que mandamos por e-mail. Quem consegue ler seu e-mail ou usar um Mac ligado à sua conta pode agir como você, então mantenha os dois seguros.</p>
+      <p>Para usar, você cria uma conta com seu endereço de e-mail e escolhe um nome de usuário. Você entra, e conecta um Mac, com um link ou um código de 6 dígitos que enviamos por e-mail. Quem consegue ler seu e-mail ou usar um Mac conectado à sua conta pode agir como você, então proteja os dois.</p>
 
       <h2>Suas imagens</h2>
       <p>Todos os direitos sobre as imagens que você envia continuam seus. Você nos permite guardá-las e mostrá-las a quem abrir os links, só para fazer o serviço funcionar. Essa permissão acaba quando a imagem é apagada.</p>
@@ -71,21 +71,28 @@
       <ul>
         <li>Os links ficam em <code class="inline">&lt;usuário&gt;.amazshot.cloud</code>.</li>
         <li>As imagens podem ter até 10 MB, em PNG, JPEG, GIF ou WebP.</li>
-        <li>Cada imagem é apagada automaticamente após 6 meses, ou após 12 meses se você escolheu essa opção.</li>
-        <li>Você pode apagar qualquer imagem a qualquer momento.</li>
-        <li>Caches de borda podem continuar servindo uma imagem apagada por até 24 horas.</li>
+        <li>Você pode manter tantos links ativos quanto o limite de links ativos do seu plano (100, por padrão). Um link conta como ativo até ser apagado, mesmo enquanto está desativado.</li>
+        <li>Quando você faz upload além desse limite, apagamos o seu link mais antigo e a imagem dele para abrir espaço. O app pergunta antes de fazer isso, a não ser que você desligue a pergunta.</li>
+        <li>Os links não expiram sozinhos. Eles funcionam enquanto sua assinatura estiver ativa.</li>
+        <li>Você pode desativar um link e ativá-lo de novo. Enquanto ele está desativado, quem abre o link vê “não encontrado”, e nós guardamos a imagem.</li>
+        <li>Você pode apagar qualquer link a qualquer momento. Apagamos a imagem também.</li>
+        <li>Depois que um link é apagado, desativado ou substituído, caches de borda podem continuar servindo o link por até 1 hora.</li>
         <li>Não guardamos backups das imagens. Guarde sua própria cópia de tudo o que importa.</li>
       </ul>
 
-      <h2>Créditos e pagamentos</h2>
-      <p>O Amazshot Cloud é pré-pago. Não há assinatura.</p>
+      <h2>Assinatura e pagamentos</h2>
+      <p>O Amazshot Cloud é uma assinatura, cobrada em dólares americanos a cada 2 anos (24 meses). Mostramos o preço antes de você pagar.</p>
       <ul>
-        <li>Você compra créditos em dólares americanos. A compra mínima é de US$ 5, que dá 1.000 créditos.</li>
-        <li>Uma imagem custa 1 crédito para ficar guardada por 6 meses, ou 2 créditos por 12 meses.</li>
-        <li>Os créditos não expiram.</li>
-        <li>A Stripe processa os pagamentos. Os dados do seu cartão nunca chegam até nós.</li>
-        <li>Os créditos não são reembolsáveis, exceto quando a lei exige reembolso. Se encerrarmos o serviço, devolvemos o saldo não usado.</li>
-        <li>Podemos mudar os preços. Avisaremos com 30 dias de antecedência, e os novos preços valem só para compras futuras.</li>
+        <li><b>Preço de lançamento.</b> US$12 a cada 2 anos (US$0,50 por mês), em vez do preço normal de US$19. Vale para novos assinantes até 31 de março de 2027. Se você assinar pelo preço de lançamento, mantém esse preço enquanto continuar assinante.</li>
+        <li><b>Renovação automática.</b> Sua assinatura renova sozinha a cada 24 meses, pelo preço em que você assinou, e cobramos no cartão que você usou.</li>
+        <li><b>Desligar a renovação automática.</b> Basta um clique. Desmarque “Renovar automaticamente” no pagamento, ou desligue quando quiser no app (Settings → Upload) ou no painel. Você pode ligar de novo enquanto seu acesso estiver ativo.</li>
+        <li><b>Lembretes.</b> Mandamos um e-mail 30 dias e 7 dias antes de cada renovação.</li>
+        <li><b>Cancelamento.</b> Para cancelar, desligue a renovação automática. Seu acesso continua até o fim do período que você pagou. Não devolvemos o restante de um período, exceto como descrito abaixo ou quando a lei exige.</li>
+        <li><b>Quando seu acesso termina.</b> Os uploads param. Seus links continuam funcionando por mais 30 dias. Depois apagamos os links e as imagens.</li>
+        <li><b>Direito de arrependimento.</b> Você pode pedir o reembolso total do seu primeiro pagamento em até 7 dias depois dele, como permite o artigo 49 do Código de Defesa do Consumidor (CDC). Mande um e-mail para <a href="mailto:support@amazshot.cloud">support@amazshot.cloud</a> a partir do e-mail da sua conta. Quando reembolsamos, seu acesso termina e seus links seguem a regra acima.</li>
+        <li><b>Mudanças de preço.</b> Podemos mudar os preços para novos assinantes. O preço da sua renovação continua o mesmo em que você assinou, enquanto você continuar assinante.</li>
+        <li><b>Pagamentos.</b> A Stripe processa os pagamentos. Os dados do seu cartão nunca chegam até nós.</li>
+        <li><b>Se encerrarmos.</b> Se encerrarmos o serviço, devolvemos a parte não usada do seu período atual.</li>
       </ul>
 
       <h2>O que você não pode fazer</h2>
@@ -131,6 +138,7 @@
 <div class="wrap"><footer>
   <span>Amazshot · grátis e open source · MIT</span>
   <span><a href="changelog.html">Changelog</a> · <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a> · <a href="terms.html">Termos</a> · <a href="privacy.html">Privacidade</a> · <a href="https://app.amazshot.cloud/login">Entrar</a> · <a href="../terms.html" data-lang="en">English</a> · <a href="terms.html" data-lang="pt-br">Português</a></span>
+  <span class="bmc"><script type="text/javascript" src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js" data-name="bmc-button" data-slug="djalmaaraujo" data-color="#FFDD00" data-emoji=""  data-font="Cookie" data-text="Me pague um café" data-outline-color="#000000" data-font-color="#000000" data-coffee-color="#ffffff" ></script></span>
 </footer></div>
 
 <div class="toast-global" id="toast">Copiado</div>

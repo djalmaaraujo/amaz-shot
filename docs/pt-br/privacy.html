@@ -29,6 +29,7 @@
 </head>
 <body>
 
+<a class="announce" href="./#cloud"><b>Novo:</b> Amazshot Cloud — compartilhe um link com ⌘U por US$0,50/mês →</a>
 <div class="wrap">
   <nav>
     <a class="brand" href="./"><img src="../assets/icon.png" alt="">Amazshot <span class="slash">/</span> <span class="for">para macOS</span></a>
@@ -39,7 +40,6 @@
       <a href="changelog.html">Changelog</a>
       <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a>
       <span class="lang"><a href="../privacy.html" data-lang="en">EN</a><a href="privacy.html" data-lang="pt-br" class="on">PT</a></span>
-      <a class="btn signin" href="https://app.amazshot.cloud/login">Entrar</a>
       <a class="btn light" href="./#install">Instalar</a>
     </div>
   </nav>
@@ -51,24 +51,25 @@
       <div class="eyebrow">Legal</div>
       <h1>Política de Privacidade</h1>
       <p class="updated">Última atualização: 3 de dezembro de 2026</p>
-      <p class="summary"><b>Em resumo:</b> links não listados, e não privados · imagens se apagam sozinhas após 6 ou 12 meses · ao excluir a conta, apagamos tudo em até 5 dias úteis · sem treino de IA · sem anúncios.</p>
+      <p class="summary"><b>Em resumo:</b> links não listados, e não privados · guardamos suas imagens enquanto sua assinatura estiver ativa, mais 30 dias · ao excluir a conta, apagamos tudo em até 5 dias úteis · sem treino de IA · sem anúncios.</p>
 
       <h2>Quem somos</h2>
       <p>O Amazshot é mantido por Djalma Araujo, pessoa física no Brasil. É ele quem decide como os dados abaixo são usados. Para qualquer assunto sobre seus dados, mande um e-mail para <a href="mailto:privacy@amazshot.cloud">privacy@amazshot.cloud</a>.</p>
 
       <h2>O app para Mac</h2>
-      <p>O app Amazshot não coleta nenhum dado. Ele não tem analytics nem conta. Quando você faz upload para o seu próprio bucket S3, a imagem vai direto do seu Mac para esse bucket. Nós nunca a vemos.</p>
-      <p>Este site guarda sua escolha de idioma no seu navegador, e só lá.</p>
+      <p>O app Amazshot não coleta nenhum dado. Ele não tem analytics nem conta. Uma vez por dia, ele pergunta ao GitHub se há uma versão nova, e o GitHub vê esse pedido como qualquer acesso na web. Você pode desligar isso em Settings → About. Quando você faz upload para o seu próprio bucket S3, a imagem vai direto do seu Mac para esse bucket. Nós nunca a vemos.</p>
+      <p>Este site guarda sua escolha de idioma no seu navegador, e só lá. O rodapé mostra um botão do Buy Me a Coffee, que é carregado dos servidores do Buy Me a Coffee. Eles veem seu endereço IP e seu navegador, como qualquer site que você visita. <a href="https://www.buymeacoffee.com/privacy-policy">Política de privacidade do Buy Me a Coffee</a>.</p>
 
       <h2>O que o Amazshot Cloud guarda</h2>
       <p>O Amazshot Cloud é um serviço pago e opcional. Se você usar, guardamos:</p>
       <ul>
         <li>Seu e-mail e o nome de usuário que você escolheu.</li>
         <li>Seus códigos de login, com hash. Cada código vale por 10 minutos.</li>
+        <li>Os links e códigos de uso único que conectam um Mac, com hash, até expirarem.</li>
         <li>Seus tokens de sessão, com hash.</li>
         <li>Os nomes dos Macs que você ligou à conta, com os tokens de acesso deles, com hash.</li>
         <li>As imagens que você envia.</li>
-        <li>Seu id de cliente na Stripe, e o valor, a data e os créditos de cada compra.</li>
+        <li>Seus ids de cliente e de assinatura na Stripe, se a renovação automática está ligada, quando seu acesso termina, e o valor e a data de cada pagamento.</li>
       </ul>
       <p>Você entra com um código de 6 dígitos enviado por e-mail, então não existe senha para guardar. Não guardamos endereços IP no nosso banco de dados.</p>
 
@@ -77,8 +78,10 @@
         <li>Guardamos suas imagens no Cloudflare R2.</li>
         <li><b>Os links são não listados, e não privados.</b> Qualquer pessoa com o link pode ver a imagem.</li>
         <li>Os links ficam em <code class="inline">&lt;usuário&gt;.amazshot.cloud</code>.</li>
-        <li>Cada imagem é apagada automaticamente após 6 meses, ou após 12 meses se você escolheu essa opção. Você pode apagar uma imagem a qualquer momento.</li>
-        <li>Caches de borda podem continuar servindo uma imagem apagada por até 24 horas.</li>
+        <li>Guardamos cada imagem enquanto sua assinatura estiver ativa, e por 30 dias depois que ela terminar. Depois apagamos a imagem.</li>
+        <li>Apagamos uma imagem quando você apaga o link dela, ou quando um upload além do limite de links ativos do seu plano a substitui.</li>
+        <li>Quando você desativa um link, guardamos a imagem até você ativar ou apagar o link.</li>
+        <li>Caches de borda podem continuar servindo uma imagem apagada, desativada ou substituída por até 1 hora.</li>
         <li>Não guardamos backups das imagens.</li>
       </ul>
 
@@ -87,12 +90,12 @@
       <p>Usamos esses registros para mostrar suas próprias estatísticas, evitar abusos e planejar a capacidade do serviço. Não vendemos nenhum dado, nem compartilhamos dados para publicidade.</p>
 
       <h2>Pagamentos</h2>
-      <p>A Stripe processa os pagamentos. Os dados do seu cartão vão para a Stripe e nunca chegam até nós. Guardamos só seu id de cliente na Stripe, e o valor, a data e os créditos de cada compra.</p>
+      <p>A Stripe processa os pagamentos. Os dados do seu cartão vão para a Stripe e nunca chegam até nós. Guardamos só seus ids de cliente e de assinatura na Stripe, e o valor e a data de cada pagamento.</p>
 
       <h2>Empresas que tratam dados para nós</h2>
       <ul>
         <li>A <b>Cloudflare</b> hospeda o serviço (Workers e D1), guarda as imagens (R2) e protege o serviço. Para entregar as páginas e barrar ataques DDoS, a Cloudflare trata endereços IP. <a href="https://www.cloudflare.com/privacypolicy/">Política de privacidade da Cloudflare</a>.</li>
-        <li>A <b>Amazon Web Services</b> envia nossos e-mails de login pelo Amazon SES, a partir de <code class="inline">emails.amazshot.cloud</code>. Para enviá-los, ela trata seu endereço de e-mail. <a href="https://aws.amazon.com/privacy/">Política de privacidade da AWS</a>.</li>
+        <li>A <b>Amazon Web Services</b> envia nossos e-mails pelo Amazon SES, a partir de <code class="inline">emails.amazshot.cloud</code>: e-mails de login e de ativação do Mac, e os lembretes que mandamos 30 e 7 dias antes de cada renovação. Para enviá-los, ela trata seu endereço de e-mail. <a href="https://aws.amazon.com/privacy/">Política de privacidade da AWS</a>.</li>
         <li>A <b>Stripe</b> processa os pagamentos. <a href="https://stripe.com/privacy">Política de privacidade da Stripe</a>.</li>
       </ul>
 
@@ -102,7 +105,7 @@
 
       <h2>Por quanto tempo guardamos os dados</h2>
       <ul>
-        <li>Imagens: 6 ou 12 meses, ou até você apagá-las.</li>
+        <li>Imagens: enquanto sua assinatura estiver ativa, mais 30 dias, ou até você apagá-las ou um upload substituí-las.</li>
         <li>Registros de visualização: 3 meses.</li>
         <li>Códigos de login: 10 minutos.</li>
         <li>Dados da conta: até você excluir sua conta.</li>
@@ -146,6 +149,7 @@
 <div class="wrap"><footer>
   <span>Amazshot · grátis e open source · MIT</span>
   <span><a href="changelog.html">Changelog</a> · <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a> · <a href="terms.html">Termos</a> · <a href="privacy.html">Privacidade</a> · <a href="https://app.amazshot.cloud/login">Entrar</a> · <a href="../privacy.html" data-lang="en">English</a> · <a href="privacy.html" data-lang="pt-br">Português</a></span>
+  <span class="bmc"><script type="text/javascript" src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js" data-name="bmc-button" data-slug="djalmaaraujo" data-color="#FFDD00" data-emoji=""  data-font="Cookie" data-text="Me pague um café" data-outline-color="#000000" data-font-color="#000000" data-coffee-color="#ffffff" ></script></span>
 </footer></div>
 
 <div class="toast-global" id="toast">Copiado</div>

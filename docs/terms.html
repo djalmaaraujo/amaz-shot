@@ -40,6 +40,7 @@
 </head>
 <body>
 
+<a class="announce" href="./#cloud"><b>New:</b> Amazshot Cloud — share a link with ⌘U for US$0.50/month →</a>
 <div class="wrap">
   <nav>
     <a class="brand" href="./"><img src="assets/icon.png" alt="">Amazshot <span class="slash">/</span> <span class="for">for macOS</span></a>
@@ -50,7 +51,6 @@
       <a href="changelog.html">Changelog</a>
       <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a>
       <span class="lang"><a href="terms.html" data-lang="en" class="on">EN</a><a href="pt-br/terms.html" data-lang="pt-br">PT</a></span>
-      <a class="btn signin" href="https://app.amazshot.cloud/login">Sign in</a>
       <a class="btn light" href="./#install">Install</a>
     </div>
   </nav>
@@ -62,7 +62,7 @@
       <div class="eyebrow">Legal</div>
       <h1>Terms of Use</h1>
       <p class="updated">Last updated: December 3, 2026</p>
-      <p class="summary"><b>In short:</b> links are unlisted, not private · images delete themselves after 6 or 12 months · deleting your account erases everything within 5 business days · no AI training · no ads.</p>
+      <p class="summary"><b>In short:</b> links are unlisted, not private · a subscription billed every 2 years, with auto-renew you can turn off in one click · full refund within 7 days of your first payment · deleting your account erases everything within 5 business days · no AI training · no ads.</p>
 
       <h2>Who we are</h2>
       <p>Amazshot is run by Djalma Araujo, an individual in Brazil. In these terms, “we” means him, and “you” means anyone who uses the Amazshot app, this website or Amazshot Cloud.</p>
@@ -70,11 +70,11 @@
 
       <h2>The desktop app</h2>
       <p>The Amazshot app for macOS is free and open source. The MIT license covers its code.</p>
-      <p>The app collects no data. When you upload to your own S3 bucket, the image goes straight there. We never see it.</p>
+      <p>The app has no analytics and no account. Once a day it asks GitHub whether there is a new version. You can turn that off in Settings → About. When you upload to your own S3 bucket, the image goes straight there. We never see it.</p>
 
       <h2>Amazshot Cloud</h2>
       <p>Amazshot Cloud is an optional paid service. It hosts the images you upload and gives you a link for each one. You don’t need it to use the app.</p>
-      <p>To use it, you create an account with your email address and pick a username. You sign in with a 6-digit code that we send by email. Anyone who can read your email or use a Mac linked to your account can act as you, so keep them safe.</p>
+      <p>To use it, you create an account with your email address and pick a username. You sign in, and link a Mac, with a link or a 6-digit code that we send by email. Anyone who can read your email or use a Mac linked to your account can act as you, so keep them safe.</p>
 
       <h2>Your images</h2>
       <p>You keep all rights to the images you upload. You let us store them and show them to anyone who opens their links, only to run the service. This ends when the image is deleted.</p>
@@ -82,21 +82,28 @@
       <ul>
         <li>Links live at <code class="inline">&lt;username&gt;.amazshot.cloud</code>.</li>
         <li>Images can be up to 10 MB, in PNG, JPEG, GIF or WebP.</li>
-        <li>Each image is deleted automatically after 6 months, or after 12 months if you chose that.</li>
-        <li>You can delete any image at any time.</li>
-        <li>Edge caches may keep serving a deleted image for up to 24 hours.</li>
+        <li>You can keep as many active links as your plan’s active-link limit (100 by default). A link counts as active until it is deleted, even while it is disabled.</li>
+        <li>When you upload past that limit, we delete your oldest link and its image to make room. The app asks before it does this, unless you turn that off.</li>
+        <li>Links don’t expire on their own. They keep working while your subscription is active.</li>
+        <li>You can disable a link, and enable it again. While it is disabled, people who open it see “not found”, and we keep the image.</li>
+        <li>You can delete any link at any time. We delete its image too.</li>
+        <li>After a link is deleted, disabled or replaced, edge caches may keep serving it for up to 1 hour.</li>
         <li>We keep no backups of images. Keep your own copy of anything that matters.</li>
       </ul>
 
-      <h2>Credits and payments</h2>
-      <p>Amazshot Cloud is prepaid. There is no subscription.</p>
+      <h2>Subscription and payments</h2>
+      <p>Amazshot Cloud is a subscription, billed in US dollars every 2 years (24 months). We show you the price before you pay.</p>
       <ul>
-        <li>You buy credits in US dollars. The minimum purchase is US$5, which buys 1,000 credits.</li>
-        <li>One image costs 1 credit to keep for 6 months, or 2 credits to keep for 12 months.</li>
-        <li>Credits don’t expire.</li>
-        <li>Stripe processes payments. Your card details never reach us.</li>
-        <li>Credits are non-refundable, except where the law requires a refund. If we shut the service down, we refund your unused balance.</li>
-        <li>We may change prices. We will give you 30 days’ notice, and new prices apply only to future purchases.</li>
+        <li><b>Launch price.</b> US$12 every 2 years (US$0.50 a month) instead of the regular US$19. New subscribers get it until March 31, 2027. If you subscribe at the launch price, you keep it for as long as you stay subscribed.</li>
+        <li><b>Auto-renewal.</b> Your subscription renews by itself every 24 months, at the price you subscribed at, and we charge the card you used.</li>
+        <li><b>Turning auto-renew off.</b> It takes one click. Untick “Renew automatically” at checkout, or turn it off at any time in the app (Settings → Upload) or in the dashboard. You can turn it back on while your pass is active.</li>
+        <li><b>Reminders.</b> We email you 30 days and 7 days before each renewal.</li>
+        <li><b>Cancelling.</b> To cancel, turn auto-renew off. Your pass keeps working until the end of the period you paid for. We don’t refund the rest of a period, except as described below or where the law requires it.</li>
+        <li><b>When your pass ends.</b> Uploads stop. Your links keep working for 30 more days. Then we delete them and their images.</li>
+        <li><b>Right of withdrawal.</b> You can ask for a full refund of your first payment within 7 days of it, as article 49 of Brazil’s Consumer Defense Code (CDC) allows. Email <a href="mailto:support@amazshot.cloud">support@amazshot.cloud</a> from your account’s email address. When we refund, your pass ends and your links follow the rule above.</li>
+        <li><b>Price changes.</b> We may change prices for new subscribers. Your renewal price stays the price you subscribed at for as long as you stay subscribed.</li>
+        <li><b>Payments.</b> Stripe processes payments. Your card details never reach us.</li>
+        <li><b>If we shut down.</b> If we shut the service down, we refund the unused part of your current period.</li>
       </ul>
 
       <h2>What you can’t do</h2>
@@ -142,6 +149,7 @@
 <div class="wrap"><footer>
   <span>Amazshot · free and open source · MIT</span>
   <span><a href="changelog.html">Changelog</a> · <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="https://app.amazshot.cloud/login">Sign in</a> · <a href="terms.html" data-lang="en">English</a> · <a href="pt-br/terms.html" data-lang="pt-br">Português</a></span>
+  <span class="bmc"><script type="text/javascript" src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js" data-name="bmc-button" data-slug="djalmaaraujo" data-color="#FFDD00" data-emoji=""  data-font="Cookie" data-text="Buy me a coffee" data-outline-color="#000000" data-font-color="#000000" data-coffee-color="#ffffff" ></script></span>
 </footer></div>
 
 <div class="toast-global" id="toast">Copied</div>
