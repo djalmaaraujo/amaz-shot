@@ -45,7 +45,7 @@ Then pick what happens next in Settings: a thumbnail that slides in at the corne
 
 **Annotate**
 
-Arrow, text, rectangle, oval, pencil, highlighter, pixelate, numbered steps, spotlight and crop. Every tool has a one-letter shortcut (A, T, R, O, P, H, B, N, S, C, V to select). Move, resize, recolor, Option-drag to duplicate, undo and redo everything. Tab copies the hex color under the cursor. Pinch or ⌘= / ⌘- to zoom.
+Arrow, text, rectangle, oval, pencil, highlighter, pixelate, numbered steps, spotlight, crop and color picker. Every tool has a one-letter shortcut (A, T, R, O, P, H, B, N, S, C, I, V to select). Move, resize, recolor, Option-drag to duplicate, undo and redo everything. Boxes and ovals can be outlined, tinted, hatched or solid (F cycles). Pick any color from the palette, the system color picker or the image itself with the eyedropper (I); Tab copies the hex under the cursor. Pinch or ⌘= / ⌘- to zoom.
 
 **Share**
 
@@ -67,11 +67,11 @@ open "amazshot://settings"
 
 **Let AI agents use it**
 
-Amazshot ships with an `amazshot` command, so Claude Code, Codex or any script can see your screen and hand you images to mark up. Captures run inside the app, so the terminal never needs Screen Recording access. Each capture prints the path of a PNG.
+Amazshot ships with an `amazshot` command, so Claude Code, Codex, OpenCode, Cursor, Gemini CLI or any script can see your screen and hand you images to mark up. Captures run inside the app, so the terminal never needs Screen Recording access. Each capture prints the path of a PNG.
 
 ```bash
-amazshot skill install                      # teach Claude Code to use Amazshot (~/.claude/skills)
-amazshot skill install --dir ~/.agents/skills
+amazshot skill install                      # every agent found: ~/.agents/skills, ~/.claude/skills, OpenCode, Codex, Cursor, Gemini CLI, Copilot, Windsurf
+amazshot skill install --project            # ./.agents/skills and ./.claude/skills
 amazshot windows                            # on-screen windows as JSON, front first
 amazshot capture window --app Safari        # pixel-perfect window → prints the PNG path
 amazshot capture screen --display 2 -o screen.png
@@ -94,6 +94,16 @@ Run `amazshot help` for every option. Homebrew puts `amazshot` on your PATH. Fro
 
 ```bash
 brew install djalmaaraujo/tap/amaz-shot
+```
+
+Homebrew also puts the `amazshot` command on your PATH.
+
+### Download
+
+Get [Amazshot.dmg](https://github.com/djalmaaraujo/amaz-shot/releases/latest/download/Amazshot.dmg) from the latest release and drag Amazshot to Applications. The app isn't notarized, so the first time right-click it in Applications and choose **Open** (or run `xattr -dr com.apple.quarantine /Applications/Amazshot.app`). For the command, link it yourself:
+
+```bash
+ln -s /Applications/Amazshot.app/Contents/MacOS/Amazshot /usr/local/bin/amazshot
 ```
 
 ### Build from source
@@ -152,10 +162,6 @@ cd app
 ./build.sh              # build and launch
 swift make_icon.swift   # regenerate AppIcon.icns and the menu bar mark
 ```
-
-## Support
-
-Amazshot is free. If it saves you time, you can [buy me a coffee via Pix](https://djalmaaraujo.github.io/amaz-shot/#support), any amount.
 
 ## Privacy
 

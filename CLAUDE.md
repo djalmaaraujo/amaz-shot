@@ -46,9 +46,10 @@ Ships as a Homebrew cask in a **separate repo**:
 `version` + `sha256`, so a GitHub release alone changes nothing for brew users.
 
 1. Bump `CFBundleShortVersionString` (and `CFBundleVersion`) in `app/Info.plist`, then:
-   `cd app; NO_OPEN=1 ./build.sh; cd build; ditto -c -k --sequesterRsrc --keepParent Amazshot.app Amazshot.app.zip; shasum -a 256 Amazshot.app.zip`
+   `cd app; NO_OPEN=1 ./build.sh; ./make_dmg.sh; cd build; ditto -c -k --sequesterRsrc --keepParent Amazshot.app Amazshot.app.zip; shasum -a 256 Amazshot.app.zip`
    Build releases with the default ad-hoc identity (no `AMAZSHOT_SIGN_IDENTITY`).
-2. Tag + push, then `gh release create vX.Y.Z app/build/Amazshot.app.zip --title vX.Y.Z --notes "..."`.
+2. Tag + push, then `gh release create vX.Y.Z app/build/Amazshot.app.zip app/build/Amazshot.dmg --title vX.Y.Z --notes "..."`.
+   The site links `releases/latest/download/Amazshot.dmg`, so every release must carry a file with that exact name.
 3. **Update the tap**: `version`, `sha256` in `Casks/amaz-shot.rb`. Commit + push there.
    The cask's `binary` stanza links `amazshot` to the app's executable.
 4. Add the release to `CHANGELOG.md` and to `docs/changelog.html`.
@@ -88,3 +89,5 @@ Screen Recording works from the terminal here, so:
   `didFinishLaunching` the URL that launched the app is already gone, and a cold
   `amazshot capture …` times out.
 - **Plain-HTTP uploads need `NSAllowsLocalNetworking`** (self-hosted MinIO on the LAN).
+- **Finder actions are `NSServices` in `Info.plist`**, answered by `FinderService`. After changing them, run
+  `lsregister -f` on the app and `/System/Library/CoreServices/pbs -flush`; test with `NSPerformService`.

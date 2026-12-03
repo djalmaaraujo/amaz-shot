@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0 — 2026-12-02
+
+### Added
+- Boxes and ovals can be outlined, tinted, hatched or solid. Pick it in the style menu, or press F to cycle.
+- Color picker tool (I): click anywhere in the image to take its color. The style menu also has the system color picker, the hex code and a copy button.
+- Finder: right-click images and choose Open in Amazshot or Upload with Amazshot. Without upload settings, Amazshot opens them for you.
+- `amazshot skill install` now installs for every agent it finds: `~/.agents/skills`, Claude Code, OpenCode, Codex, Cursor, Gemini CLI, Copilot and Windsurf. `--project` installs into the current repo.
+- A `.dmg` download on every release, for installs without Homebrew.
+
 ## 1.1.1 — 2026-12-02
 
 ### Fixed

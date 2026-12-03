@@ -25,46 +25,19 @@
     </div>
   </nav>
   <header class="hero">
-    <h1>Screenshots, annotated and shared from your menu bar.</h1>
     <div class="hero-grid">
-      <div class="panel intro reveal seen">
-        <div class="big">⇧⌘<span>2</span></div>
-        <p class="lead">Press it. The screen freezes, you drag an area, and the capture is on your clipboard.</p>
-        <p>Mark it up with arrows, steps and pixelate. Pin it above your work. Upload it to your own bucket and paste the link.</p>
-        <p>Or let your AI agent do it: <code class="inline">amazshot capture window --app Safari</code>.</p>
-        <div class="meta"><span>Native Swift</span><span>Zero dependencies</span><span>macOS 14+</span><span>MIT</span></div>
-      </div>
-      <div class="hero-right">
+      <div class="hero-copy">
+        <span class="eyebrow">Free · open source · macOS 14+</span>
+        <h1>Screenshots, annotated and shared from your menu bar.</h1>
+        <p class="lead">Freeze the screen and drag an area. Mark it up with arrows, boxes and steps. Then copy, pin or upload it. Your AI agents can use it too.</p>
         <div class="hero-ctas">
-          <a class="btn light big" href="#try">Try it in your browser <span>→</span></a>
-          <button class="btn solid big" data-copy="brew install djalmaaraujo/tap/amaz-shot">Copy brew install <span>⧉</span></button>
+          <a class="btn solid big" href="https://github.com/djalmaaraujo/amaz-shot/releases/latest/download/Amazshot.dmg">Download for Mac</a>
+          <a class="btn light big" href="#try">Try it in your browser →</a>
         </div>
-        <div class="panel grid-bg stage" id="stage">
-          <div class="dim-line"><span>FROZEN SCREEN · 1:1</span></div>
-      <div class="scene" id="scene">
-        <div class="layer shot"><img src="assets/editor-window.png" alt="The Amazshot editor with arrows, numbered steps, pixelated text and a label"></div>
-        <div class="layer loupe"><div class="callout"><span class="num cy">2</span>Magnifier</div><div class="chip float" style="animation-delay:-1s">
-          <div class="zoom"></div>
-          <div class="hex"><i></i>#1FD4EE</div>
-          <small>1300, 714</small>
-        </div></div>
-        <div class="layer pill"><div class="callout"><span class="num cy">1</span>Selection</div><div class="chip float" style="animation-delay:-3s">360 × 192</div></div>
-        <div class="layer thumb"><div class="callout"><span class="num cy">3</span>Thumbnail</div><div class="chip float" style="animation-delay:-2s">
-          <div class="img"></div>
-          <div class="acts"><span>Copy</span><span>Save</span><span>Upload</span></div>
-          <div class="bar"></div>
-        </div></div>
-        <div class="layer toast"><div class="chip float" style="animation-delay:-4s">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
-          Link copied
-        </div></div>
+        <p class="hero-note">or <code>brew install djalmaaraujo/tap/amaz-shot</code> <button class="btn" data-copy="brew install djalmaaraujo/tap/amaz-shot">Copy</button></p>
       </div>
-        </div>
-        <div class="legend">
-          <div class="on"><span class="num">1</span><b>Freeze</b><small>Drag on a still screen.</small></div>
-          <div><span class="num">2</span>Annotate<small>One key per tool.</small></div>
-          <div><span class="num">3</span>Share<small>Copy, pin or upload.</small></div>
-        </div>
+      <div class="panel grid-bg hero-shot reveal seen">
+        <img src="assets/editor-window.png" alt="The Amazshot editor with arrows, numbered steps, pixelated text and a label">
       </div>
     </div>
   </header>
@@ -74,7 +47,7 @@
   <div class="wrap">
     <div class="head reveal">
       <div class="eyebrow">Free preview · runs in your browser</div>
-      <h2>Take it for a spin. <span class="grad-text">No install.</span></h2>
+      <h2>Play here, <span class="grad-text">install later.</span></h2>
       <p>Drag across the frozen screen to capture, then mark it up with the real tools and shortcuts. Bring your own image too — it never leaves this page.</p>
     </div>
     <div class="app reveal" id="app">
@@ -154,10 +127,11 @@
       <h2>Let your agent <span class="grad-text">see your screen.</span></h2>
       <p>Amazshot ships with an <code class="inline">amazshot</code> command. Claude Code, Codex or any script can capture a window, the screen or a region, and get a PNG path back.</p>
       <p>Hand an image to the editor so you can mark it up, pin it, or upload it for a link. Captures run inside the app, so your terminal never needs Screen Recording access.</p>
-      <p>One command installs a skill that teaches your agent all of it.</p>
+      <p>One command installs a skill that teaches your agent all of it: Claude Code, Codex, OpenCode, Cursor, Gemini CLI, Copilot and anything that reads <code class="inline">~/.agents/skills</code>.</p>
     </div>
-    <pre class="term reveal" data-title="TERMINAL · AGENT"><code><span class="c"># teach Claude Code to use Amazshot</span>
+    <pre class="term reveal" data-title="TERMINAL · AGENT"><code><span class="c"># teach every agent on this Mac</span>
 <span class="k">amazshot</span> skill install
+<span class="k">amazshot</span> skill install --project  <span class="c"># this repo only</span>
 
 <span class="c"># see a window, get a PNG path</span>
 <span class="k">amazshot</span> capture window --app Safari
@@ -194,7 +168,7 @@
     <div class="reveal">
       <div class="eyebrow">Automate</div>
       <h2>Every capture is a link.</h2>
-      <p>Drive it from Raycast, Alfred, Shortcuts or a shell script.</p>
+      <p>Drive it from Raycast, Alfred, Shortcuts or a shell script. In Finder, right-click any image and pick <b>Open in Amazshot</b> or <b>Upload with Amazshot</b>.</p>
       <pre class="term" data-title="URL SCHEME"><code><span class="k">open</span> "amazshot://capture/area"
 <span class="k">open</span> "amazshot://capture/window"
 <span class="k">open</span> "amazshot://capture/delayed/5"  <span class="c"># after 5 s</span>
@@ -219,6 +193,12 @@
         <h3>Served fast, cached</h3><p>Uploads go out through a cache, so links open instantly and survive a busy day in Slack.</p></div>
       <div class="card reveal"><span class="idx">10</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="12" height="12" rx="2"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></div>
         <h3>Thumbnails built in</h3><p>Ask for any size in the URL and get a sharp thumbnail back, ready for previews and docs.</p></div>
+      <div class="card reveal"><span class="idx">11</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></div>
+        <h3>AI that reads your shots</h3><p>Every upload can be analyzed by AI, so you get the text, objects and context in the image, ready to search.</p></div>
+      <div class="card reveal"><span class="idx">12</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>
+        <h3>Pick your username</h3><p>Short links under your own name, like <code class="inline">…/you/abc123</code>.</p></div>
+      <div class="card reveal"><span class="idx">13</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
+        <h3>Bring your own domain</h3><p>Point <code class="inline">shots.yourcompany.com</code> at it and every link carries your brand.</p></div>
     </div>
   </div>
 </section>
@@ -233,25 +213,8 @@
         <span class="prompt">$</span><span>brew install djalmaaraujo/tap/amaz-shot</span>
         <button class="btn solid" data-copy="brew install djalmaaraujo/tap/amaz-shot">Copy</button>
       </div>
-      <small>Apple silicon, macOS 14 or later. Or <a href="https://github.com/djalmaaraujo/amaz-shot#build-from-source">build it from source</a>.</small>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="support">
-  <div class="wrap">
-    <div class="pix panel reveal">
-      <div class="qr"><img src="assets/pix-qr.png" alt="Pix QR code to support Amazshot"></div>
-      <div>
-        <div class="eyebrow">Support the project</div>
-        <h2>Buy me a coffee ☕</h2>
-        <p>Amazshot is free and stays free. If it saves you time, chip in whatever you like, in reais, through Pix. A coffee is plenty.</p>
-        <p>Pix key: <span class="key">djalma.araujo+pix@gmail.com</span></p>
-        <div class="row">
-          <button class="btn solid" data-copy="00020126490014br.gov.bcb.pix0127djalma.araujo+pix@gmail.com5204000053039865802BR5913Djalma Araujo6006BRASIL62120508AMAZSHOT6304ADED">Copy Pix code</button>
-          <button class="btn" data-copy="djalma.araujo+pix@gmail.com">Copy key</button>
-        </div>
+      <div class="hero-ctas" style="margin-top:14px"><a class="btn light" href="https://github.com/djalmaaraujo/amaz-shot/releases/latest/download/Amazshot.dmg">Download the .dmg</a><a class="btn" href="https://github.com/djalmaaraujo/amaz-shot/releases/latest">All releases</a></div>
+      <small>Apple silicon, macOS 14 or later. The app is free and not notarized: the first time, right-click Amazshot in Applications and choose Open. Or <a href="https://github.com/djalmaaraujo/amaz-shot#build-from-source">build it from source</a>.</small>
       </div>
     </div>
   </div>
@@ -259,7 +222,7 @@
 
 <div class="wrap"><footer>
   <span>Amazshot · free and open source · MIT</span>
-  <span><a href="changelog.html">Changelog</a> · <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a> · <a href="./#support">Support</a></span>
+  <span><a href="changelog.html">Changelog</a> · <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a></span>
 </footer></div>
 
 <div class="toast-global" id="toast">Copied</div>
