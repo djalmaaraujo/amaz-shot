@@ -1,0 +1,35 @@
+app/Sources/Core/Cloud.swift
+  s_eff66fbd11d5a1::t_908490d2e21ff4 215-239,254,257
+app/Sources/App/CloudConnection.swift
+  s_eff66fbd11d5a1::t_9c39517a466a9c 2,7-8,121,148,166-178
+  s_eff66fbd11d5a1::t_ba7858adef7e03 32,95,157-165,179-185,202-203
+app/Sources/App/Uploader.swift
+  s_eff66fbd11d5a1::t_9c39517a466a9c 186,198,200
+  s_eff66fbd11d5a1::t_b528732b79e402 187-188,199,201-205
+app/Sources/App/CloudSettingsView.swift
+  s_eff66fbd11d5a1::t_ba7858adef7e03 13,27-30,43,56-66,118,131-132,153,200,221,341
+app/Sources/App/AgentService.swift
+  s_eff66fbd11d5a1::t_cdbd56db3a2887 53-54
+app/Sources/App/AppDelegate.swift
+  s_eff66fbd11d5a1::t_34495d058a3291 29
+app/Sources/App/Outputs.swift
+  s_eff66fbd11d5a1::t_00be874e3ccae3 88-89,108-112,120
+app/Tests/Tests.swift
+  s_eff66fbd11d5a1::t_2b3f66f6758977 38,364-380
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3477fb86cba2f694515b399c5275ddc3a41026ff",
+  "prompts": {},
+  "sessions": {
+    "s_eff66fbd11d5a1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1e6c2aef-a994-4b7c-b7c0-26460337a3da",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Djalma Araujo <djalma.araujo@gmail.com>"
+    }
+  }
+}
