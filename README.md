@@ -3,9 +3,9 @@
 </p>
 
 <p align="center">
-  <a href="https://djalmaaraujo.github.io/amaz-shot/">Website &amp; live preview</a> ·
-  <a href="https://djalmaaraujo.github.io/amaz-shot/changelog.html">Changelog</a> ·
-  <a href="https://djalmaaraujo.github.io/amaz-shot/pt-br/">Em português</a>
+  <a href="https://amazshot.cloud/">Website &amp; live preview</a> ·
+  <a href="https://amazshot.cloud/changelog.html">Changelog</a> ·
+  <a href="https://amazshot.cloud/pt-br/">Em português</a>
 </p>
 
 <p align="center">
@@ -171,7 +171,7 @@ The website lives in `docs/` (GitHub Pages). The Portuguese pages in `docs/pt-br
 
 ## Coming soon: Amazshot Cloud
 
-An optional hosted home for your screenshots: your own username or domain, fast cached links, thumbnails, AI that reads your images, access for your agents, and pay-per-use credit instead of a subscription. The app keeps working with your own bucket. [More on the website](https://djalmaaraujo.github.io/amaz-shot/#soon).
+An optional hosted home for your screenshots: your own username or domain, fast cached links, thumbnails, AI that reads your images, access for your agents, and pay-per-use credit instead of a subscription. The app keeps working with your own bucket. [More on the website](https://amazshot.cloud/#soon).
 
 ## Privacy
 
