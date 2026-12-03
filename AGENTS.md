@@ -40,16 +40,25 @@ Optional paid hosting at `<username>.amazshot.cloud`, served by `https://api.ama
 - **Settings → Cloud** (`CloudSettingsView`, state in `CloudConnection`) shows the offer and
   the activation flow when the Mac is not linked, and the account when it is: pass status,
   "N of M links", the **Renew automatically** toggle (`POST /v1/me/renewal`), Manage Links…,
-  Manage or cancel… and Open Dashboard (one-time URLs from `POST /v1/web-session`), Disconnect.
+  Manage or cancel… and Open Dashboard (one-time URLs from `POST /v1/web-session`), Sign out.
   Settings → Upload only picks the destination and links to the Cloud tab.
 - **Activation by email with PKCE.** The app makes a random verifier, sends its SHA-256
   challenge with the email to `POST /v1/activation/start`, then calls
   `POST /v1/activation/complete` with the verifier and either the token from the email link or
   the 6-digit code. The link opens `amazshot://cloud/activate?id=&t=`; a link whose `id` doesn't
-  match the pending activation shows "This link was requested from another Mac". The old
+  match the pending activation shows "This link was requested from another computer". The old
   device-code flow stays as "Link with a code instead".
 - **Token:** Keychain, account `cloud-token`, service = the bundle id. `GET /v1/me` is cached in
-  `UserDefaults` (`cloudAccount.v1`); a 401 disconnects.
+  `UserDefaults` (`cloudAccount.v1`).
+- **One computer at a time.** Activating another computer revokes this token, and every `/v1`
+  call then answers 401 `signed_out`. `CloudClient` catches any 401 on a request that carried the
+  current token and calls `CloudConnection.signedOut(token:)`: it deletes the token and the cached
+  account, and the Cloud tab shows the "activated on another computer" notice. An upload that hits
+  it fails with a HUD and opens the Cloud tab; it never retries. The app checks `/v1/me` at
+  launch, when the network comes back (`NWPathMonitor`) and when the Cloud tab opens, at most
+  every 10 min (`CloudSession`).
+- **Cloud copy says "computer", not "Mac"** (Windows and Linux may come later). Non-Cloud copy
+  keeps "Mac".
 - **Link limit comes from the server** (`link_limit` in `/v1/me` and upload responses, default
   100). Never hard-code it. Past the limit an upload replaces the oldest link: the app asks first
   (`CloudGate`, "Don't ask again"), warns once at 90%, and the HUD says when a link was replaced.
