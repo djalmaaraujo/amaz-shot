@@ -1,4 +1,4 @@
-# CLAUDE.md — Amazshot
+# AGENTS.md — Amazshot
 
 Native macOS menu bar screenshot app: freeze-and-select capture, window capture, an
 annotation editor, and uploads to an S3-compatible bucket. No Xcode project:
@@ -20,7 +20,8 @@ annotation editor, and uploads to an S3-compatible bucket. No Xcode project:
   `SelectionOverlay` is one borderless window per screen over a frozen
   ScreenCaptureKit image; `EditorWindow`/`CanvasView`/`EditorModel` are the editor;
   `Thumbnail`, `PinWindow`, `HUD` are floating panels; `Outputs` is the single place
-  for copy/save/pin/upload/edit.
+  for copy/save/pin/upload/edit. `CloudGate` (in `Outputs`) runs the Cloud checks
+  before an upload.
 - **The `amazshot` command is the app binary itself.** `Main.swift` sees CLI
   arguments and runs `CLIClient` before `NSApplication` exists. The client sends
   `amazshot://agent/<action>?token=…` to its own bundle with `open -g -a`, and
@@ -30,6 +31,58 @@ annotation editor, and uploads to an S3-compatible bucket. No Xcode project:
   path: LaunchServices would treat the CLI process as the running app.
 - Annotation coordinates are image **points**, top-left origin. `CanvasView` and the
   export context are both y-down, so `Renderer` draws the same either way.
+
+## Amazshot Cloud
+
+Optional paid hosting at `<username>.amazshot.cloud`, served by `https://api.amazshot.cloud`
+(the backend lives in another repo). It is a subscription billed every 2 years.
+
+- **Settings → Cloud** (`CloudSettingsView`, state in `CloudConnection`) shows the offer and
+  the activation flow when the Mac is not linked, and the account when it is: pass status,
+  "N of M links", the **Renew automatically** toggle (`POST /v1/me/renewal`), Manage Links…,
+  Manage or cancel… and Open Dashboard (one-time URLs from `POST /v1/web-session`), Disconnect.
+  Settings → Upload only picks the destination and links to the Cloud tab.
+- **Activation by email with PKCE.** The app makes a random verifier, sends its SHA-256
+  challenge with the email to `POST /v1/activation/start`, then calls
+  `POST /v1/activation/complete` with the verifier and either the token from the email link or
+  the 6-digit code. The link opens `amazshot://cloud/activate?id=&t=`; a link whose `id` doesn't
+  match the pending activation shows "This link was requested from another Mac". The old
+  device-code flow stays as "Link with a code instead".
+- **Token:** Keychain, account `cloud-token`, service = the bundle id. `GET /v1/me` is cached in
+  `UserDefaults` (`cloudAccount.v1`); a 401 disconnects.
+- **Link limit comes from the server** (`link_limit` in `/v1/me` and upload responses, default
+  100). Never hard-code it. Past the limit an upload replaces the oldest link: the app asks first
+  (`CloudGate`, "Don't ask again"), warns once at 90%, and the HUD says when a link was replaced.
+  The CLI/agent path never asks; it prints a note on stderr (`AgentReply.notice`).
+- **Prices come from `GET /v1/pricing`** (public). Render cache-first, never a placeholder:
+  `SettingsStore.cloudPricing` loads the last answer from `UserDefaults` (`cloudPricing.v1`)
+  before the first paint, and falls back to `CloudPricing.bundled` (the launch values) on a
+  first run offline. The app refreshes at launch and at most every 6 h (also when the Cloud tab
+  opens with an older cache), and only publishes a change when the values differ. The renewal
+  line uses `renewal_price_cents` from `/v1/me`. Only `CloudPricing.bundled` may hold a number.
+- **Cloud Links window** (`CloudLinksWindow`): list, Load more, copy/open/disable/enable/delete.
+  The menu bar shows "Cloud Links…" when the Mac is linked.
+- **`launcher_perk`** in `/v1/me` shows the "Launch supporter" badge in the Cloud tab and About
+  (shine animation off under Reduce Motion). Nothing when false.
+- **Site pricing:** `docs/` keeps the launch prices in the HTML. Elements with `data-price` are
+  filled by `site.js` from `localStorage["amazshot-pricing"]` (before they show: a head script
+  hides them only when the cached price differs from the HTML) and refreshed from `/v1/pricing`
+  every 6 h. The JSON-LD `Offer` is static: edit it after March 31, 2027 or on any price change.
+
+### Testing Cloud without production
+
+- `defaults write <bundle id> cloudAPIBase http://127.0.0.1:8799` points the app at a fake
+  server (`CloudAPI.overrideKey`). Delete the key afterwards.
+- Don't test in the real app: it holds the user's real token. Copy `build/Amazshot.app`
+  somewhere else, set its `CFBundleIdentifier` to `com.djalma.amazshot.dev` with PlistBuddy,
+  re-sign ad hoc (`codesign --force --sign -`) and launch its binary directly. Its defaults
+  domain and Keychain service follow the new bundle id, so the real settings and token stay
+  untouched. Afterwards delete the dev defaults, the dev Keychain item and `lsregister -u` the copy.
+- A small Python fake server that answers `/v1/me`, `/v1/images`, activation, renewal and
+  web-session, with a control endpoint to set `active_links`/`pass_active`, covers every UI
+  state. Seed the dev Keychain item with `security add-generic-password -s com.djalma.amazshot.dev
+  -a cloud-token -w <token> -A`; without `-A`, macOS asks for the login password.
+- `/v1/pricing` is public and read-only, so testing against production is fine.
 
 ## Names and ids
 
@@ -57,10 +110,10 @@ Ships as a Homebrew cask in a **separate repo**:
 2. Tag + push, then `gh release create vX.Y.Z app/build/Amazshot.app.zip app/build/Amazshot.dmg --title vX.Y.Z --notes "..."`.
    The site links `releases/latest/download/Amazshot.dmg`, so every release must carry a file with that exact name.
 3. **Update the tap**: `version`, `sha256` in `Casks/amaz-shot.rb`. Commit + push there.
-   The cask's `binary` stanza links `amazshot` to the app's executable.
-   The app updates itself now, so the cask should carry `auto_updates true` (not added yet).
+   The cask's `binary` stanza links `amazshot` to the app's executable, and it carries
+   `auto_updates true` because the app updates itself.
 4. Add the release to `CHANGELOG.md` and to `docs/changelog.html`, and bump `softwareVersion` in the JSON-LD of `docs/index.html`.
-5. Verify: `brew update; brew upgrade --cask amaz-shot; defaults read /Applications/Amazshot.app/Contents/Info.plist CFBundleShortVersionString`.
+5. Verify: `brew update; brew upgrade --cask --greedy amaz-shot; defaults read /Applications/Amazshot.app/Contents/Info.plist CFBundleShortVersionString`.
 
 ## Updates and permission setup
 
@@ -77,8 +130,7 @@ Ships as a Homebrew cask in a **separate repo**:
 
 `docs/` is served by GitHub Pages from `main`. English pages live in `docs/`, Brazilian Portuguese in
 `docs/pt-br/`, generated by `python3 scripts/site_pt.py` from the English ones with a list of exact
-replacements. After any change to `docs/index.html` or `docs/changelog.html`, add the matching pair and
-run the script: it stops on any English text it can't find. Strings in `site.js`/`preview.js` go
+replacements. After any change to any English page in `docs/`, add the matching pair and run the script: it stops on any English text it can't find. Strings in `site.js`/`preview.js` go
 through `t()` and the `PT` table in `site.js`. The English pages send visitors to `pt-br/` when the
 browser language is Portuguese or the time zone is Brazilian, unless they picked a language
 (`localStorage["amazshot-lang"]`).
@@ -121,5 +173,14 @@ Screen Recording works from the terminal here, so:
   `didFinishLaunching` the URL that launched the app is already gone, and a cold
   `amazshot capture …` times out.
 - **Plain-HTTP uploads need `NSAllowsLocalNetworking`** (self-hosted MinIO on the LAN).
+- **The Keychain service follows the bundle id.** A copy with another bundle id gets its own
+  settings and token. Changing the real bundle id loses everyone's upload secret and Cloud token.
+- **`brew upgrade --cask amaz-shot` skips a cask with `auto_updates true`.** Use `--greedy`.
+- **The site redirects to `pt-br/` when the time zone is Brazilian.** Run headless Chrome with
+  `TZ=America/New_York` for English screenshots. Headless Chrome has a minimum window width;
+  for 390 px shots, load the page in a 390 px `<iframe>`.
+- **Synthetic clicks go to whatever window is on top.** Bring the Amazshot window forward
+  (System Events `AXRaise`, then set the process frontmost) and check the frontmost app before
+  every click or key.
 - **Finder actions are `NSServices` in `Info.plist`**, answered by `FinderService`. After changing them, run
   `lsregister -f` on the app and `/System/Library/CoreServices/pbs -flush`; test with `NSPerformService`.
