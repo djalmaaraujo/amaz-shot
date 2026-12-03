@@ -1,0 +1,47 @@
+app/Sources/App/ImageOutput.swift
+  s_eff66fbd11d5a1::t_fdcbd7dc134080 93-96
+app/Sources/App/CaptureController.swift
+  s_eff66fbd11d5a1::t_fdcbd7dc134080 25,164-169
+  s_eff66fbd11d5a1::t_3874ba28f6434b 170-171
+app/Tests/Tests.swift
+  s_eff66fbd11d5a1::t_ec424d95e1a7b5 253-254
+  s_eff66fbd11d5a1::t_a6652fbf6e553c 239-240,243-252,255-261
+app/Sources/Core/Settings.swift
+  s_eff66fbd11d5a1::t_e19c66299765fb 103
+  s_eff66fbd11d5a1::t_212967eb35bde0 4,14,62,64-74,80,101,128
+app/Sources/App/PinWindow.swift
+  s_eff66fbd11d5a1::t_fdcbd7dc134080 47-50
+app/Sources/App/Thumbnail.swift
+  s_eff66fbd11d5a1::t_fdcbd7dc134080 9-10
+app/Sources/App/FinderService.swift
+  s_eff66fbd11d5a1::t_fdcbd7dc134080 29
+app/Sources/App/CloudConnection.swift
+  s_eff66fbd11d5a1::t_fdcbd7dc134080 32-35
+app/Sources/App/AppDelegate.swift
+  s_eff66fbd11d5a1::t_fdcbd7dc134080 141,212
+app/Sources/App/SettingsView.swift
+  s_eff66fbd11d5a1::t_72545302a479d6 154
+app/Sources/App/Outputs.swift
+  s_eff66fbd11d5a1::t_fdcbd7dc134080 55,73-79
+  s_eff66fbd11d5a1::t_e380d0fa7583bd 80-81
+app/Sources/Core/Cloud.swift
+  s_eff66fbd11d5a1::t_212967eb35bde0 216-217
+app/Sources/App/CloudSettingsView.swift
+  s_eff66fbd11d5a1::t_d7b69a9d20a123 70-72,81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "86c3e356fcffd47985e0c1456579a3f80c051e71",
+  "prompts": {},
+  "sessions": {
+    "s_eff66fbd11d5a1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1e6c2aef-a994-4b7c-b7c0-26460337a3da",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Djalma Araujo <djalma.araujo@gmail.com>"
+    }
+  }
+}
