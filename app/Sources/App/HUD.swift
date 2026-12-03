@@ -58,6 +58,7 @@ private struct HUDView: View {
             Text(verbatim: text)
                 .font(.system(size: 13, weight: .semibold, design: .monospaced))
                 .foregroundColor(Theme.text)
+                .fixedSize()
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
