@@ -61,7 +61,7 @@ struct AgentService {
 
     private func requirePermission() throws {
         guard ScreenCapture.hasPermission else {
-            CGRequestScreenCaptureAccess()
+            PermissionSetup.shared.show()
             throw AgentError("Amazshot needs Screen Recording access. Turn it on in System Settings → Privacy & Security → Screen & System Audio Recording.")
         }
     }

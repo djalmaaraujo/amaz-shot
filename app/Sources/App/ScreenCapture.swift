@@ -54,21 +54,17 @@ enum ScreenCapture {
     @MainActor
     static func ensurePermission() -> Bool {
         if CGPreflightScreenCaptureAccess() { return true }
-        if UserDefaults.standard.bool(forKey: "askedScreenPermission") == false {
-            UserDefaults.standard.set(true, forKey: "askedScreenPermission")
-            if CGRequestScreenCaptureAccess() { return true }
-        }
-        NSApp.activate(ignoringOtherApps: true)
-        let alert = NSAlert()
-        alert.messageText = "Amazshot needs Screen Recording access"
-        alert.informativeText = "Turn on Amazshot in System Settings → Privacy & Security → Screen & System Audio Recording, then try again. macOS may ask you to quit and reopen the app."
-        alert.addButton(withTitle: "Open System Settings")
-        alert.addButton(withTitle: "Cancel")
-        if alert.runModal() == .alertFirstButtonReturn,
-           let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
-            NSWorkspace.shared.open(url)
-        }
+        PermissionSetup.shared.show()
         return false
+    }
+
+    @MainActor
+    static func reportFailure(_ error: Error, _ title: String = "Capture failed") {
+        if hasPermission {
+            HUD.show("\(title): \(error.localizedDescription)", symbol: "exclamationmark.triangle.fill", duration: 3)
+        } else {
+            PermissionSetup.shared.show()
+        }
     }
 
     @MainActor

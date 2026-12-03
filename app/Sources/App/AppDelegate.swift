@@ -6,6 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem!
     private let capture = CaptureController()
     private var cancellables = Set<AnyCancellable>()
+    private let updateDot = NSView()
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         NSAppleEventManager.shared().setEventHandler(
@@ -28,9 +29,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             .dropFirst()
             .sink { HotKeyCenter.shared.apply($0) }
             .store(in: &cancellables)
+        Updater.shared.$available
+            .map { $0 != nil }
+            .removeDuplicates()
+            .sink { [weak self] in self?.showUpdateMarker($0) }
+            .store(in: &cancellables)
+        Updater.shared.start()
+        PermissionSetup.shared.onCapture = { [weak self] in self?.capture.perform(.area) }
+        PermissionSetup.shared.showOnLaunch()
         if !failed.isEmpty {
             HUD.show("Some shortcuts are taken by another app — change them in Settings", symbol: "exclamationmark.triangle.fill", duration: 4)
-        } else if !UserDefaults.standard.bool(forKey: "welcomed") {
+        } else if PermissionSetup.isGranted, !UserDefaults.standard.bool(forKey: "welcomed") {
             UserDefaults.standard.set(true, forKey: "welcomed")
             let area = SettingsStore.shared.settings.shortcuts[.area]?.displayString ?? ""
             HUD.show("Amazshot lives in your menu bar  ·  \(area) to capture", symbol: "camera.viewfinder", duration: 4)
@@ -45,6 +54,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case let .delayed(seconds): capture.delayed(seconds: seconds)
         case .openClipboard: capture.openClipboard()
         case .settings: SettingsWindowController.shared.show()
+        case .setup: PermissionSetup.shared.show()
+        case .checkForUpdates: Updater.shared.check(manual: true)
         case let .agent(request): AgentService(capture: capture).handle(request)
         }
     }
@@ -54,10 +65,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if let button = statusItem.button {
             button.image = Self.menubarImage()
             button.toolTip = "Amazshot"
+            updateDot.wantsLayer = true
+            updateDot.layer?.backgroundColor = Theme.nsCyan.cgColor
+            updateDot.layer?.cornerRadius = 3.5
+            updateDot.isHidden = true
+            updateDot.translatesAutoresizingMaskIntoConstraints = false
+            button.addSubview(updateDot)
+            NSLayoutConstraint.activate([
+                updateDot.widthAnchor.constraint(equalToConstant: 7),
+                updateDot.heightAnchor.constraint(equalToConstant: 7),
+                updateDot.trailingAnchor.constraint(equalTo: button.trailingAnchor, constant: -1),
+                updateDot.topAnchor.constraint(equalTo: button.topAnchor, constant: 3),
+            ])
         }
         let menu = NSMenu()
         menu.delegate = self
         statusItem.menu = menu
+    }
+
+    private func showUpdateMarker(_ visible: Bool) {
+        updateDot.isHidden = !visible
+        statusItem.button?.toolTip = visible ? "Amazshot · update available" : "Amazshot"
     }
 
     static func menubarImage() -> NSImage {
@@ -81,6 +109,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if let symbol { item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil) }
             if let combo { Self.applyKeyEquivalent(combo, to: item) }
             return item
+        }
+        if let update = Updater.shared.available {
+            let title = Updater.shared.phase == .idle ? "Update to \(update.version)…" : "Updating to \(update.version)…"
+            let row = item(title, #selector(installUpdate), symbol: "arrow.down.circle.fill")
+            row.image = row.image?.withSymbolConfiguration(.init(paletteColors: [.white, Theme.nsCyan]))
+            row.isEnabled = Updater.shared.phase == .idle
+            menu.addItem(row)
+            menu.addItem(.separator())
+        }
+        if !ScreenCapture.hasPermission {
+            menu.addItem(item("Allow Screen Recording…", #selector(openSetup), symbol: "exclamationmark.triangle.fill"))
+            menu.addItem(.separator())
         }
         menu.addItem(item("Capture Area", #selector(captureArea), combo: shortcuts[.area], symbol: "viewfinder"))
         menu.addItem(item("Capture Fullscreen", #selector(captureFullscreen), combo: shortcuts[.fullscreen], symbol: "display"))
@@ -129,6 +169,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         agentMenu.addItem(item("Copy Agent Setup Command", #selector(copyAgentCommand)))
         agents.submenu = agentMenu
         menu.addItem(agents)
+        menu.addItem(item("Check for Updates…", #selector(checkForUpdates), symbol: "arrow.triangle.2.circlepath"))
         let settings = item("Settings…", #selector(openSettings), symbol: "gearshape")
         settings.keyEquivalent = ","
         menu.addItem(settings)
@@ -158,6 +199,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func openFile() { capture.openFile() }
     @objc private func restoreLast() { capture.restoreLast() }
     @objc private func openSettings() { SettingsWindowController.shared.show() }
+    @objc private func openSetup() { PermissionSetup.shared.show() }
+    @objc private func installUpdate() { Updater.shared.install() }
+    @objc private func checkForUpdates() { Updater.shared.check(manual: true) }
     @objc private func installCommandLineTool() { AgentSetup.installCommandLineTool() }
     @objc private func installAgentSkill() { AgentSetup.installSkill() }
     @objc private func copyAgentCommand() { AgentSetup.copyAgentCommand() }

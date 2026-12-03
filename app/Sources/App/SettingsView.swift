@@ -44,7 +44,7 @@ struct SettingsView: View {
             GeneralSettings(store: store).tabItem { Label("General", systemImage: "gearshape") }.tag(SettingsTab.general)
             ShortcutSettings(store: store).tabItem { Label("Shortcuts", systemImage: "keyboard") }.tag(SettingsTab.shortcuts)
             UploadSettings(store: store).tabItem { Label("Upload", systemImage: "icloud.and.arrow.up") }.tag(SettingsTab.upload)
-            AboutView().tabItem { Label("About", systemImage: "info.circle") }.tag(SettingsTab.about)
+            AboutView(store: store, updater: Updater.shared).tabItem { Label("About", systemImage: "info.circle") }.tag(SettingsTab.about)
         }
         .padding(20)
         .frame(width: 560, height: 520)
@@ -93,6 +93,16 @@ private struct GeneralSettings: View {
                 LabeledContent("Delayed capture") {
                     Stepper(value: $store.settings.delaySeconds, in: 1...30) {
                         Text(verbatim: "\(store.settings.delaySeconds) s").monospacedDigit()
+                    }
+                }
+                LabeledContent("Screen Recording") {
+                    HStack {
+                        if ScreenCapture.hasPermission {
+                            Label("Allowed", systemImage: "checkmark.circle.fill").foregroundColor(.green)
+                        } else {
+                            Label("Not allowed", systemImage: "exclamationmark.triangle.fill").foregroundColor(.orange)
+                        }
+                        Button("Set Up…") { PermissionSetup.shared.show() }
                     }
                 }
                 Toggle("Open Amazshot at login", isOn: $launchAtLogin)
@@ -513,8 +523,12 @@ final class CloudConnection: ObservableObject {
 }
 
 private struct AboutView: View {
+    @ObservedObject var store: SettingsStore
+    @ObservedObject var updater: Updater
+
     var body: some View {
         VStack(spacing: 14) {
+            Spacer(minLength: 0)
             Image(nsImage: NSApp.applicationIconImage)
                 .resizable()
                 .frame(width: 96, height: 96)
@@ -524,7 +538,54 @@ private struct AboutView: View {
             Text("Capture, annotate and share screenshots from the menu bar.\nFree and open source.")
                 .multilineTextAlignment(.center).foregroundColor(.secondary)
             Link("github.com/djalmaaraujo/amaz-shot", destination: URL(string: "https://github.com/djalmaaraujo/amaz-shot")!)
+            Spacer(minLength: 0)
+            Form {
+                Section("Updates") {
+                    Toggle("Check for updates automatically", isOn: $store.settings.checkForUpdates)
+                    Toggle("Install updates automatically", isOn: $store.settings.installUpdatesAutomatically)
+                        .disabled(!store.settings.checkForUpdates)
+                    HStack {
+                        status
+                        Spacer()
+                        actions
+                    }
+                }
+            }
+            .formStyle(.grouped)
+            .frame(height: 170)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    @ViewBuilder private var status: some View {
+        switch updater.phase {
+        case .checking: progress("Checking…")
+        case .downloading: progress("Downloading…")
+        case .installing: progress("Installing…")
+        case .idle:
+            if let update = updater.available {
+                Label("Amazshot \(update.version.description) is available", systemImage: "arrow.down.circle.fill").foregroundColor(Theme.cyan)
+            } else if let message = updater.message {
+                Text(verbatim: message).font(.caption).foregroundColor(.secondary).lineLimit(2)
+            }
+        }
+    }
+
+    @ViewBuilder private var actions: some View {
+        if let update = updater.available {
+            Button(updater.canInstall ? "Update to \(update.version.description)" : "Open Release Page") { updater.install() }
+                .buttonStyle(.borderedProminent)
+                .disabled(updater.phase != .idle)
+        } else {
+            Button("Check for Updates") { updater.check(manual: true) }
+                .disabled(updater.phase != .idle)
+        }
+    }
+
+    private func progress(_ text: String) -> some View {
+        HStack(spacing: 6) {
+            ProgressView().controlSize(.small)
+            Text(text).foregroundColor(.secondary)
+        }
     }
 }

@@ -76,7 +76,7 @@ final class CaptureController {
                 session.show()
             } catch {
                 finishAgent(nil)
-                HUD.show("Capture failed: \(error.localizedDescription)", symbol: "exclamationmark.triangle.fill", duration: 3)
+                ScreenCapture.reportFailure(error)
             }
         }
         return true
@@ -98,7 +98,7 @@ final class CaptureController {
                     deliver(try await ScreenCapture.captureWindow(id: info.id, shadow: settings.windowShadow))
                 } catch {
                     finishAgent(nil)
-                    HUD.show("Window capture failed: \(error.localizedDescription)", symbol: "exclamationmark.triangle.fill", duration: 3)
+                    ScreenCapture.reportFailure(error, "Window capture failed")
                 }
             }
         }
@@ -113,7 +113,7 @@ final class CaptureController {
                 guard let frozen = try await ScreenCapture.freeze(screens: [screen]).first else { return }
                 deliver(CapturedImage(image: frozen.image, scale: frozen.scale))
             } catch {
-                HUD.show("Capture failed: \(error.localizedDescription)", symbol: "exclamationmark.triangle.fill", duration: 3)
+                ScreenCapture.reportFailure(error)
             }
         }
     }
@@ -134,7 +134,7 @@ final class CaptureController {
                 guard let image = frozen.image.cropping(to: pixels) else { return }
                 deliver(CapturedImage(image: image, scale: frozen.scale))
             } catch {
-                HUD.show("Capture failed: \(error.localizedDescription)", symbol: "exclamationmark.triangle.fill", duration: 3)
+                ScreenCapture.reportFailure(error)
             }
         }
     }
