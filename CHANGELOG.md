@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0 — 2026-12-03
+
+### Added
+- ⌘C (or the Copy button) in the editor copies the image and closes the editor. Turn it off in Settings → General → Close the editor after copying (⌘C). On by default.
+
 ## 1.3.0 — 2026-12-02
 
 ### Added

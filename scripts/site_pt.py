@@ -98,6 +98,8 @@ changelog=[
 ("<h2>What's new in <span class=\"grad-text\">Amazshot</span></h2>",'<h2>Novidades do <span class="grad-text">Amazshot</span></h2>'),
 ('<p>Update with <code class="inline">','<p>Atualize com <code class="inline">'),
 ('December 2, 2026','2 de dezembro de 2026'),
+('December 3, 2026','3 de dezembro de 2026'),
+('<li><kbd>⌘C</kbd> (or the Copy button) in the editor copies the image and closes the editor. Turn it off in Settings → General → Close the editor after copying (<kbd>⌘C</kbd>). On by default.</li>','<li><kbd>⌘C</kbd> (ou o botão Copy) no editor copia a imagem e fecha o editor. Desligue em Settings → General → Close the editor after copying (<kbd>⌘C</kbd>). Vem ligado por padrão.</li>'),
 ('<span class="badge tag">Latest</span>','<span class="badge tag">Atual</span>'),
 ('<span class="badge tag">Editor</span>','<span class="badge tag">Editor</span>'),
 ('<span class="badge tag">Fix</span>','<span class="badge tag">Correção</span>'),
