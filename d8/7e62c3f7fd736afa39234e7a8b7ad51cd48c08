@@ -1,0 +1,25 @@
+app/Sources/Core/Agent.swift
+  s_eff66fbd11d5a1::t_6bdbd27abf9b74 292
+app/Sources/Core/AgentSkill.swift
+  s_eff66fbd11d5a1::t_6bdbd27abf9b74 56,59
+app/Sources/App/SettingsView.swift
+  s_eff66fbd11d5a1::t_ac402db30c5b2b 256,265-271,352
+app/Sources/Core/Cloud.swift
+  s_eff66fbd11d5a1::t_1b75bf346bb46e 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d87e62c3f7fd736afa39234e7a8b7ad51cd48c08",
+  "prompts": {},
+  "sessions": {
+    "s_eff66fbd11d5a1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1e6c2aef-a994-4b7c-b7c0-26460337a3da",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Djalma Araujo <djalma.araujo@gmail.com>"
+    }
+  }
+}
