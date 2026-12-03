@@ -236,3 +236,17 @@ footer a { color: var(--dim); }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .reveal { opacity: 1; transform: none; }
 }
+
+.legal-page { padding-top: 40px; }
+.legal { max-width: 720px; }
+.legal h1 { font-size: clamp(36px, 5vw, 56px); margin: 10px 0 8px; }
+.legal .updated { font: 12px var(--mono); color: var(--faint); }
+.legal .summary { margin: 28px 0 12px; padding: 16px 18px; background: var(--panel); border: 1px solid var(--line-strong); border-left: 2px solid var(--cyan); font-size: 15px; }
+.legal .summary b { color: var(--cyan); font-weight: 500; }
+.legal h2 { font-size: 22px; letter-spacing: -0.02em; margin: 40px 0 10px; }
+.legal p, .legal li { color: #cbd5e1; font-size: 16px; overflow-wrap: anywhere; }
+.legal p + p, .legal p + ul, .legal ul + p { margin-top: 10px; }
+.legal ul { padding-left: 20px; }
+.legal li + li { margin-top: 4px; }
+.legal b { color: var(--text); font-weight: 600; }
+.legal a { color: var(--cyan); }
