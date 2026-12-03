@@ -1,0 +1,23 @@
+app/Sources/App/Updater.swift
+  s_eff66fbd11d5a1::t_7eba519fa9017d 180-182
+app/Tests/Tests.swift
+  s_eff66fbd11d5a1::t_7eba519fa9017d 381,390,392,394-405,409-410,413
+app/Sources/Core/Updates.swift
+  s_eff66fbd11d5a1::t_7eba519fa9017d 122-123
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1be512d95558f1cff03668a60da88584efdeee85",
+  "prompts": {},
+  "sessions": {
+    "s_eff66fbd11d5a1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1e6c2aef-a994-4b7c-b7c0-26460337a3da",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Djalma Araujo <djalma.araujo@gmail.com>"
+    }
+  }
+}
