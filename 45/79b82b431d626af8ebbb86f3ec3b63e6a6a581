@@ -1,0 +1,27 @@
+docs/changelog.html
+  s_eff66fbd11d5a1::t_7d666eaafeb341 97
+docs/assets/site.css
+  s_eff66fbd11d5a1::t_7d666eaafeb341 239-252
+docs/privacy.html
+  s_eff66fbd11d5a1::t_daac03b78fa43f 1-149
+docs/index.html
+  s_eff66fbd11d5a1::t_7d666eaafeb341 241
+docs/terms.html
+  s_eff66fbd11d5a1::t_d17a66b9afa76d 1-135
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4579b82b431d626af8ebbb86f3ec3b63e6a6a581",
+  "prompts": {},
+  "sessions": {
+    "s_eff66fbd11d5a1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1e6c2aef-a994-4b7c-b7c0-26460337a3da",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Djalma Araujo <djalma.araujo@gmail.com>"
+    }
+  }
+}
