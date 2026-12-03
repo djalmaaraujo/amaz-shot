@@ -1,0 +1,40 @@
+app/Sources/App/PermissionSetup.swift
+  s_eff66fbd11d5a1::t_b3c6d49e681638 12,132,134-136,139,141-145,147-150,157-169,204,238,253-254,278-282
+  s_eff66fbd11d5a1::t_cb6f8a9a2089f3 76,78-79,382
+  s_eff66fbd11d5a1::t_0b61f4ba5d18e4 2,15,18-19,53-54,68-75,77,86-109,112-122,125,133,137-138,140,146,151-154,172,186-187,213,235-237,246,248-252,267,320,325-334,336-338,341,343,365-366,375-381
+  s_eff66fbd11d5a1::t_67b27e9f6a513d 9,20,26-34,36-41,59-63,156,256-259,286-287
+  s_eff66fbd11d5a1::t_d51bd2e63c926c 1,3-8,10-11,13-14,16-17,21-25,35,42-52,55-58,64-67,80-85,110-111,123-124,126-131,155,170-171,173-185,188-203,205-212,214-234,239-245,247,255,260-266,268-277,283-285,288-319,321-324,335,339-340,342,344-364,367-374,383-384
+app/Sources/App/AppDelegate.swift
+  s_eff66fbd11d5a1::t_897e9cb1d646f7 116
+  s_eff66fbd11d5a1::t_90605e64cbc5fe 9,32-37,57-58,68-79,86-90,113-115,117-124,172,202-204
+  s_eff66fbd11d5a1::t_67b27e9f6a513d 38-39
+  s_eff66fbd11d5a1::t_e62b0f5a625b91 42
+app/Sources/App/CaptureController.swift
+  s_eff66fbd11d5a1::t_90605e64cbc5fe 79,101,116,137
+app/Sources/App/ScreenCapture.swift
+  s_eff66fbd11d5a1::t_90605e64cbc5fe 57,61-67
+  s_eff66fbd11d5a1::t_6a1b20565c4999 68-69
+app/Sources/App/Updater.swift
+  s_eff66fbd11d5a1::t_776b8f920cd095 1-200
+app/Sources/App/AgentService.swift
+  s_eff66fbd11d5a1::t_90605e64cbc5fe 64
+app/Sources/App/SettingsView.swift
+  s_eff66fbd11d5a1::t_479daa6064fff4 567,576
+  s_eff66fbd11d5a1::t_433ee3837ceeba 47,98-107,526-528,531,541-555,559-566,568-575,577-590
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2c2c9de455a8709b5a1db70ac31e22e748ca8d52",
+  "prompts": {},
+  "sessions": {
+    "s_eff66fbd11d5a1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1e6c2aef-a994-4b7c-b7c0-26460337a3da",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Djalma Araujo <djalma.araujo@gmail.com>"
+    }
+  }
+}
