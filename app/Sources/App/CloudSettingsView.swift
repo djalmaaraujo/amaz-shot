@@ -10,7 +10,7 @@ struct CloudSettings: View {
             if case let .waiting(code) = connection.phase {
                 DeviceCodeWaiting(code: code, connection: connection)
             } else if store.cloudToken.isEmpty {
-                CloudIntro()
+                CloudIntro(store: store)
                 if let pending = connection.pendingActivation {
                     CheckEmail(pending: pending, connection: connection)
                 } else if connection.useDeviceCode {
@@ -23,6 +23,7 @@ struct CloudSettings: View {
             }
         }
         .formStyle(.grouped)
+        .onAppear { store.refreshCloudPricing() }
     }
 }
 
@@ -49,7 +50,8 @@ struct CloudUploadSummary: View {
 }
 
 private struct CloudIntro: View {
-    private var offer: CloudOffer { CloudOffer.current(now: Date()) }
+    @ObservedObject var store: SettingsStore
+    private var offer: CloudOffer { store.cloudOffer }
 
     var body: some View {
         Section {
@@ -75,7 +77,7 @@ private struct CloudIntro: View {
     }
 
     private var details: String {
-        ["Billed \(offer.price) every 2 years", offer.note, "\(CloudAccount.defaultLinkLimit) active links", "turn auto-renew off any time"]
+        ["Billed \(offer.price) \(offer.interval)", offer.note, "\(offer.linkLimit) active links", "turn auto-renew off any time"]
             .compactMap { $0 }.joined(separator: " · ")
     }
 }
@@ -238,7 +240,7 @@ private struct CloudLinked: View {
                         if connection.celebrating { Celebration(status: status) }
                         active(account, status)
                     } else {
-                        OfferCard(waiting: connection.waitingForPayment, status: status, linkLimit: account.linkLimit, subscribe: connection.subscribe)
+                        OfferCard(offer: store.cloudOffer, waiting: connection.waitingForPayment, status: status, linkLimit: account.linkLimit, subscribe: connection.subscribe)
                     }
                     links
                 }
@@ -286,7 +288,7 @@ private struct CloudLinked: View {
             VStack(alignment: .leading, spacing: 2) {
                 Toggle("Renew automatically", isOn: Binding(get: { account.renews }, set: connection.setRenewal))
                     .disabled(connection.savingRenewal)
-                if let line = status.renewal(price: CloudOffer.renewalPrice(account, now: Date())) {
+                if let line = status.renewal(price: CloudOffer.renewalPrice(account, currency: (store.cloudPricing ?? .bundled).currency)) {
                     Text(verbatim: line).font(.caption).foregroundColor(.secondary)
                 }
             }
@@ -341,12 +343,11 @@ private struct CloudLinked: View {
 }
 
 private struct OfferCard: View {
+    let offer: CloudOffer
     let waiting: Bool
     let status: CloudPassStatus
     let linkLimit: Int
     let subscribe: () -> Void
-
-    private var offer: CloudOffer { CloudOffer.current(now: Date()) }
 
     var body: some View {
         Section {
@@ -384,7 +385,7 @@ private struct OfferCard: View {
     }
 
     private var details: String {
-        ["Billed \(offer.price) every 2 years", offer.note, "cancel any time"].compactMap { $0 }.joined(separator: " · ")
+        ["Billed \(offer.price) \(offer.interval)", offer.note, "cancel any time"].compactMap { $0 }.joined(separator: " · ")
     }
 
     private func bullet(_ text: String) -> some View {
@@ -449,7 +450,7 @@ struct LaunchSupporterBadge: View {
 
 struct LaunchSupporterNote: View {
     var body: some View {
-        Text("Thanks for backing Amazshot at launch — your US$12 price is locked in.")
+        Text("Thanks for backing Amazshot at launch — your launch price is locked in.")
             .font(.callout).foregroundColor(.secondary)
             .fixedSize(horizontal: false, vertical: true)
     }

@@ -52,7 +52,7 @@ struct CloudAccount: Codable, Equatable {
     var email: String
     var passActive: Bool
     var renews: Bool
-    var renewalPrice: String?
+    var renewalPriceCents: Int?
     var launcherPerk: Bool
     var passExpiresAt: String?
     var graceEndsAt: String?
@@ -60,17 +60,17 @@ struct CloudAccount: Codable, Equatable {
     var linkLimit: Int
 
     private enum CodingKeys: String, CodingKey {
-        case username, email, passActive = "pass_active", renews, renewalPrice = "renewal_price", launcherPerk = "launcher_perk", passExpiresAt = "pass_expires_at", graceEndsAt = "grace_ends_at"
+        case username, email, passActive = "pass_active", renews, renewalPriceCents = "renewal_price_cents", launcherPerk = "launcher_perk", passExpiresAt = "pass_expires_at", graceEndsAt = "grace_ends_at"
         case activeLinks = "active_links", linkLimit = "link_limit"
     }
 
-    init(username: String?, email: String = "", passActive: Bool = false, renews: Bool = false, renewalPrice: String? = nil, launcherPerk: Bool = false, passExpiresAt: String? = nil, graceEndsAt: String? = nil,
+    init(username: String?, email: String = "", passActive: Bool = false, renews: Bool = false, renewalPriceCents: Int? = nil, launcherPerk: Bool = false, passExpiresAt: String? = nil, graceEndsAt: String? = nil,
          activeLinks: Int = 0, linkLimit: Int = CloudAccount.defaultLinkLimit) {
         self.username = username
         self.email = email
         self.passActive = passActive
         self.renews = renews
-        self.renewalPrice = renewalPrice
+        self.renewalPriceCents = renewalPriceCents
         self.launcherPerk = launcherPerk
         self.passExpiresAt = passExpiresAt
         self.graceEndsAt = graceEndsAt
@@ -85,7 +85,7 @@ struct CloudAccount: Codable, Equatable {
         email = (try? c.decodeIfPresent(String.self, forKey: .email)) ?? ""
         passActive = (try? c.decodeIfPresent(Bool.self, forKey: .passActive)) ?? false
         renews = (try? c.decodeIfPresent(Bool.self, forKey: .renews)) ?? false
-        renewalPrice = (try? c.decodeIfPresent(String.self, forKey: .renewalPrice))
+        renewalPriceCents = (try? c.decodeIfPresent(Int.self, forKey: .renewalPriceCents)).flatMap { $0 > 0 ? $0 : nil }
         launcherPerk = (try? c.decodeIfPresent(Bool.self, forKey: .launcherPerk)) ?? false
         passExpiresAt = (try? c.decodeIfPresent(String.self, forKey: .passExpiresAt))
         graceEndsAt = (try? c.decodeIfPresent(String.self, forKey: .graceEndsAt))
@@ -200,6 +200,14 @@ enum CloudDate {
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = timeZone
         formatter.dateFormat = "d MMM yyyy"
+        return formatter.string(from: date)
+    }
+
+    static func long(_ date: Date, timeZone: TimeZone = .current) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = timeZone
+        formatter.dateFormat = "MMMM d, yyyy"
         return formatter.string(from: date)
     }
 }
@@ -337,6 +345,10 @@ struct CloudAPI {
         if let token { body["token"] = token }
         if let code { body["code"] = code }
         return request("POST", "v1/activation/complete", json: body)
+    }
+
+    func pricingRequest() -> URLRequest {
+        request("GET", "v1/pricing", timeout: 15)
     }
 
     func meRequest(token: String) -> URLRequest {

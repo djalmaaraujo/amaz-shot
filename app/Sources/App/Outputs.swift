@@ -137,7 +137,7 @@ enum CloudGate {
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
         alert.messageText = "Your Amazshot Cloud pass is not active"
-        alert.informativeText = "Subscribe to upload to Amazshot Cloud: \(CloudOffer.current(now: Date()).summary). Cancel any time."
+        alert.informativeText = "Subscribe to upload to Amazshot Cloud: \(SettingsStore.shared.cloudOffer.summary). Cancel any time."
         alert.addButton(withTitle: "Subscribe")
         alert.addButton(withTitle: "Cancel")
         if alert.runModal() == .alertFirstButtonReturn {

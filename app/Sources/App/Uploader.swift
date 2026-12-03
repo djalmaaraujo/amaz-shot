@@ -2,7 +2,10 @@ import Foundation
 
 struct UploadResult {
     let url: URL
-    var replacedOldest = false
+    var replacedURL: String?
+    var linkLimit: Int?
+
+    var replacedOldest: Bool { replacedURL != nil }
 }
 
 protocol ImageUploader {
@@ -115,7 +118,7 @@ struct CloudUploader: ImageUploader {
         let image = try await client.upload(data, contentType: contentType, token: token)
         await MainActor.run { SettingsStore.shared.updateCloudUsage(activeLinks: image.activeLinks, linkLimit: image.linkLimit) }
         guard let link = image.link(linkKind) else { throw CloudError.badResponse }
-        return UploadResult(url: link, replacedOldest: image.replaced != nil)
+        return UploadResult(url: link, replacedURL: image.replaced?.url, linkLimit: image.linkLimit)
     }
 }
 
@@ -139,6 +142,10 @@ struct CloudClient {
 
     func completeActivation(id: String, verifier: String, token: String? = nil, code: String? = nil) async throws -> CloudActivationResult {
         try await decode(CloudActivationResult.self, api.activationCompleteRequest(activationID: id, verifier: verifier, token: token, code: code))
+    }
+
+    func pricing() async throws -> CloudPricing {
+        try await decode(CloudPricing.self, api.pricingRequest())
     }
 
     func me(token: String) async throws -> CloudAccount {

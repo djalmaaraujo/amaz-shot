@@ -40,31 +40,117 @@ enum CloudPassStatus: Equatable {
     }
 }
 
-struct CloudOffer: Equatable {
-    static let launchEnds = CloudDate.parse("2027-04-01T03:00:00Z")!
-    static let launchEndsText = "March 31, 2027"
+struct CloudPricing: Codable, Equatable {
+    static let bundled = CloudPricing(priceCents: 1200, regularPriceCents: 1900, monthlyCents: 50, launch: true,
+                                      launchEndsAt: "2027-03-31T23:59:59Z", intervalMonths: 24, linkLimit: 100)
+    static let refreshInterval: TimeInterval = 6 * 3600
 
+    var currency: String
+    var priceCents: Int
+    var regularPriceCents: Int?
+    var monthlyCents: Int?
+    var launch: Bool
+    var launchEndsAt: String?
+    var intervalMonths: Int
+    var linkLimit: Int
+
+    enum CodingKeys: String, CodingKey {
+        case currency, launch
+        case priceCents = "price_cents", regularPriceCents = "regular_price_cents", monthlyCents = "monthly_cents"
+        case launchEndsAt = "launch_ends_at", intervalMonths = "interval_months", linkLimit = "link_limit"
+    }
+
+    init(currency: String = "USD", priceCents: Int, regularPriceCents: Int? = nil, monthlyCents: Int? = nil, launch: Bool = false,
+         launchEndsAt: String? = nil, intervalMonths: Int = 24, linkLimit: Int = CloudAccount.defaultLinkLimit) {
+        self.currency = currency
+        self.priceCents = priceCents
+        self.regularPriceCents = regularPriceCents
+        self.monthlyCents = monthlyCents
+        self.launch = launch
+        self.launchEndsAt = launchEndsAt
+        self.intervalMonths = intervalMonths
+        self.linkLimit = linkLimit
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        priceCents = try c.decode(Int.self, forKey: .priceCents)
+        guard priceCents > 0 else {
+            throw DecodingError.dataCorruptedError(forKey: .priceCents, in: c, debugDescription: "price must be positive")
+        }
+        let currency = (try? c.decodeIfPresent(String.self, forKey: .currency))?.trimmed.uppercased() ?? ""
+        self.currency = currency.isEmpty ? "USD" : currency
+        regularPriceCents = (try? c.decodeIfPresent(Int.self, forKey: .regularPriceCents)).flatMap { $0 > 0 ? $0 : nil }
+        monthlyCents = (try? c.decodeIfPresent(Int.self, forKey: .monthlyCents)).flatMap { $0 > 0 ? $0 : nil }
+        launch = (try? c.decodeIfPresent(Bool.self, forKey: .launch)) ?? false
+        launchEndsAt = try? c.decodeIfPresent(String.self, forKey: .launchEndsAt)
+        let interval = (try? c.decodeIfPresent(Int.self, forKey: .intervalMonths)) ?? 24
+        intervalMonths = interval > 0 ? interval : 24
+        let limit = (try? c.decodeIfPresent(Int.self, forKey: .linkLimit)) ?? CloudAccount.defaultLinkLimit
+        linkLimit = limit > 0 ? limit : CloudAccount.defaultLinkLimit
+    }
+
+    var launchEndsDate: Date? { launchEndsAt.flatMap(CloudDate.parse) }
+
+    static func needsRefresh(fetchedAt: Date?, now: Date) -> Bool {
+        guard let fetchedAt else { return true }
+        return now.timeIntervalSince(fetchedAt) >= refreshInterval || fetchedAt > now
+    }
+
+    func isLaunch(now: Date) -> Bool {
+        guard launch else { return false }
+        return launchEndsDate.map { now < $0 } ?? true
+    }
+}
+
+struct CloudOffer: Equatable {
     let headline: String
     let price: String
     let regularPrice: String?
     let note: String?
+    let interval: String
+    let linkLimit: Int
 
-    static func current(now: Date) -> CloudOffer {
-        if now < launchEnds {
-            return CloudOffer(headline: "US$0.50/month", price: "US$12", regularPrice: "US$19", note: "Launch price until \(launchEndsText)")
-        }
-        return CloudOffer(headline: "US$19", price: "US$19", regularPrice: nil, note: nil)
+    init(_ pricing: CloudPricing, now: Date) {
+        let launch = pricing.isLaunch(now: now)
+        price = CloudMoney.format(pricing.priceCents, currency: pricing.currency)
+        interval = CloudMoney.interval(months: pricing.intervalMonths)
+        headline = pricing.monthlyCents.map { "\(CloudMoney.format($0, currency: pricing.currency))/month" } ?? "\(price) \(interval)"
+        let regular = pricing.regularPriceCents.flatMap { $0 > pricing.priceCents ? $0 : nil }
+        regularPrice = launch ? regular.map { CloudMoney.format($0, currency: pricing.currency) } : nil
+        note = launch ? pricing.launchEndsDate.map { "Launch price until \(CloudDate.long($0, timeZone: TimeZone(identifier: "UTC")!))" } : nil
+        linkLimit = pricing.linkLimit
     }
 
-    static func renewalPrice(_ account: CloudAccount, now: Date) -> String? {
-        if let price = account.renewalPrice?.trimmed, !price.isEmpty { return price }
-        return now < launchEnds ? "US$12" : nil
+    static func current(_ pricing: CloudPricing?, now: Date) -> CloudOffer {
+        CloudOffer(pricing ?? .bundled, now: now)
     }
 
-    var billing: String { "billed \(price) every 2 years" }
+    static func renewalPrice(_ account: CloudAccount, currency: String = "USD") -> String? {
+        account.renewalPriceCents.map { CloudMoney.format($0, currency: currency) }
+    }
+
+    var billing: String { "billed \(price) \(interval)" }
 
     var summary: String {
-        headline == price ? "\(price) every 2 years" : "\(headline), \(billing)"
+        headline.hasSuffix(interval) ? headline : "\(headline) · \(billing)"
+    }
+}
+
+enum CloudMoney {
+    static func format(_ cents: Int, currency: String) -> String {
+        let symbol = currency == "USD" ? "US$" : "\(currency) "
+        let whole = cents / 100, rest = abs(cents % 100)
+        return rest == 0 ? "\(symbol)\(whole)" : String(format: "%@%d.%02d", symbol, whole, rest)
+    }
+
+    static func interval(months: Int) -> String {
+        switch months {
+        case 1: return "every month"
+        case 12: return "every year"
+        case let m where m % 12 == 0: return "every \(m / 12) years"
+        default: return "every \(months) months"
+        }
     }
 }
 

@@ -47,15 +47,19 @@ struct AgentService {
             let url = try inputURL(request)
             let data = try Data(contentsOf: url)
             let type = UTType(filenameExtension: url.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
-            let link: URL
+            let result: UploadResult
             do {
-                link = try await Uploader.current().upload(data, contentType: type).url
+                result = try await Uploader.current().upload(data, contentType: type)
             } catch CloudError.noPass {
                 throw AgentError("Your Amazshot Cloud pass is not active. Subscribe at \(CloudAPI.billingURL.absoluteString)")
             }
+            let link = result.url
             SettingsStore.shared.addRecentUpload(link)
             if request.copy { ImageOutput.copyText(link.absoluteString) }
-            return AgentReply(token: request.token, link: link.absoluteString)
+            let notice = result.replacedURL.map {
+                AgentReply.replacedNotice(url: $0, linkLimit: result.linkLimit ?? SettingsStore.shared.cloudAccount?.linkLimit ?? CloudAccount.defaultLinkLimit)
+            }
+            return AgentReply(token: request.token, link: link.absoluteString, notice: notice)
         }
     }
 

@@ -103,6 +103,11 @@ struct AgentReply: Equatable {
     var link: String?
     var json: String?
     var error: String?
+    var notice: String?
+
+    static func replacedNotice(url: String, linkLimit: Int) -> String {
+        "Note: this upload replaced your oldest link (\(url)) to stay within your \(linkLimit)-link limit. It stops working within an hour."
+    }
 
     var userInfo: [String: String] {
         var info = ["token": token]
@@ -110,11 +115,13 @@ struct AgentReply: Equatable {
         if let link { info["url"] = link }
         if let json { info["json"] = json }
         if let error { info["error"] = error }
+        if let notice { info["notice"] = notice }
         return info
     }
 
-    init(token: String, path: String? = nil, link: String? = nil, json: String? = nil, error: String? = nil) {
+    init(token: String, path: String? = nil, link: String? = nil, json: String? = nil, error: String? = nil, notice: String? = nil) {
         self.token = token
+        self.notice = notice
         self.path = path
         self.link = link
         self.json = json
@@ -123,7 +130,7 @@ struct AgentReply: Equatable {
 
     init?(userInfo: [AnyHashable: Any]?) {
         guard let info = userInfo as? [String: String], let token = info["token"] else { return nil }
-        self.init(token: token, path: info["path"], link: info["url"], json: info["json"], error: info["error"])
+        self.init(token: token, path: info["path"], link: info["url"], json: info["json"], error: info["error"], notice: info["notice"])
     }
 
     var output: String {

@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let capture = CaptureController()
     private var cancellables = Set<AnyCancellable>()
     private let updateDot = NSView()
+    private var pricingTimer: Timer?
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         NSAppleEventManager.shared().setEventHandler(
@@ -24,6 +25,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             SettingsWindowController.shared.show(tab: SettingsStore.shared.settings.uploadDestination == .cloud ? .cloud : .upload)
         }
         NSApp.servicesProvider = FinderService.shared
+        SettingsStore.shared.refreshCloudPricing()
+        pricingTimer = Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { _ in
+            Task { @MainActor in SettingsStore.shared.refreshCloudPricing() }
+        }
         NSUpdateDynamicServices()
         SettingsStore.shared.$settings
             .map(\.shortcuts)

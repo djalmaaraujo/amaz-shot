@@ -68,6 +68,7 @@ enum CLIClient {
             guard let reply = AgentReply(userInfo: note.userInfo), reply.token == request.token else { return }
             if reply.error != nil { fail(reply.output) }
             print(reply.output)
+            if let notice = reply.notice { FileHandle.standardError.write(Data((notice + "\n").utf8)) }
             exit(0)
         }
         withExtendedLifetime(observer) {

@@ -9,6 +9,8 @@ final class SettingsStore: ObservableObject {
     private static let recentUploadsKey = "recentUploads.v1"
     private static let cloudAccountKey = "cloudAccount.v1"
     private static let nearLimitNoticeKey = "cloudNearLimitNoticeShown"
+    private static let cloudPricingKey = "cloudPricing.v1"
+    private static let cloudPricingFetchedKey = "cloudPricingFetchedAt"
 
     @Published var settings: AppSettings {
         didSet { if settings != oldValue { save() } }
@@ -25,6 +27,11 @@ final class SettingsStore: ObservableObject {
         }
     }
 
+    @Published private(set) var cloudPricing: CloudPricing?
+    private var fetchingPricing = false
+
+    var cloudOffer: CloudOffer { CloudOffer.current(cloudPricing, now: Date()) }
+
     private init() {
         let defaults = UserDefaults.standard
         if let data = defaults.data(forKey: Self.key), let decoded = try? JSONDecoder().decode(AppSettings.self, from: data) {
@@ -34,6 +41,22 @@ final class SettingsStore: ObservableObject {
         }
         recentUploads = defaults.stringArray(forKey: Self.recentUploadsKey) ?? []
         cloudAccount = defaults.data(forKey: Self.cloudAccountKey).flatMap { try? JSONDecoder().decode(CloudAccount.self, from: $0) }
+        cloudPricing = defaults.data(forKey: Self.cloudPricingKey).flatMap { try? JSONDecoder().decode(CloudPricing.self, from: $0) }
+    }
+
+    @MainActor
+    func refreshCloudPricing() {
+        let fetchedAt = UserDefaults.standard.object(forKey: Self.cloudPricingFetchedKey) as? Date
+        guard !fetchingPricing, CloudPricing.needsRefresh(fetchedAt: fetchedAt, now: Date()) else { return }
+        fetchingPricing = true
+        Task { @MainActor in
+            defer { fetchingPricing = false }
+            guard let pricing = try? await CloudClient().pricing() else { return }
+            UserDefaults.standard.set(Date(), forKey: Self.cloudPricingFetchedKey)
+            guard pricing != cloudPricing else { return }
+            cloudPricing = pricing
+            if let data = try? JSONEncoder().encode(pricing) { UserDefaults.standard.set(data, forKey: Self.cloudPricingKey) }
+        }
     }
 
     private func save() {

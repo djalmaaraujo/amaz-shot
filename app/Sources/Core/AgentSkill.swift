@@ -57,6 +57,7 @@ enum AgentSkill {
     ```
 
     `upload` only works when the user connected Amazshot Cloud or set up a bucket in Amazshot → Settings → Upload.
+    On Amazshot Cloud, an upload past the user's link limit replaces their oldest link. The command then prints a note on stderr; tell the user.
     Add `--copy` to any capture or upload to also put the result on the clipboard.
 
     ## Rules
