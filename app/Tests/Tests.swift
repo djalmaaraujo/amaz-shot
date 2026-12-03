@@ -236,9 +236,29 @@ enum TestRunner {
         expectEqual(try! JSONDecoder().decode(AppSettings.self, from: try! JSONEncoder().encode(updating)), updating, "update settings roundtrip")
         let bogus = try! JSONDecoder().decode(AppSettings.self, from: Data(#"{"afterCapture":"nope","shortcuts":{"area":{"keyCode":1,"modifiers":256},"ghost":{"keyCode":2,"modifiers":256}}}"#.utf8))
         expectEqual(bogus.afterCapture, .thumbnail, "unknown enum falls back")
-        expectEqual(bogus.shortcuts.count, 1, "unknown shortcut dropped")
+        expectEqual(bogus.shortcuts[.area], KeyCombo(keyCode: 1, modifiers: 256), "known shortcut kept")
+        expectEqual(Set(bogus.shortcuts.keys), [.area, .uploadLast], "unknown shortcut dropped, upload shortcut added to old settings")
         expectEqual(s.conflictingAction(for: AppSettings.defaultShortcuts[.area]!, excluding: .window), .area, "conflict found")
         expectEqual(CaptureAction.forHotKeyID(CaptureAction.window.hotKeyID), .window, "hotkey id roundtrip")
+        expectEqual(CaptureAction.forHotKeyID(CaptureAction.uploadLast.hotKeyID), .uploadLast, "upload hotkey id roundtrip")
+        expectEqual(CaptureAction.window.hotKeyID, 3, "existing hotkey ids keep their numbers")
+
+        let upload = KeyCombo(keyCode: 0x20, modifiers: KeyCombo.command | KeyCombo.shift)
+        expectEqual(upload.displayString, "⇧⌘U", "upload shortcut label")
+        expectEqual(AppSettings.defaultShortcuts[.uploadLast], upload, "upload shortcut default")
+        expectEqual(Set(AppSettings.defaultShortcuts.values).count, AppSettings.defaultShortcuts.count, "default shortcuts don't clash")
+        expect(upload.isValidGlobalShortcut, "upload shortcut is a valid global shortcut")
+        expectEqual(AppSettings().conflictingAction(for: upload, excluding: .area), .uploadLast, "upload shortcut shows up as a conflict")
+
+        let olderSettings = Data(#"{"shortcuts":{"area":{"keyCode":19,"modifiers":768}}}"#.utf8)
+        expectEqual(try! JSONDecoder().decode(AppSettings.self, from: olderSettings).shortcuts[.uploadLast], upload, "old settings get the upload shortcut")
+        let taken = Data(#"{"shortcuts":{"area":{"keyCode":32,"modifiers":768}}}"#.utf8)
+        expectEqual(try! JSONDecoder().decode(AppSettings.self, from: taken).shortcuts[.uploadLast], nil, "upload shortcut skipped when the keys are taken")
+        var cleared = AppSettings()
+        cleared.shortcuts[.uploadLast] = nil
+        let reloaded = try! JSONDecoder().decode(AppSettings.self, from: try! JSONEncoder().encode(cleared))
+        expectEqual(reloaded.shortcuts[.uploadLast], nil, "a cleared upload shortcut stays cleared")
+        expectEqual(URLCommand.parse(URL(string: "amazshot://capture/uploadlast")!), nil, "links can't trigger an upload")
     }
 
     static func cloudRequests() {

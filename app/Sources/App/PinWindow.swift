@@ -44,6 +44,10 @@ final class PinWindow: NSPanel {
         Outputs.shared.copy(capture)
     }
 
+    @objc func uploadImage(_ sender: Any?) {
+        Outputs.shared.upload(capture)
+    }
+
     func closePin() {
         orderOut(nil)
         Self.open.removeAll { $0 === self }

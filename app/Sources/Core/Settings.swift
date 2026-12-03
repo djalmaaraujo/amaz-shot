@@ -1,7 +1,7 @@
 import Foundation
 
 enum CaptureAction: String, Codable, CaseIterable {
-    case area, fullscreen, window, delayedArea, repeatArea, openClipboard
+    case area, fullscreen, window, delayedArea, repeatArea, openClipboard, uploadLast
 
     var title: String {
         switch self {
@@ -11,6 +11,7 @@ enum CaptureAction: String, Codable, CaseIterable {
         case .delayedArea: return "Delayed Area Capture"
         case .repeatArea: return "Repeat Last Area"
         case .openClipboard: return "Open from Clipboard"
+        case .uploadLast: return "Upload Last Capture"
         }
     }
 
@@ -58,13 +59,25 @@ struct AppSettings: Codable, Equatable {
         .fullscreen: KeyCombo(keyCode: 0x12, modifiers: KeyCombo.command | KeyCombo.shift),
         .area: KeyCombo(keyCode: 0x13, modifiers: KeyCombo.command | KeyCombo.shift),
         .window: KeyCombo(keyCode: 0x16, modifiers: KeyCombo.command | KeyCombo.shift),
+        .uploadLast: KeyCombo(keyCode: 0x20, modifiers: KeyCombo.command | KeyCombo.shift),
     ]
+    static let shortcutsVersion = 2
+    static let shortcutsAddedInVersion: [CaptureAction: Int] = [.uploadLast: 2]
+
+    static func migrateShortcuts(_ shortcuts: [CaptureAction: KeyCombo], from version: Int) -> [CaptureAction: KeyCombo] {
+        var result = shortcuts
+        for (action, added) in shortcutsAddedInVersion where added > version && result[action] == nil {
+            guard let combo = defaultShortcuts[action], !result.values.contains(combo) else { continue }
+            result[action] = combo
+        }
+        return result
+    }
 
     init() {}
 
     private enum CodingKeys: String, CodingKey {
         case afterCapture, thumbnailSeconds, copyToClipboard, closeEditorOnCopy, autoSave, saveFolder, filenameTemplate
-        case showCrosshair, showMagnifier, windowShadow, playSound, delaySeconds, shortcuts, s3
+        case showCrosshair, showMagnifier, windowShadow, playSound, delaySeconds, shortcuts, shortcutsVersion, s3
         case uploadDestination, cloudLinkKind, cloudAskBeforeReplacing
         case checkForUpdates, installUpdatesAutomatically
     }
@@ -85,8 +98,9 @@ struct AppSettings: Codable, Equatable {
         playSound = try c.decodeIfPresent(Bool.self, forKey: .playSound) ?? d.playSound
         delaySeconds = try c.decodeIfPresent(Int.self, forKey: .delaySeconds) ?? d.delaySeconds
         let raw = (try? c.decodeIfPresent([String: KeyCombo].self, forKey: .shortcuts)) ?? nil
+        let version = (try? c.decodeIfPresent(Int.self, forKey: .shortcutsVersion)) ?? 1
         shortcuts = raw.map { dict in
-            Dictionary(uniqueKeysWithValues: dict.compactMap { k, v in CaptureAction(rawValue: k).map { ($0, v) } })
+            Self.migrateShortcuts(Dictionary(uniqueKeysWithValues: dict.compactMap { k, v in CaptureAction(rawValue: k).map { ($0, v) } }), from: version)
         } ?? d.shortcuts
         s3 = (try? c.decodeIfPresent(S3Config.self, forKey: .s3)) ?? d.s3
         uploadDestination = (try? c.decodeIfPresent(UploadDestination.self, forKey: .uploadDestination)) ?? d.uploadDestination
@@ -111,6 +125,7 @@ struct AppSettings: Codable, Equatable {
         try c.encode(playSound, forKey: .playSound)
         try c.encode(delaySeconds, forKey: .delaySeconds)
         try c.encode(Dictionary(uniqueKeysWithValues: shortcuts.map { ($0.key.rawValue, $0.value) }), forKey: .shortcuts)
+        try c.encode(Self.shortcutsVersion, forKey: .shortcutsVersion)
         try c.encode(s3, forKey: .s3)
         try c.encode(uploadDestination, forKey: .uploadDestination)
         try c.encode(cloudLinkKind, forKey: .cloudLinkKind)

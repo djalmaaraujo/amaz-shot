@@ -138,6 +138,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(item("Repeat Last Area", #selector(repeatArea), combo: shortcuts[.repeatArea], symbol: "arrow.counterclockwise"))
         menu.addItem(.separator())
         menu.addItem(item("Open from Clipboard", #selector(openClipboard), combo: shortcuts[.openClipboard], symbol: "doc.on.clipboard"))
+        menu.addItem(item("Upload Last Capture", #selector(uploadLast), combo: shortcuts[.uploadLast], symbol: "icloud.and.arrow.up"))
         menu.addItem(item("Open File…", #selector(openFile), symbol: "folder"))
         menu.addItem(item("Restore Last Capture", #selector(restoreLast), symbol: "clock.arrow.circlepath"))
         if !SettingsStore.shared.cloudToken.isEmpty {
@@ -208,6 +209,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func captureDelayed() { capture.perform(.delayedArea) }
     @objc private func repeatArea() { later { $0.capture.perform(.repeatArea) } }
     @objc private func openClipboard() { capture.openClipboard() }
+    @objc private func uploadLast() { capture.uploadLast() }
     @objc private func openFile() { capture.openFile() }
     @objc private func restoreLast() { capture.restoreLast() }
     @objc private func openSettings() { SettingsWindowController.shared.show() }

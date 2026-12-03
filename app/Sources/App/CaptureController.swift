@@ -22,6 +22,7 @@ final class CaptureController {
         case .delayedArea: delayed(seconds: settings.delaySeconds)
         case .repeatArea: repeatArea()
         case .openClipboard: openClipboard()
+        case .uploadLast: uploadLast()
         }
     }
 
@@ -158,6 +159,14 @@ final class CaptureController {
             return
         }
         EditorWindowController.show(capture)
+    }
+
+    func uploadLast() {
+        guard let capture = ThumbnailManager.shared.newest ?? ImageOutput.lastCapture ?? ImageOutput.load(ImageOutput.lastCaptureURL) else {
+            HUD.show("Nothing captured yet", symbol: "photo", duration: 2)
+            return
+        }
+        Outputs.shared.upload(capture)
     }
 
     func restoreLast() {

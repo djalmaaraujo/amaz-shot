@@ -67,6 +67,9 @@ private struct SignedOutNotice: View {
 private struct CloudIntro: View {
     @ObservedObject var store: SettingsStore
     private var offer: CloudOffer { store.cloudOffer }
+    private var uploadKeys: String {
+        store.settings.shortcuts[.uploadLast].map { "\($0.displayString) anywhere, or ⌘U in the editor," } ?? "⌘U in the editor"
+    }
 
     var body: some View {
         Section {
@@ -75,7 +78,7 @@ private struct CloudIntro: View {
                     Image(systemName: "cloud.fill").font(.system(size: 26)).foregroundStyle(Theme.accent)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Amazshot Cloud").font(.title3.weight(.semibold))
-                        Text("Press ⌘U and get a link on your own subdomain, like you.amazshot.cloud.")
+                        Text(verbatim: "Press \(uploadKeys) and get a link on your own subdomain, like you.amazshot.cloud.")
                             .font(.callout).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
                 }

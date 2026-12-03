@@ -52,8 +52,7 @@ final class Outputs {
         do {
             uploader = try Uploader.current()
         } catch {
-            HUD.show(Uploader.notConfiguredMessage, symbol: "icloud.slash", duration: 2.5)
-            openUploadSettings?()
+            notConfigured()
             return
         }
         guard let data = ImageOutput.pngData(capture.image, scale: capture.scale) else { return }
@@ -69,6 +68,15 @@ final class Outputs {
                 uploadFailed(error)
             }
         }
+    }
+
+    func notConfigured() {
+        if SettingsStore.shared.settings.uploadDestination == .cloud, CloudConnection.shared.signedOutElsewhere {
+            CloudGate.showSignedOut()
+            return
+        }
+        HUD.show(Uploader.notConfiguredMessage, symbol: "icloud.slash", duration: 3)
+        openUploadSettings?()
     }
 
     func uploaded(count: Int, replaced: Bool, gate: CloudGate.Pass) {

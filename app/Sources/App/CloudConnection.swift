@@ -29,7 +29,10 @@ final class CloudConnection: ObservableObject {
     @Published private(set) var savingRenewal = false
     @Published var celebrating = false
     @Published var useDeviceCode = false
-    @Published private(set) var signedOutElsewhere = false
+    private static let signedOutKey = "cloudSignedOutElsewhere"
+    @Published private(set) var signedOutElsewhere = UserDefaults.standard.bool(forKey: CloudConnection.signedOutKey) {
+        didSet { UserDefaults.standard.set(signedOutElsewhere, forKey: Self.signedOutKey) }
+    }
 
     private var task: Task<Void, Never>?
     private var watchTask: Task<Void, Never>?

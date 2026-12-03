@@ -6,6 +6,8 @@ final class ThumbnailManager {
     static let shared = ThumbnailManager()
     private var panels: [ThumbnailPanel] = []
 
+    var newest: CapturedImage? { panels.last?.capture }
+
     func show(_ capture: CapturedImage) {
         let panel = ThumbnailPanel(capture: capture, seconds: SettingsStore.shared.settings.thumbnailSeconds) { [weak self] panel in
             self?.panels.removeAll { $0 === panel }

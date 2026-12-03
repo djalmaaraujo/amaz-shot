@@ -90,7 +90,10 @@ enum ImageOutput {
         return dir.appendingPathComponent("last.png")
     }
 
-    static func rememberLast(_ capture: CapturedImage) {
+    @MainActor private(set) static var lastCapture: CapturedImage?
+
+    @MainActor static func rememberLast(_ capture: CapturedImage) {
+        lastCapture = capture
         DispatchQueue.global(qos: .utility).async { try? write(capture, to: lastCaptureURL) }
     }
 

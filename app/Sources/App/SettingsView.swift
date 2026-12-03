@@ -151,7 +151,7 @@ private struct ShortcutSettings: View {
                     LabeledContent(action.title) { ShortcutRecorder(action: action, store: store) }
                 }
             } footer: {
-                Text("Click a shortcut, then press the new keys. Esc cancels, ⌫ clears. Every shortcut also works as a link: amazshot://capture/area, /fullscreen, /window, /repeat, /delayed/5, amazshot://open/clipboard.")
+                Text("Click a shortcut, then press the new keys. Esc cancels, ⌫ clears. The capture shortcuts also work as links: amazshot://capture/area, /fullscreen, /window, /repeat, /delayed/5, amazshot://open/clipboard.")
                     .font(.caption).foregroundColor(.secondary)
             }
             Section("While selecting an area") {

@@ -213,8 +213,8 @@ enum CloudDate {
 }
 
 enum CloudSession {
-    static let signedOutNotice = "Amazshot Cloud was activated on another computer. Activate here again to use it on this computer."
-    static let uploadSignedOut = "Upload failed — this computer was signed out of Amazshot Cloud"
+    static let signedOutNotice = "Amazshot Cloud was activated on another computer. Amazshot keeps working here — capture, edit, copy, save and S3 uploads are unchanged. Activate again to upload to Amazshot Cloud from this computer."
+    static let uploadSignedOut = "Not uploaded — Amazshot Cloud is signed out on this computer. Everything else still works."
     static let activationWarning = "Activating here signs out any other computer."
     static let checkInterval: TimeInterval = 600
 

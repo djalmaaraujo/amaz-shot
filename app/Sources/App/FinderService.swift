@@ -26,8 +26,7 @@ final class FinderService: NSObject {
             uploader = try Uploader.current()
         } catch {
             NSApp.activate(ignoringOtherApps: true)
-            HUD.show(Uploader.notConfiguredMessage, symbol: "icloud.slash", duration: 3.5)
-            Outputs.shared.openUploadSettings?()
+            Outputs.shared.notConfigured()
             return
         }
         Task { @MainActor in
