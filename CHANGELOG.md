@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.5.0 — 2026-12-03
+
+**Grant Screen Recording once more after you install 1.5.0.** Releases are now signed with a stable certificate, so this is the last time: the permission survives every update after this one.
+
+### Added
+- Amazshot Cloud: upload to hosted links on amazshot.cloud. Pick it in Settings → Upload → Upload to, then connect this Mac to your account with a code (app.amazshot.cloud/link). Copy a page link or a direct image link, and keep images for 6 months or 1 year. Amazshot tells you when you're out of credit.
+- Built-in updates from GitHub releases. Amazshot checks once a day, marks the menu bar icon and adds an Update to X… item. Check for Updates… checks right away. Before it installs, it checks that the download is signed by the same certificate. Turn on Install updates automatically in Settings to skip the click.
+- A Screen Recording setup window: drag the app icon into System Settings. Amazshot sees the drag and the grant, relaunches if it has to, and tells you when it's done.
+
+### Changed
+- Settings → Upload has one Upload to picker, S3 or Amazshot Cloud. It replaces the Upload to S3 switch.
+- Releases are signed with a stable certificate, so Screen Recording access survives updates.
+- The website moved to https://amazshot.cloud, with Terms of Use and Privacy Policy pages.
+
+### Fixed
+- HUD messages showed only the icon, without the text.
+
 ## 1.4.0 — 2026-12-03
 
 ### Added
