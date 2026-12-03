@@ -54,7 +54,7 @@ Arrow, text, rectangle, oval, pencil, highlighter, pixelate, numbered steps, spo
 - Pin (<kbd>⌘P</kbd>) a capture as a floating window above everything. Pinch to resize, scroll to fade it.
 - Drag the thumbnail into Slack, Finder, a browser — anything that takes a file.
 - In Finder, right-click images and choose **Open in Amazshot** or **Upload with Amazshot**. Without upload settings, Amazshot opens them for you.
-- Upload (<kbd>⌘U</kbd>) to **your own S3 bucket** or any S3-compatible service: AWS S3, Cloudflare R2, Backblaze B2, DigitalOcean Spaces, Wasabi, MinIO. The link goes to your clipboard and into a Recent Uploads menu.
+- Upload (<kbd>⌘U</kbd> in the editor, <kbd>⇧⌘U</kbd> anywhere for the last capture) to **your own S3 bucket** or any S3-compatible service: AWS S3, Cloudflare R2, Backblaze B2, DigitalOcean Spaces, Wasabi, MinIO. The link goes to your clipboard and into a Recent Uploads menu.
 
 **Automate**
 

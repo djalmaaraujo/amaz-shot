@@ -192,6 +192,12 @@ Screen Recording works from the terminal here, so:
   `didFinishLaunching` the URL that launched the app is already gone, and a cold
   `amazshot capture …` times out.
 - **Plain-HTTP uploads need `NSAllowsLocalNetworking`** (self-hosted MinIO on the LAN).
+- **New default shortcuts need a migration.** Saved settings keep their own `shortcuts`, so a new
+  action gets its default only through `AppSettings.shortcutsAddedInVersion` + `shortcutsVersion`
+  (skipped when the keys are taken; a cleared shortcut stays cleared). `uploadLast` (⇧⌘U) is a
+  hotkey only: never map it in `URLCommand`, or a web page could upload the last capture.
+- **The last capture lives in `~/Library/Application Support/Amazshot/last.png`, whatever the
+  bundle id.** A test copy of the app reads the real one; don't upload it in tests.
 - **The Keychain service follows the bundle id.** A copy with another bundle id gets its own
   settings and token. Changing the real bundle id loses everyone's upload secret and Cloud token.
 - **`brew upgrade --cask amaz-shot` skips a cask with `auto_updates true`.** Use `--greedy`.

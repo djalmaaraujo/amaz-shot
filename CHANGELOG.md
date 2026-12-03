@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- A global Upload Last Capture shortcut, <kbd>⇧⌘U</kbd> by default. It uploads your newest capture (the thumbnail on screen, or the last capture) from anywhere and copies the link. Change or clear it in Settings → Shortcuts; it also shows in the menu bar menu. <kbd>⌘U</kbd> still uploads from the editor, and now from a pinned image too.
+
+### Changed
+- When Amazshot Cloud is signed out on this computer, the notice and the upload message say that everything else keeps working: capture, edit, copy, save and S3 uploads.
+
 ## 1.6.1 — 2026-12-03
 
 ### Changed
