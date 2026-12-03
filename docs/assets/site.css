@@ -35,6 +35,9 @@ nav .brand .slash { color: var(--faint); font-weight: 400; }
 nav .links { display: flex; gap: 22px; align-items: center; font-size: 13px; color: var(--dim); }
 nav .links a { text-decoration: none; transition: color .15s; }
 nav .links a:hover, nav .links a.active { color: var(--text); }
+nav .lang { display: inline-flex; border: 1px solid var(--line-strong); font: 500 11px var(--mono); }
+nav .lang a { display: block !important; padding: 5px 8px; color: var(--faint); }
+nav .lang a.on { color: var(--bg); background: var(--text); }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -82,6 +85,7 @@ section { padding: 96px 0; border-top: 1px solid var(--line); }
 .card .idx { position: absolute; top: 14px; right: 16px; font: 10px var(--mono); color: var(--faint); }
 
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+.split > *, .cta > *, .hero-grid > *, .release > * { min-width: 0; }
 .split p { color: var(--dim); font-size: 16px; margin-bottom: 12px; }
 .providers { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
 .providers span { padding: 4px 10px; font: 12px var(--mono); border: 1px solid var(--line-strong); color: var(--dim); }
@@ -206,11 +210,27 @@ footer a { color: var(--dim); }
   nav .links a:not(.btn) { display: none; }
 }
 @media (max-width: 600px) {
+  .wrap { padding: 0 18px; }
+  section { padding: 64px 0; }
+  .hero { padding: 36px 0 28px; }
+  .hero-grid { gap: 28px; }
+  .hero-copy .lead { font-size: 17px; }
+  .hero-ctas { display: grid; grid-template-columns: 1fr; }
+  .hero-ctas .btn { justify-content: center; text-align: center; }
+  .hero-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .hero-note code { word-break: break-all; }
+  .hero-shot { padding: 12px; }
   .grid { grid-template-columns: 1fr; }
-  .stage { height: 260px; }
-  .layer.loupe, .layer.pill, .layer.toast { display: none; }
-  .layer.thumb .chip { width: 140px; }
-  .layer.thumb .img { height: 64px; }
+  .card { padding: 22px; }
+  .cta { padding: 28px 20px; gap: 20px; }
+  .cta img { width: 64px; border-radius: 15px; }
+  .install { font-size: 12.5px; }
+  .install .prompt { padding-left: 10px; }
+  pre.term { font-size: 12px; }
+  pre.term code { padding: 14px; }
+  .release { gap: 12px; padding: 28px 0; }
+  footer { flex-direction: column; gap: 8px; }
+  .capture .hint { width: max-content; max-width: calc(100% - 24px); white-space: normal; text-align: center; border-radius: 12px; font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

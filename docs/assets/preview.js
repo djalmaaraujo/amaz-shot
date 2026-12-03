@@ -44,8 +44,8 @@
   }
 
   function setStatus(name, text) {
-    $("toolName").textContent = name;
-    $("toolText").textContent = text;
+    $("toolName").textContent = t(name);
+    $("toolText").textContent = t(text);
   }
 
   // ---------- capture mode ----------
@@ -103,7 +103,7 @@
     out.width = Math.round(r.w * k);
     out.height = Math.round(r.h * k);
     out.getContext("2d").drawImage(sampler, r.x * k, r.y * k, out.width, out.height, 0, 0, out.width, out.height);
-    showToast("✓ Captured — in the app it's on your clipboard now");
+    showToast(t("✓ Captured — in the app it's on your clipboard now"));
     openImage(out, 2);
   });
   capture.addEventListener("pointerleave", () => { if (!start) cLp.style.display = "none"; });
@@ -133,7 +133,7 @@
     capture.style.display = "none";
     editor.classList.add("on");
     pickTool(tool === "C" ? "A" : tool);
-    $("infoHex").textContent = "Tab copies a color";
+    $("infoHex").textContent = t("Tab copies a color");
     layout();
     render();
   }
@@ -430,7 +430,7 @@
     const p = imagePoint(e);
     hover = p;
     const hex = hexAt(base, p.x, p.y);
-    $("infoHex").textContent = `${hex} · Tab to copy`;
+    $("infoHex").textContent = `${hex} · ${t("Tab to copy")}`;
     canvas.style.cursor = tool === "V" ? (topmost(p) ? "move" : "default") : tool === "T" ? "text" : "crosshair";
     if (!drag) return;
     if (drag.kind === "move") {
@@ -487,7 +487,7 @@
     layout();
     pickTool("V");
     render();
-    showToast("✓ Cropped");
+    showToast(t("✓ Cropped"));
   }
 
   // ---------- text ----------
@@ -622,9 +622,9 @@
     try {
       const blob = await exportBlob();
       await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-      showToast("✓ Image copied to clipboard");
+      showToast(t("✓ Image copied to clipboard"));
     } catch {
-      showToast("Your browser blocked the copy — try Download");
+      showToast(t("Your browser blocked the copy — try Download"));
     }
   }
 
@@ -637,7 +637,7 @@
     a.download = `Amazshot-${stamp}.png`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    showToast("✓ Saved PNG");
+    showToast(t("✓ Saved PNG"));
   }
 
   act("copy").addEventListener("click", copyImage);
@@ -654,7 +654,7 @@
     img.onload = () => {
       openImage(img, Math.max(1, Math.round(img.naturalWidth / 1400)));
       URL.revokeObjectURL(img.src);
-      showToast("✓ Opened your image — it stays in this tab");
+      showToast(t("✓ Opened your image — it stays in this tab"));
     };
     img.src = URL.createObjectURL(file);
   }
@@ -694,7 +694,7 @@
     if (key === "Tab" && hover) {
       e.preventDefault();
       const hex = hexAt(base, hover.x, hover.y);
-      navigator.clipboard.writeText(hex).then(() => showToast(`✓ Copied ${hex}`));
+      navigator.clipboard.writeText(hex).then(() => showToast(`${t("✓ Copied")} ${hex}`));
       return;
     }
     if ((key === "Backspace" || key === "Delete") && selected) {

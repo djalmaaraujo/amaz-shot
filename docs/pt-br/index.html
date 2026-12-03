@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amazshot — screenshots anotados e compartilhados pela barra de menus</title>
+<meta name="description" content="App de screenshots grátis e open source para a barra de menus do macOS. Captura com tela congelada, janelas com pixels perfeitos, editor rápido de anotações, um comando para agentes de IA e upload para o seu próprio bucket S3.">
+<meta property="og:title" content="Amazshot">
+<meta property="og:description" content="Screenshots anotados e compartilhados direto da barra de menus do macOS. Grátis e open source.">
+<meta property="og:image" content="https://djalmaaraujo.github.io/amaz-shot/assets/screenshot-editor.png">
+<link rel="icon" href="../assets/icon.png">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="alternate" hreflang="en" href="https://djalmaaraujo.github.io/amaz-shot/">
+<link rel="alternate" hreflang="pt-BR" href="https://djalmaaraujo.github.io/amaz-shot/pt-br/">
+</head>
+<body>
+
+<div class="wrap">
+  <nav>
+    <a class="brand" href="./"><img src="../assets/icon.png" alt="">Amazshot <span class="slash">/</span> <span style="color:var(--dim);font-weight:400">para macOS</span></a>
+    <div class="links">
+      <a href="./#try">Testar</a>
+      <a href="./#agents">Agentes</a>
+      <a href="changelog.html">Changelog</a>
+      <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a>
+      <span class="lang"><a href="../" data-lang="en">EN</a><a href="./" data-lang="pt-br" class="on">PT</a></span>
+      <a class="btn light" href="./#install">Instalar</a>
+    </div>
+  </nav>
+  <header class="hero">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">Grátis · open source · macOS 14+</span>
+        <h1>Screenshots anotados e compartilhados direto da barra de menus.</h1>
+        <p class="lead">Congele a tela e arraste uma área. Marque com setas, caixas e passos numerados. Depois copie, fixe na tela ou faça upload. Seus agentes de IA também podem usar.</p>
+        <div class="hero-ctas">
+          <a class="btn solid big" href="https://github.com/djalmaaraujo/amaz-shot/releases/latest/download/Amazshot.dmg">Baixar para Mac</a>
+          <a class="btn light big" href="#try">Testar no navegador →</a>
+        </div>
+        <p class="hero-note">ou <code>brew install djalmaaraujo/tap/amaz-shot</code> <button class="btn" data-copy="brew install djalmaaraujo/tap/amaz-shot">Copiar</button></p>
+      </div>
+      <div class="panel grid-bg hero-shot reveal seen">
+        <img src="../assets/editor-window.png" alt="O editor do Amazshot com setas, passos numerados, texto pixelado e uma legenda">
+      </div>
+    </div>
+  </header>
+</div>
+
+<section id="try">
+  <div class="wrap">
+    <div class="head reveal">
+      <div class="eyebrow">Prévia grátis · roda no navegador</div>
+      <h2>Brinque aqui, <span class="grad-text">instale depois.</span></h2>
+      <p>Arraste sobre a tela congelada para capturar e marque com as ferramentas e atalhos de verdade. Pode usar sua própria imagem também — ela nunca sai desta página.</p>
+    </div>
+    <div class="app reveal" id="app">
+      <div class="app-bar">
+        <div class="lights"><i></i><i></i><i></i></div>
+        <button class="ib" data-act="copy" title="Copiar (⌘C)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>
+        <button class="ib" data-act="save" title="Baixar PNG (⌘S)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
+        <button class="ib" data-act="undo" title="Desfazer (⌘Z)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+        <button class="ib" data-act="redo" title="Refazer (⇧⌘Z)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
+        <button class="ib" data-act="recapture" title="Nova captura"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V4h4M16 4h4v4M4 16v4h4M20 16v4h-4M12 9v6M9 12h6"/></svg></button>
+        <span class="sep"></span>
+          <button class="ib" data-tool="V" title="Selecionar (V)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 8-6 1.5L10 19z"/></svg></button>
+          <button class="ib" data-tool="A" title="Seta (A)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L19 5M10 5h9v9"/></svg></button>
+          <button class="ib" data-tool="T" title="Texto (T)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></button>
+          <button class="ib" data-tool="R" title="Retângulo (R)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="12" rx="1.5"/></svg></button>
+          <button class="ib" data-tool="O" title="Oval (O)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="8" ry="6"/></svg></button>
+          <button class="ib" data-tool="P" title="Lápis (P)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg></button>
+          <button class="ib" data-tool="H" title="Marca-texto (H)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l5 5-9 9H6v-5zM4 21h16"/></svg></button>
+          <button class="ib" data-tool="B" title="Pixelar (B)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="5" height="5"/><rect x="15" y="4" width="5" height="5"/><rect x="9.5" y="9.5" width="5" height="5"/><rect x="4" y="15" width="5" height="5"/><rect x="15" y="15" width="5" height="5"/></svg></button>
+          <button class="ib" data-tool="N" title="Passos (N)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M11 9l2-1v8"/></svg></button>
+          <button class="ib" data-tool="S" title="Holofote (S)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></button>
+          <button class="ib" data-tool="C" title="Recortar (C)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg></button>
+        <span class="sep"></span>
+        <div class="palette" id="palette"><div class="swatch" id="swatch" title="Cor"></div><div class="pop" id="pop"></div></div>
+        <div class="sizes" id="sizes"><button data-size="0">S</button><button data-size="1" class="on">M</button><button data-size="2">L</button></div>
+        <div class="app-info"><b id="infoSize">—</b><span id="infoHex">capture antes</span></div>
+      </div>
+      <div class="app-view" id="view">
+        <div class="capture" id="capture">
+          <img src="../assets/sample.png" alt="Uma tela congelada com um painel de exemplo" id="captureImg" draggable="false">
+          <div class="hline" id="cH"></div><div class="vline" id="cV"></div>
+          <div class="sel" id="cSel"></div>
+          <div class="size" id="cSize"></div>
+          <div class="lp" id="cLp"><div class="z" id="cZ"></div><div class="t"><i id="cSw"></i><span id="cHex"></span></div></div>
+          <div class="hint" id="cHint">Arraste para capturar uma área · clique para a tela toda</div>
+        </div>
+        <div class="editor" id="editor"><canvas id="canvas"></canvas><textarea id="textInput" rows="1" spellcheck="false"></textarea></div>
+      </div>
+      <div class="app-status"><span><b id="toolName">Captura</b> · <span id="toolText">A tela está congelada. Arraste para selecionar.</span></span><span id="statusRight">Esc cancela · Tab copia uma cor</span></div>
+    </div>
+    <div class="app-actions">
+      <button class="btn" id="useWhole">Editar a imagem toda</button>
+      <label class="btn" for="fileInput">Usar sua imagem</label>
+      <input type="file" id="fileInput" accept="image/*">
+      <span class="demo-note" style="margin:0;align-self:center">…ou cole / solte uma aqui</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="head reveal">
+      <div class="eyebrow">O que você ganha</div>
+      <h2>App pequeno. <span class="grad-text">Bem afiado.</span></h2>
+    </div>
+    <div class="grid">
+      <div class="card reveal"><span class="idx">01</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V4h4M16 4h4v4M4 16v4h4M20 16v4h-4M12 9v6M9 12h6"/></svg></div>
+        <h3>Congela, depois seleciona</h3><p>A tela congela antes, então menus e estados de hover ficam parados. Shift mantém quadrado, as setas movem 1 pt.</p></div>
+      <div class="card reveal"><span class="idx">02</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="15" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></svg></div>
+        <h3>Janelas com pixels perfeitos</h3><p>Clique em qualquer janela. Ela sai em tamanho Retina, com cantos arredondados e uma sombra suave.</p></div>
+      <div class="card reveal"><span class="idx">03</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="10" height="8" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-2"/></svg></div>
+        <h3>Miniatura ou editor</h3><p>Depois da captura, uma miniatura aparece e some sozinha. Ou pule ela e abra o editor direto.</p></div>
+      <div class="card reveal"><span class="idx">04</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5M9 3h6l-1 6 3 3H7l3-3z"/></svg></div>
+        <h3>Fixe acima de tudo</h3><p>Deixe uma captura flutuando sobre o seu trabalho. Pinça para redimensionar, rolagem para esmaecer, clique duplo para editar.</p></div>
+      <div class="card reveal"><span class="idx">05</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <h3>Atraso e repetição</h3><p>Capture depois de uma contagem regressiva, ou pegue a mesma área de novo com uma tecla.</p></div>
+      <div class="card reveal"><span class="idx">06</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+        <h3>Privado por padrão</h3><p>Sem conta, sem analytics. Nada sai do seu Mac, a não ser que você aperte Upload.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="agents">
+  <div class="wrap split">
+    <div class="reveal">
+      <div class="eyebrow">Feito para agentes de IA</div>
+      <h2>Deixe seu agente <span class="grad-text">ver sua tela.</span></h2>
+      <p>O Amazshot vem com o comando <code class="inline">amazshot</code>. Claude Code, Codex ou qualquer script captura uma janela, a tela ou uma região e recebe o caminho de um PNG.</p>
+      <p>O agente pode abrir uma imagem no editor para você marcar, fixar na tela, ou fazer upload e pegar o link. As capturas rodam dentro do app, então o terminal nunca precisa de permissão de Gravação de Tela.</p>
+      <p>Um comando instala uma skill que ensina tudo isso ao seu agente: Claude Code, Codex, OpenCode, Cursor, Gemini CLI, Copilot e qualquer um que leia <code class="inline">~/.agents/skills</code>. No app, use o menu Command Line &amp; AI Agents.</p>
+    </div>
+    <pre class="term reveal" data-title="TERMINAL · AGENT"><code><span class="c"># ensina todos os agentes deste Mac</span>
+<span class="k">amazshot</span> skill install
+<span class="k">amazshot</span> skill install --project  <span class="c"># só este repo</span>
+
+<span class="c"># vê uma janela, recebe um PNG</span>
+<span class="k">amazshot</span> capture window --app Safari
+<span class="c"># → /var/folders/…/amazshot-20261202-201455.png</span>
+
+<span class="k">amazshot</span> windows            <span class="c"># lista em JSON</span>
+<span class="k">amazshot</span> capture rect 0,0,800,600
+<span class="k">amazshot</span> capture area       <span class="c"># você arrasta</span>
+<span class="k">amazshot</span> edit shot.png       <span class="c"># você anota</span>
+<span class="k">amazshot</span> upload shot.png     <span class="c"># → https://…</span></code></pre>
+  </div>
+</section>
+
+<section id="upload">
+  <div class="wrap split">
+    <div class="reveal">
+      <div class="eyebrow">Uploads</div>
+      <h2>Seu bucket. <span class="grad-text">Seus links.</span></h2>
+      <p>Aperte <kbd>⌘U</kbd> e o PNG vai para o seu bucket compatível com S3. O link cai no clipboard e no menu Recent Uploads.</p>
+      <p>A chave secreta fica no seu Keychain. As requisições são assinadas no seu Mac, sem SDK e sem intermediário.</p>
+      <div class="providers"><span>AWS S3</span><span>Cloudflare R2</span><span>Backblaze B2</span><span>DigitalOcean Spaces</span><span>Wasabi</span><span>MinIO</span></div>
+    </div>
+    <div class="flow reveal">
+      <div class="step"><div class="n">1</div><div>Capture e marque</div></div>
+      <div class="step"><div class="n">2</div><div>Aperte <kbd>⌘U</kbd></div></div>
+      <div class="step"><div class="n">3</div><div><code>https://shots.example.com/amazshot/20261202-185858.png</code></div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap split">
+    <div class="menu-shot reveal"><img src="../assets/screenshot-menu.png" alt="O menu do Amazshot na barra de menus"></div>
+    <div class="reveal">
+      <div class="eyebrow">Automação</div>
+      <h2>Toda captura é um link.</h2>
+      <p>Controle pelo Raycast, Alfred, Atalhos ou um script de shell. No Finder, clique com o botão direito numa imagem e escolha <b>Open in Amazshot</b> ou <b>Upload with Amazshot</b>.</p>
+      <pre class="term" data-title="URL SCHEME"><code><span class="k">open</span> "amazshot://capture/area"
+<span class="k">open</span> "amazshot://capture/window"
+<span class="k">open</span> "amazshot://capture/delayed/5"  <span class="c"># depois de 5 s</span>
+<span class="k">open</span> "amazshot://open/clipboard"    <span class="c"># edita</span></code></pre>
+    </div>
+  </div>
+</section>
+
+<section id="soon">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="badge">Em breve</span>
+      <h2>Amazshot <span class="grad-text">Cloud</span></h2>
+      <p>Sua própria nuvem de screenshots, do seu jeito. Ainda não está pronta — é para cá que ela vai.</p>
+    </div>
+    <div class="soon-grid">
+      <div class="card reveal"><span class="idx">07</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a5 5 0 0 1-.6-9.96A7 7 0 0 1 20 10a4 4 0 0 1-1 7.9"/><path d="M12 12v9M9 15l3-3 3 3"/></svg></div>
+        <h3>Sua nuvem de imagens</h3><p>Um lugar configurável para cada captura, no seu domínio, com suas regras de quem vê o quê.</p></div>
+      <div class="card reveal"><span class="idx">08</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.01M15 9h.01M9 15c1.5 1 4.5 1 6 0"/></svg></div>
+        <h3>Aberta aos seus agentes de IA</h3><p>Agentes leem, buscam e compartilham seus screenshots pelo mesmo comando <code class="inline">amazshot</code> e por uma API.</p></div>
+      <div class="card reveal"><span class="idx">09</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div>
+        <h3>Rápida, com cache</h3><p>Os uploads saem por um cache, então os links abrem na hora e aguentam um dia cheio no Slack.</p></div>
+      <div class="card reveal"><span class="idx">10</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="12" height="12" rx="2"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></div>
+        <h3>Miniaturas prontas</h3><p>Peça qualquer tamanho na URL e receba uma miniatura nítida, pronta para prévias e docs.</p></div>
+      <div class="card reveal"><span class="idx">11</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></div>
+        <h3>IA que lê seus prints</h3><p>Cada upload pode ser analisado por IA: você recebe o texto, os objetos e o contexto da imagem, prontos para buscar.</p></div>
+      <div class="card reveal"><span class="idx">12</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>
+        <h3>Escolha seu username</h3><p>Links curtos com o seu nome, como <code class="inline">…/voce/abc123</code>.</p></div>
+      <div class="card reveal"><span class="idx">13</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
+        <h3>Use seu próprio domínio</h3><p>Aponte <code class="inline">prints.suaempresa.com.br</code> para ela e todo link leva a sua marca.</p></div>
+      <div class="card reveal"><span class="idx">14</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg></div>
+        <h3>Pague pelo uso</h3><p>Sem plano, sem assinatura. Comece com US$ 5 de crédito e recarregue só quando quiser.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <div class="cta panel grid-bg reveal">
+      <img src="../assets/icon.png" alt="Ícone do Amazshot">
+      <div>
+      <h2>Baixe o Amazshot</h2>
+      <div class="install">
+        <span class="prompt">$</span><span>brew install djalmaaraujo/tap/amaz-shot</span>
+        <button class="btn solid" data-copy="brew install djalmaaraujo/tap/amaz-shot">Copiar</button>
+      </div>
+      <div class="hero-ctas" style="margin-top:14px"><a class="btn light" href="https://github.com/djalmaaraujo/amaz-shot/releases/latest/download/Amazshot.dmg">Baixar o .dmg</a><a class="btn" href="https://github.com/djalmaaraujo/amaz-shot/releases/latest">Todas as versões</a></div>
+      <small>Apple silicon, macOS 14 ou mais novo. O app é grátis e não é notarizado: na primeira vez, clique com o botão direito no Amazshot em Aplicativos e escolha Abrir. Ou <a href="https://github.com/djalmaaraujo/amaz-shot#build-from-source">compile o código</a>.</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><footer>
+  <span>Amazshot · grátis e open source · MIT</span>
+  <span><a href="changelog.html">Changelog</a> · <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a> · <a href="../" data-lang="en">English</a> · <a href="./" data-lang="pt-br">Português</a></span>
+</footer></div>
+
+<div class="toast-global" id="toast">Copiado</div>
+<script src="../assets/site.js"></script>
+<script src="../assets/preview.js"></script>
+</body>
+</html>

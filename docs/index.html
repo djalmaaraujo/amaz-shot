@@ -10,6 +10,19 @@
 <meta property="og:image" content="https://djalmaaraujo.github.io/amaz-shot/assets/screenshot-editor.png">
 <link rel="icon" href="assets/icon.png">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="alternate" hreflang="en" href="https://djalmaaraujo.github.io/amaz-shot/">
+<link rel="alternate" hreflang="pt-BR" href="https://djalmaaraujo.github.io/amaz-shot/pt-br/">
+<script>
+(function () {
+  try {
+    if (localStorage.getItem("amazshot-lang")) return;
+    var zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    var brazil = /^America\/(Sao_Paulo|Fortaleza|Recife|Bahia|Belem|Maceio|Manaus|Cuiaba|Campo_Grande|Porto_Velho|Boa_Vista|Rio_Branco|Araguaina|Santarem|Noronha|Eirunepe)$/.test(zone);
+    var portuguese = (navigator.languages || [navigator.language]).some(function (l) { return /^pt/i.test(l); });
+    if (brazil || portuguese) location.replace("pt-br/" + location.pathname.split("/").pop() + location.hash);
+  } catch (e) {}
+})();
+</script>
 </head>
 <body>
 
@@ -21,6 +34,7 @@
       <a href="./#agents">Agents</a>
       <a href="changelog.html">Changelog</a>
       <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a>
+      <span class="lang"><a href="./" data-lang="en" class="on">EN</a><a href="pt-br/" data-lang="pt-br">PT</a></span>
       <a class="btn light" href="./#install">Install</a>
     </div>
   </nav>
@@ -127,7 +141,7 @@
       <h2>Let your agent <span class="grad-text">see your screen.</span></h2>
       <p>Amazshot ships with an <code class="inline">amazshot</code> command. Claude Code, Codex or any script can capture a window, the screen or a region, and get a PNG path back.</p>
       <p>Hand an image to the editor so you can mark it up, pin it, or upload it for a link. Captures run inside the app, so your terminal never needs Screen Recording access.</p>
-      <p>One command installs a skill that teaches your agent all of it: Claude Code, Codex, OpenCode, Cursor, Gemini CLI, Copilot and anything that reads <code class="inline">~/.agents/skills</code>.</p>
+      <p>One command installs a skill that teaches your agent all of it: Claude Code, Codex, OpenCode, Cursor, Gemini CLI, Copilot and anything that reads <code class="inline">~/.agents/skills</code>. In the app, use the Command Line &amp; AI Agents menu.</p>
     </div>
     <pre class="term reveal" data-title="TERMINAL · AGENT"><code><span class="c"># teach every agent on this Mac</span>
 <span class="k">amazshot</span> skill install
@@ -199,6 +213,8 @@
         <h3>Pick your username</h3><p>Short links under your own name, like <code class="inline">…/you/abc123</code>.</p></div>
       <div class="card reveal"><span class="idx">13</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
         <h3>Bring your own domain</h3><p>Point <code class="inline">shots.yourcompany.com</code> at it and every link carries your brand.</p></div>
+      <div class="card reveal"><span class="idx">14</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg></div>
+        <h3>Pay per use</h3><p>No plans, no subscription. Start with $5 of credit and top up only when you want to.</p></div>
     </div>
   </div>
 </section>
@@ -222,7 +238,7 @@
 
 <div class="wrap"><footer>
   <span>Amazshot · free and open source · MIT</span>
-  <span><a href="changelog.html">Changelog</a> · <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a></span>
+  <span><a href="changelog.html">Changelog</a> · <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a> · <a href="./" data-lang="en">English</a> · <a href="pt-br/" data-lang="pt-br">Português</a></span>
 </footer></div>
 
 <div class="toast-global" id="toast">Copied</div>

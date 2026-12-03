@@ -10,6 +10,19 @@
 <meta property="og:image" content="https://djalmaaraujo.github.io/amaz-shot/assets/screenshot-editor.png">
 <link rel="icon" href="assets/icon.png">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="alternate" hreflang="en" href="https://djalmaaraujo.github.io/amaz-shot/changelog.html">
+<link rel="alternate" hreflang="pt-BR" href="https://djalmaaraujo.github.io/amaz-shot/pt-br/changelog.html">
+<script>
+(function () {
+  try {
+    if (localStorage.getItem("amazshot-lang")) return;
+    var zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    var brazil = /^America\/(Sao_Paulo|Fortaleza|Recife|Bahia|Belem|Maceio|Manaus|Cuiaba|Campo_Grande|Porto_Velho|Boa_Vista|Rio_Branco|Araguaina|Santarem|Noronha|Eirunepe)$/.test(zone);
+    var portuguese = (navigator.languages || [navigator.language]).some(function (l) { return /^pt/i.test(l); });
+    if (brazil || portuguese) location.replace("pt-br/" + location.pathname.split("/").pop() + location.hash);
+  } catch (e) {}
+})();
+</script>
 </head>
 <body>
 
@@ -21,6 +34,7 @@
       <a href="./#agents">Agents</a>
       <a href="changelog.html" class="active">Changelog</a>
       <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a>
+      <span class="lang"><a href="changelog.html" data-lang="en" class="on">EN</a><a href="pt-br/changelog.html" data-lang="pt-br">PT</a></span>
       <a class="btn light" href="./#install">Install</a>
     </div>
   </nav>
@@ -34,8 +48,15 @@
       <p>Update with <code class="inline">brew upgrade --cask amaz-shot</code>.</p>
     </div>
     <div class="log">
+    <article class="release reveal" id="v1.3.0">
+      <div class="when"><b>v1.3.0</b>December 2, 2026<br><span class="badge tag">Latest</span></div>
+      <div><h3>Added</h3><ul>
+        <li>A Command Line &amp; AI Agents menu: install the <code>amazshot</code> command in <code>/usr/local/bin</code> (asks for your password once), install the skill for every agent on your Mac, or copy the setup command.</li>
+      </ul>
+      <a class="btn" href="https://github.com/djalmaaraujo/amaz-shot/releases/tag/v1.3.0">Release on GitHub</a></div>
+    </article>
     <article class="release reveal" id="v1.2.0">
-      <div class="when"><b>v1.2.0</b>December 2, 2026<br><span class="badge tag">Latest</span></div>
+      <div class="when"><b>v1.2.0</b>December 2, 2026<br><span class="badge tag">Editor</span></div>
       <div><h3>Added</h3><ul>
         <li>Boxes and ovals can be outlined, tinted, hatched or solid. Pick it in the style menu, or press <kbd>F</kbd> to cycle.</li>
         <li>Color picker tool (<kbd>I</kbd>): click anywhere in the image to take its color. The style menu also has the system color picker, the hex code and a copy button.</li>
@@ -66,7 +87,7 @@
 
 <div class="wrap"><footer>
   <span>Amazshot · free and open source · MIT</span>
-  <span><a href="changelog.html">Changelog</a> · <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a></span>
+  <span><a href="changelog.html">Changelog</a> · <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a> · <a href="changelog.html" data-lang="en">English</a> · <a href="pt-br/changelog.html" data-lang="pt-br">Português</a></span>
 </footer></div>
 
 <div class="toast-global" id="toast">Copied</div>
