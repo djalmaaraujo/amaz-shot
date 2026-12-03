@@ -212,6 +212,31 @@ enum CloudDate {
     }
 }
 
+enum CloudSession {
+    static let signedOutNotice = "Amazshot Cloud was activated on another computer. Activate here again to use it on this computer."
+    static let uploadSignedOut = "Upload failed — this computer was signed out of Amazshot Cloud"
+    static let activationWarning = "Activating here signs out any other computer."
+    static let checkInterval: TimeInterval = 600
+
+    static func signsOut(_ error: Error) -> Bool {
+        if case CloudError.unauthorized = error { return true }
+        return false
+    }
+
+    static func signsOut(status: Int) -> Bool { status == 401 }
+
+    static func shouldCheck(lastCheck: Date?, now: Date, interval: TimeInterval = checkInterval) -> Bool {
+        guard let lastCheck, lastCheck <= now else { return true }
+        return now.timeIntervalSince(lastCheck) >= interval
+    }
+
+    static func bearerToken(_ request: URLRequest) -> String? {
+        guard let value = request.value(forHTTPHeaderField: "Authorization"), value.hasPrefix("Bearer ") else { return nil }
+        let token = String(value.dropFirst("Bearer ".count))
+        return token.isEmpty ? nil : token
+    }
+}
+
 enum CloudError: LocalizedError, Equatable {
     case unauthorized(String)
     case badRequest(String)
@@ -226,10 +251,10 @@ enum CloudError: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case let .unauthorized(m): return m.isEmpty ? "Amazshot Cloud didn't accept this Mac. Connect your account again in Settings → Upload." : m
+        case let .unauthorized(m): return m.isEmpty ? CloudSession.signedOutNotice : m
         case let .badRequest(m): return m.isEmpty ? "Amazshot Cloud turned this request down." : m
         case let .noPass(m): return m.isEmpty ? "Your Amazshot Cloud pass is not active." : m
-        case let .noUsername(m): return m.isEmpty ? "Pick your link address in Settings → Upload first." : m
+        case let .noUsername(m): return m.isEmpty ? "Pick your link address in Settings → Cloud first." : m
         case let .notFound(m): return m.isEmpty ? "That link no longer exists." : m
         case let .conflict(m): return m.isEmpty ? "That's already taken." : m
         case let .tooLarge(m): return m.isEmpty ? "The image is over 10 MB." : m

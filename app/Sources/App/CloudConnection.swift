@@ -1,8 +1,11 @@
 import AppKit
+import Network
 
 @MainActor
 final class CloudConnection: ObservableObject {
     static let shared = CloudConnection()
+    private let network = NWPathMonitor()
+    private var online = true
 
     struct EmailActivation: Equatable {
         let id: String
@@ -26,6 +29,7 @@ final class CloudConnection: ObservableObject {
     @Published private(set) var savingRenewal = false
     @Published var celebrating = false
     @Published var useDeviceCode = false
+    @Published private(set) var signedOutElsewhere = false
 
     private var task: Task<Void, Never>?
     private var watchTask: Task<Void, Never>?
@@ -88,7 +92,7 @@ final class CloudConnection: ObservableObject {
     func handleActivationLink(id: String, token: String) {
         SettingsWindowController.shared.show(tab: .cloud)
         guard let pending = pendingActivation, pending.id == id else {
-            message = "This link was requested from another Mac. Ask for a new email here."
+            message = "This link was requested from another computer. Ask for a new email here."
             return
         }
         complete(pending, token: token, code: nil)
@@ -114,6 +118,7 @@ final class CloudConnection: ObservableObject {
     }
 
     private func linked(token: String, account: CloudAccount?) {
+        signedOutElsewhere = false
         store.cloudToken = token
         store.cloudAccount = account
         if !store.settings.s3.isComplete { store.settings.uploadDestination = .cloud }
@@ -140,12 +145,42 @@ final class CloudConnection: ObservableObject {
     }
 
     func disconnect() {
+        signedOutElsewhere = false
         cancel()
         stopWatchingPayment()
         message = nil
         celebrating = false
         fetchedAt = nil
         store.disconnectCloud()
+    }
+
+    func signedOut(token: String) {
+        guard !token.isEmpty, store.cloudToken == token else { return }
+        cancel()
+        stopWatchingPayment()
+        celebrating = false
+        fetchedAt = nil
+        store.disconnectCloud()
+        message = nil
+        signedOutElsewhere = true
+    }
+
+    func startWatchingSession() {
+        network.pathUpdateHandler = { path in
+            let satisfied = path.status == .satisfied
+            Task { @MainActor in
+                let cameBack = satisfied && !self.online
+                self.online = satisfied
+                if cameBack { self.checkSession() }
+            }
+        }
+        network.start(queue: .global(qos: .utility))
+        checkSession(force: true)
+    }
+
+    func checkSession(force: Bool = false) {
+        guard !store.cloudToken.isEmpty, force || CloudSession.shouldCheck(lastCheck: fetchedAt, now: Date()) else { return }
+        Task { _ = try? await account(maxAge: 0) }
     }
 
     func refresh() {
@@ -164,9 +199,8 @@ final class CloudConnection: ObservableObject {
             message = nil
             return account
         } catch CloudError.unauthorized {
-            store.disconnectCloud()
-            message = "This Mac was disconnected from Amazshot Cloud. Connect it again."
-            throw CloudError.unauthorized(message ?? "")
+            signedOut(token: token)
+            throw CloudError.unauthorized(CloudSession.signedOutNotice)
         } catch {
             message = error.localizedDescription
             throw error

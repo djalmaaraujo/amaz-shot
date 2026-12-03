@@ -183,7 +183,9 @@ struct CloudClient {
     func upload(_ body: Data, contentType: String, token: String) async throws -> CloudImage {
         let request = api.uploadRequest(token: token, contentType: contentType)
         let (data, response) = try await session.upload(for: request, from: body)
-        return try CloudAPI.decode(CloudImage.self, status: (response as? HTTPURLResponse)?.statusCode ?? 0, data: data)
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        await signOutIfRevoked(status: status, request: request)
+        return try CloudAPI.decode(CloudImage.self, status: status, data: data)
     }
 
     private func decode<T: Decodable>(_ type: T.Type, _ request: URLRequest) async throws -> T {
@@ -193,6 +195,13 @@ struct CloudClient {
 
     private func send(_ request: URLRequest) async throws -> (Int, Data) {
         let (data, response) = try await session.data(for: request)
-        return ((response as? HTTPURLResponse)?.statusCode ?? 0, data)
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        await signOutIfRevoked(status: status, request: request)
+        return (status, data)
+    }
+
+    private func signOutIfRevoked(status: Int, request: URLRequest) async {
+        guard CloudSession.signsOut(status: status), let token = CloudSession.bearerToken(request) else { return }
+        await MainActor.run { CloudConnection.shared.signedOut(token: token) }
     }
 }

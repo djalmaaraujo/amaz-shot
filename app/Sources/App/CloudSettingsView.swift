@@ -10,6 +10,7 @@ struct CloudSettings: View {
             if case let .waiting(code) = connection.phase {
                 DeviceCodeWaiting(code: code, connection: connection)
             } else if store.cloudToken.isEmpty {
+                if connection.signedOutElsewhere { SignedOutNotice() }
                 CloudIntro(store: store)
                 if let pending = connection.pendingActivation {
                     CheckEmail(pending: pending, connection: connection)
@@ -23,7 +24,10 @@ struct CloudSettings: View {
             }
         }
         .formStyle(.grouped)
-        .onAppear { store.refreshCloudPricing() }
+        .onAppear {
+            store.refreshCloudPricing()
+            connection.checkSession()
+        }
     }
 }
 
@@ -36,7 +40,7 @@ struct CloudUploadSummary: View {
             HStack {
                 if store.cloudToken.isEmpty {
                     Image(systemName: "exclamationmark.circle").foregroundColor(.orange)
-                    Text("Amazshot Cloud isn't set up on this Mac yet.")
+                    Text("Amazshot Cloud isn't set up on this computer yet.")
                 } else {
                     Image(systemName: "checkmark.circle.fill").foregroundColor(.green)
                     Text(verbatim: store.cloudAccount?.username.map { "Uploading to \($0).amazshot.cloud" } ?? "Connected to Amazshot Cloud")
@@ -45,6 +49,17 @@ struct CloudUploadSummary: View {
                 Button(store.cloudToken.isEmpty ? "Set up in the Cloud tab" : "Open the Cloud tab", action: openCloudTab)
                     .buttonStyle(.link)
             }
+        }
+    }
+}
+
+private struct SignedOutNotice: View {
+    var body: some View {
+        Section {
+            Label { Text(CloudSession.signedOutNotice).fixedSize(horizontal: false, vertical: true) } icon: {
+                Image(systemName: "person.crop.circle.badge.exclamationmark").foregroundColor(.orange)
+            }
+            .font(.callout)
         }
     }
 }
@@ -100,7 +115,7 @@ private struct GetCloud: View {
         Section {
             VStack(alignment: .leading, spacing: 10) {
                 Text("Get Amazshot Cloud").font(.headline)
-                Text("Enter your email. We'll send you a link that turns Amazshot Cloud on for this Mac.")
+                Text("Enter your email. We'll send you a link that turns Amazshot Cloud on for this computer.")
                     .font(.callout).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
                 HStack {
                     TextField("Email", text: $email, prompt: Text("you@example.com"))
@@ -113,6 +128,8 @@ private struct GetCloud: View {
                         .buttonStyle(.borderedProminent)
                         .disabled(connection.phase == .sendingEmail || CloudActivationInput.email(email) == nil)
                 }
+                Label(CloudSession.activationWarning, systemImage: "info.circle")
+                    .font(.caption).foregroundColor(.secondary)
                 ErrorLine(message: connection.message)
                 Button("Link with a code instead") { connection.useDeviceCode = true }
                     .buttonStyle(.link).font(.caption)
@@ -133,7 +150,7 @@ private struct CheckEmail: View {
         Section {
             VStack(alignment: .leading, spacing: 10) {
                 Label("Check your email", systemImage: "envelope.badge").font(.title3.weight(.semibold))
-                Text("We sent a link to **\(pending.email)**. Open it on this Mac and Amazshot finishes by itself.")
+                Text("We sent a link to **\(pending.email)**. Open it on this computer and Amazshot finishes by itself.")
                     .font(.callout).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
                 Text("Opened it on another device? Type the 6-digit code from the email:")
                     .font(.callout).foregroundColor(.secondary)
@@ -180,7 +197,7 @@ private struct DeviceCodeStart: View {
 
     var body: some View {
         Section {
-            Text("Link this Mac by approving a code in your browser, where you're already signed in to Amazshot Cloud.")
+            Text("Link this computer by approving a code in your browser, where you're already signed in to Amazshot Cloud.")
                 .font(.callout).foregroundColor(.secondary)
             HStack {
                 Button(connection.phase == .starting ? "Connecting…" : "Show a code…", action: connection.connectWithCode)
@@ -201,7 +218,7 @@ private struct DeviceCodeWaiting: View {
     var body: some View {
         Section {
             VStack(spacing: 12) {
-                Text("Approve this Mac in your browser. Check that it shows this code:")
+                Text("Approve this computer in your browser. Check that it shows this code:")
                     .font(.callout).foregroundColor(.secondary).multilineTextAlignment(.center)
                 Text(verbatim: code.userCode)
                     .font(.system(size: 36, weight: .bold, design: .monospaced))
@@ -321,7 +338,7 @@ private struct CloudLinked: View {
                 Image(systemName: "person.crop.circle.fill").foregroundColor(.secondary)
                 Text(verbatim: accountLine).lineLimit(1).truncationMode(.middle)
                 Spacer()
-                Button("Disconnect", role: .destructive, action: connection.disconnect)
+                Button("Sign out", role: .destructive, action: connection.disconnect)
             }
             ErrorLine(message: connection.message)
         }

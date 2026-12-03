@@ -50,6 +50,8 @@ struct AgentService {
             let result: UploadResult
             do {
                 result = try await Uploader.current().upload(data, contentType: type)
+            } catch CloudError.unauthorized {
+                throw AgentError("\(CloudSession.uploadSignedOut). \(CloudSession.signedOutNotice)")
             } catch CloudError.noPass {
                 throw AgentError("Your Amazshot Cloud pass is not active. Subscribe at \(CloudAPI.billingURL.absoluteString)")
             }

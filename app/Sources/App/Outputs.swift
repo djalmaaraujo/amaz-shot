@@ -85,6 +85,8 @@ final class Outputs {
 
     func uploadFailed(_ error: Error) {
         switch error {
+        case CloudError.unauthorized:
+            CloudGate.showSignedOut()
         case CloudError.noPass:
             HUD.show("Amazshot Cloud pass not active", symbol: "exclamationmark.triangle.fill", duration: 2.5)
             CloudGate.showNoPass()
@@ -103,6 +105,11 @@ enum CloudGate {
         var nearLimitNotice = false
     }
 
+    static func showSignedOut() {
+        HUD.show(CloudSession.uploadSignedOut, symbol: "icloud.slash", duration: 4)
+        SettingsWindowController.shared.show(tab: .cloud)
+    }
+
     static func check(uploads: Int) async -> Pass? {
         let store = SettingsStore.shared
         guard store.settings.uploadDestination == .cloud else { return Pass() }
@@ -110,8 +117,7 @@ enum CloudGate {
         do {
             account = try await CloudConnection.shared.account(maxAge: 30)
         } catch CloudError.unauthorized {
-            HUD.show(Uploader.notConfiguredMessage, symbol: "icloud.slash", duration: 2.5)
-            Outputs.shared.openUploadSettings?()
+            showSignedOut()
             return nil
         } catch {
             return Pass()

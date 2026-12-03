@@ -26,6 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         NSApp.servicesProvider = FinderService.shared
         SettingsStore.shared.refreshCloudPricing()
+        CloudConnection.shared.startWatchingSession()
         pricingTimer = Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { _ in
             Task { @MainActor in SettingsStore.shared.refreshCloudPricing() }
         }

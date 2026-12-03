@@ -35,6 +35,7 @@ enum TestRunner {
         cloudResponses()
         deviceFlow()
         cloudPass()
+        cloudSession()
         urlCommands()
         updates()
         agentRequests()
@@ -358,6 +359,23 @@ enum TestRunner {
         expectEqual(CloudError.noPass("").localizedDescription, "Your Amazshot Cloud pass is not active.", "no pass fallback")
         expect(CloudError.server(502, "").localizedDescription.contains("502"), "empty message falls back to status")
         expectEqual(CloudAPI.errorMessage(Data(#"{"error":" slow_down "}"#.utf8)), "slow_down", "error message trimmed")
+    }
+
+    static func cloudSession() {
+        let revoked = CloudError.from(status: 401, data: Data(#"{"error":"signed_out","message":"Amazshot Cloud was activated on another computer."}"#.utf8))
+        expect(CloudSession.signsOut(revoked), "401 signs this Mac out")
+        expect(CloudSession.signsOut(CloudError.unauthorized("")), "any 401 signs out")
+        expect(!CloudSession.signsOut(CloudError.noPass("")), "402 keeps the Mac signed in")
+        expect(!CloudSession.signsOut(URLError(.notConnectedToInternet)), "offline keeps the Mac signed in")
+        expect(CloudSession.signsOut(status: 401) && !CloudSession.signsOut(status: 403), "status check")
+        expectEqual(CloudError.unauthorized("").localizedDescription, CloudSession.signedOutNotice, "signed-out text by default")
+        let now = CloudDate.parse("2026-12-03T12:00:00Z")!
+        expect(CloudSession.shouldCheck(lastCheck: nil, now: now), "check without a previous check")
+        expect(!CloudSession.shouldCheck(lastCheck: now.addingTimeInterval(-599), now: now), "no check within 10 min")
+        expect(CloudSession.shouldCheck(lastCheck: now.addingTimeInterval(-600), now: now), "check after 10 min")
+        expect(CloudSession.shouldCheck(lastCheck: now.addingTimeInterval(60), now: now), "check when the clock went back")
+        expectEqual(CloudSession.bearerToken(CloudAPI().meRequest(token: "tok-1")), "tok-1", "token read back from a request")
+        expectEqual(CloudSession.bearerToken(CloudAPI().pricingRequest()), nil, "public request has no token")
     }
 
     static func cloudPass() {
