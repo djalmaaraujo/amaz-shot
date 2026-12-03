@@ -59,7 +59,7 @@ Ships as a Homebrew cask in a **separate repo**:
 3. **Update the tap**: `version`, `sha256` in `Casks/amaz-shot.rb`. Commit + push there.
    The cask's `binary` stanza links `amazshot` to the app's executable.
    The app updates itself now, so the cask should carry `auto_updates true` (not added yet).
-4. Add the release to `CHANGELOG.md` and to `docs/changelog.html`.
+4. Add the release to `CHANGELOG.md` and to `docs/changelog.html`, and bump `softwareVersion` in the JSON-LD of `docs/index.html`.
 5. Verify: `brew update; brew upgrade --cask amaz-shot; defaults read /Applications/Amazshot.app/Contents/Info.plist CFBundleShortVersionString`.
 
 ## Updates and permission setup
@@ -82,6 +82,10 @@ run the script: it stops on any English text it can't find. Strings in `site.js`
 through `t()` and the `PT` table in `site.js`. The English pages send visitors to `pt-br/` when the
 browser language is Portuguese or the time zone is Brazilian, unless they picked a language
 (`localStorage["amazshot-lang"]`).
+
+Every page head carries its own title, description, canonical, hreflang (en, pt-BR, x-default) and Open Graph tags;
+`site_pt.py` points the pt-BR copies at their own URLs, `pt_BR` locale and `-pt` Open Graph images. The images in
+`docs/assets/og/` come from `swift scripts/make_og.swift`. Add any new public page to `docs/sitemap.xml`.
 
 ## Verifying UI changes
 

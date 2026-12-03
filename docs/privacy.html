@@ -5,14 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Privacy Policy — Amazshot</title>
 <meta name="description" content="What data the Amazshot app and Amazshot Cloud keep, why, and for how long.">
-<meta property="og:title" content="Privacy Policy — Amazshot">
-<meta property="og:description" content="What data the Amazshot app and Amazshot Cloud keep, why, and for how long.">
-<meta property="og:image" content="https://amazshot.cloud/assets/screenshot-editor.png">
-<link rel="icon" href="assets/icon.png">
-<link rel="stylesheet" href="assets/site.css">
 <link rel="canonical" href="https://amazshot.cloud/privacy.html">
 <link rel="alternate" hreflang="en" href="https://amazshot.cloud/privacy.html">
 <link rel="alternate" hreflang="pt-BR" href="https://amazshot.cloud/pt-br/privacy.html">
+<link rel="alternate" hreflang="x-default" href="https://amazshot.cloud/privacy.html">
+<meta name="theme-color" content="#0a0f1c">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Amazshot">
+<meta property="og:title" content="Privacy Policy — Amazshot">
+<meta property="og:description" content="What data the Amazshot app and Amazshot Cloud keep, why, and for how long.">
+<meta property="og:url" content="https://amazshot.cloud/privacy.html">
+<meta property="og:image" content="https://amazshot.cloud/assets/og/cloud.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Amazshot Cloud: press ⌘U, share a link.">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/site.css">
 <script>
 (function () {
   try {
@@ -29,13 +42,15 @@
 
 <div class="wrap">
   <nav>
-    <a class="brand" href="./"><img src="assets/icon.png" alt="">Amazshot <span class="slash">/</span> <span style="color:var(--dim);font-weight:400">for macOS</span></a>
+    <a class="brand" href="./"><img src="assets/icon.png" alt="">Amazshot <span class="slash">/</span> <span class="for">for macOS</span></a>
     <div class="links">
       <a href="./#try">Try it</a>
+      <a href="./#cloud">Cloud</a>
       <a href="./#agents">Agents</a>
       <a href="changelog.html">Changelog</a>
       <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a>
       <span class="lang"><a href="privacy.html" data-lang="en" class="on">EN</a><a href="pt-br/privacy.html" data-lang="pt-br">PT</a></span>
+      <a class="btn signin" href="https://app.amazshot.cloud/login">Sign in</a>
       <a class="btn light" href="./#install">Install</a>
     </div>
   </nav>
@@ -87,7 +102,8 @@
 
       <h2>Companies that process data for us</h2>
       <ul>
-        <li><b>Cloudflare</b> hosts the service, stores images, delivers our emails and protects the service. To deliver pages and stop DDoS attacks, Cloudflare processes IP addresses. <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>.</li>
+        <li><b>Cloudflare</b> hosts the service (Workers and D1), stores images (R2) and protects the service. To deliver pages and stop DDoS attacks, Cloudflare processes IP addresses. <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>.</li>
+        <li><b>Amazon Web Services</b> sends our sign-in emails with Amazon SES, from <code class="inline">emails.amazshot.cloud</code>. To send them, it processes your email address. <a href="https://aws.amazon.com/privacy/">AWS’s privacy policy</a>.</li>
         <li><b>Stripe</b> processes payments. <a href="https://stripe.com/privacy">Stripe’s privacy policy</a>.</li>
       </ul>
 
@@ -140,7 +156,7 @@
 
 <div class="wrap"><footer>
   <span>Amazshot · free and open source · MIT</span>
-  <span><a href="changelog.html">Changelog</a> · <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="privacy.html" data-lang="en">English</a> · <a href="pt-br/privacy.html" data-lang="pt-br">Português</a></span>
+  <span><a href="changelog.html">Changelog</a> · <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="https://app.amazshot.cloud/login">Sign in</a> · <a href="privacy.html" data-lang="en">English</a> · <a href="pt-br/privacy.html" data-lang="pt-br">Português</a></span>
 </footer></div>
 
 <div class="toast-global" id="toast">Copied</div>

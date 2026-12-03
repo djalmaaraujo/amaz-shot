@@ -7,16 +7,26 @@ common=[
 ('for macOS</span>','para macOS</span>'),
 ('<a href="./#try">Try it</a>','<a href="./#try">Testar</a>'),
 ('<a href="./#agents">Agents</a>','<a href="./#agents">Agentes</a>'),
+('>Sign in</a>','>Entrar</a>'),
 ('>Install</a>\n','>Instalar</a>\n'),
 ('<span>Amazshot · free and open source · MIT</span>','<span>Amazshot · grátis e open source · MIT</span>'),
 ('<div class="toast-global" id="toast">Copied</div>','<div class="toast-global" id="toast">Copiado</div>'),
 ('<a href="terms.html">Terms</a>','<a href="terms.html">Termos</a>'),
 ('<a href="privacy.html">Privacy</a>','<a href="privacy.html">Privacidade</a>'),
 ]
-site_meta=[
-('<meta name="description" content="A free, open source macOS menu bar screenshot app. Freeze-and-select capture, pixel-perfect windows, a fast annotation editor, a CLI for AI agents and uploads to your own S3 bucket.">','<meta name="description" content="App de screenshots grátis e open source para a barra de menus do macOS. Captura com tela congelada, janelas com pixels perfeitos, editor rápido de anotações, um comando para agentes de IA e upload para o seu próprio bucket S3.">'),
-('<meta property="og:description" content="Screenshots, annotated and shared from the macOS menu bar. Free and open source.">','<meta property="og:description" content="Screenshots anotados e compartilhados direto da barra de menus do macOS. Grátis e open source.">'),
+home_meta=[
+('Amazshot: screenshots, annotated and shared from your menu bar.','Amazshot: screenshots anotados e compartilhados direto da barra de menus.'),
 ]
+def head_fix(s,page):
+    for a,b in [(f'<link rel="canonical" href="https://amazshot.cloud/{page}">',f'<link rel="canonical" href="https://amazshot.cloud/pt-br/{page}">'),
+                (f'<meta property="og:url" content="https://amazshot.cloud/{page}">',f'<meta property="og:url" content="https://amazshot.cloud/pt-br/{page}">'),
+                ('<meta property="og:locale" content="en_US">\n<meta property="og:locale:alternate" content="pt_BR">','<meta property="og:locale" content="pt_BR">\n<meta property="og:locale:alternate" content="en_US">')]:
+        if a not in s: raise SystemExit(f"{page or 'index.html'}: missing {a[:70]}")
+        s=s.replace(a,b)
+    s,n=re.subn(r'(https://amazshot\.cloud/assets/og/[a-z]+)\.png',r'\1-pt.png',s)
+    if not n: raise SystemExit(f"{page or 'index.html'}: missing og:image")
+    return s
+
 def lang_fix(s,page):
     # switcher: EN -> ../page ; PT -> page (on)
     s=s.replace(f'<span class="lang"><a href="{page or "./"}" data-lang="en" class="on">EN</a><a href="pt-br/{page}" data-lang="pt-br">PT</a></span>',
@@ -27,10 +37,15 @@ def lang_fix(s,page):
     return s
 
 index=[
-('<title>Amazshot — screenshots, annotated and shared from the menu bar</title>','<title>Amazshot — screenshots anotados e compartilhados pela barra de menus</title>'),
+('<title>Amazshot — free Mac screenshot app: capture, annotate, share a link</title>','<title>Amazshot — app de screenshots grátis para Mac: capture, anote, compartilhe um link</title>'),
+('Free, open source screenshot app for the Mac menu bar. Capture an area or a window, mark it up, then copy, pin or share a link with ⌘U.','App de screenshots grátis e open source para a barra de menus do Mac. Capture uma área ou janela, anote e copie, fixe ou compartilhe um link com ⌘U.'),
+('content="Amazshot — screenshots, annotated and shared from your menu bar"','content="Amazshot — screenshots anotados e compartilhados direto da barra de menus"'),
+('"inLanguage": "en"','"inLanguage": "pt-BR"'),
+('"operatingSystem": "macOS 14 or later"','"operatingSystem": "macOS 14 ou posterior"'),
 ('<span class="eyebrow">Free · open source · macOS 14+</span>','<span class="eyebrow">Grátis · open source · macOS 14+</span>'),
 ('<h1>Screenshots, annotated and shared from your menu bar.</h1>','<h1>Screenshots anotados e compartilhados direto da barra de menus.</h1>'),
-('<p class="lead">Freeze the screen and drag an area. Mark it up with arrows, boxes and steps. Then copy, pin or upload it. Your AI agents can use it too.</p>','<p class="lead">Congele a tela e arraste uma área. Marque com setas, caixas e passos numerados. Depois copie, fixe na tela ou faça upload. Seus agentes de IA também podem usar.</p>'),
+('<p class="lead">Freeze the screen and drag an area. Mark it up with arrows, boxes and steps. Then copy it, pin it, or press <kbd>⌘U</kbd> for a link. Your AI agents can use it too.</p>','<p class="lead">Congele a tela e arraste uma área. Marque com setas, caixas e passos numerados. Depois copie, fixe na tela ou aperte <kbd>⌘U</kbd> para ter um link. Seus agentes de IA também podem usar.</p>'),
+('<p class="hero-note cloud-note">Need a link to share? <a href="#cloud">Amazshot Cloud</a> links cost half a cent.</p>','<p class="hero-note cloud-note">Precisa de um link para compartilhar? Cada link do <a href="#cloud">Amazshot Cloud</a> custa meio centavo de dólar.</p>'),
 ('>Download for Mac</a>','>Baixar para Mac</a>'),
 ('>Try it in your browser →</a>','>Testar no navegador →</a>'),
 ('<p class="hero-note">or <code>','<p class="hero-note">ou <code>'),
@@ -55,7 +70,7 @@ index=[
 ('<h3>Thumbnail or editor</h3><p>After a capture, a thumbnail slides in and leaves on its own. Or skip it and open the editor right away.</p>','<h3>Miniatura ou editor</h3><p>Depois da captura, uma miniatura aparece e some sozinha. Ou pule ela e abra o editor direto.</p>'),
 ('<h3>Pin above everything</h3><p>Keep a capture floating over your work. Pinch to resize, scroll to fade, double-click to edit.</p>','<h3>Fixe acima de tudo</h3><p>Deixe uma captura flutuando sobre o seu trabalho. Pinça para redimensionar, rolagem para esmaecer, clique duplo para editar.</p>'),
 ('<h3>Delay and repeat</h3><p>Capture after a countdown, or grab the same area again in one keystroke.</p>','<h3>Atraso e repetição</h3><p>Capture depois de uma contagem regressiva, ou pegue a mesma área de novo com uma tecla.</p>'),
-('<h3>Private by default</h3><p>No account, no analytics. Nothing leaves your Mac unless you press Upload.</p>','<h3>Privado por padrão</h3><p>Sem conta, sem analytics. Nada sai do seu Mac, a não ser que você aperte Upload.</p>'),
+('<h3>Private by default</h3><p>No account needed, no analytics. Nothing leaves your Mac unless you press Upload.</p>','<h3>Privado por padrão</h3><p>Não precisa de conta, sem analytics. Nada sai do seu Mac, a não ser que você aperte Upload.</p>'),
 ('<div class="eyebrow">Built for AI agents</div>','<div class="eyebrow">Feito para agentes de IA</div>'),
 ('<h2>Let your agent <span class="grad-text">see your screen.</span></h2>','<h2>Deixe seu agente <span class="grad-text">ver sua tela.</span></h2>'),
 ('<p>Amazshot ships with an <code class="inline">amazshot</code> command. Claude Code, Codex or any script can capture a window, the screen or a region, and get a PNG path back.</p>','<p>O Amazshot vem com o comando <code class="inline">amazshot</code>. Claude Code, Codex ou qualquer script captura uma janela, a tela ou uma região e recebe o caminho de um PNG.</p>'),
@@ -67,9 +82,39 @@ index=[
 ('<span class="c"># JSON list</span>','<span class="c"># lista em JSON</span>'),
 ('<span class="c"># you drag</span>','<span class="c"># você arrasta</span>'),
 ('<span class="c"># you annotate</span>','<span class="c"># você anota</span>'),
-('<div class="eyebrow">Uploads</div>','<div class="eyebrow">Uploads</div>'),
+('<div class="eyebrow">Or bring your own bucket</div>','<div class="eyebrow">Ou use seu próprio bucket</div>'),
 ('<h2>Your bucket. <span class="grad-text">Your links.</span></h2>','<h2>Seu bucket. <span class="grad-text">Seus links.</span></h2>'),
-('<p>Press <kbd>⌘U</kbd> and the PNG goes to your own S3-compatible bucket. The link lands on your clipboard and in a Recent Uploads menu.</p>','<p>Aperte <kbd>⌘U</kbd> e o PNG vai para o seu bucket compatível com S3. O link cai no clipboard e no menu Recent Uploads.</p>'),
+('<p>Rather keep the files yourself? Press <kbd>⌘U</kbd> and the PNG goes to your own S3-compatible bucket, for free. The link lands on your clipboard and in a Recent Uploads menu.</p>','<p>Prefere guardar os arquivos você mesmo? Aperte <kbd>⌘U</kbd> e o PNG vai para o seu bucket compatível com S3, de graça. O link cai no clipboard e no menu Recent Uploads.</p>'),
+('<div class="eyebrow">Amazshot Cloud</div>','<div class="eyebrow">Amazshot Cloud</div>'),
+('<h2>Press ⌘U. <span class="grad-text">Share a link.</span></h2>','<h2>Aperte ⌘U. <span class="grad-text">Compartilhe um link.</span></h2>'),
+('<p>Optional hosted links for your screenshots. No bucket to set up and no subscription: buy credits once, and each link costs half a cent.</p>','<p>Links hospedados para os seus screenshots, se você quiser. Sem bucket para configurar e sem assinatura: compre créditos uma vez, e cada link custa meio centavo de dólar.</p>'),
+('<h3>Connect</h3><p>Create an account. In the app, open Settings → Upload, pick Amazshot Cloud and click <b>Connect account…</b>. Approve the short code in your browser.</p>','<h3>Conecte</h3><p>Crie uma conta. No app, abra Settings → Upload, escolha Amazshot Cloud e clique em <b>Connect account…</b>. Aprove o código curto no navegador.</p>'),
+('<h3>Press ⌘U</h3><p>Upload from the editor, or from the thumbnail after a capture. The link lands on your clipboard.</p>','<h3>Aperte ⌘U</h3><p>Faça upload pelo editor, ou pela miniatura depois da captura. O link cai no seu clipboard.</p>'),
+('<h3>Share the link</h3><p>Links live on your own subdomain, <code class="inline">you.amazshot.cloud</code>. Share a page that shows the image, or the image file itself for Markdown and chat.</p>','<h3>Compartilhe o link</h3><p>Os links ficam no seu próprio subdomínio, <code class="inline">voce.amazshot.cloud</code>. Compartilhe uma página que mostra a imagem, ou o arquivo da imagem para Markdown e chat.</p>'),
+('<h3 class="sub">Pay for what you share</h3>','<h3 class="sub">Pague pelo que compartilhar</h3>'),
+('<span>1,000 credits</span>','<span>1.000 créditos</span>'),('<span>2,000 credits</span>','<span>2.000 créditos</span>'),('<span>5,000 credits</span>','<span>5.000 créditos</span>'),
+('<li><b>6-month link</b> 1 credit · US$0.005</li>','<li><b>Link de 6 meses</b> 1 crédito · US$0,005</li>'),
+('<li><b>1-year link</b> 2 credits · US$0.01 · up to 20% of your active images</li>','<li><b>Link de 1 ano</b> 2 créditos · US$0,01 · até 20% das suas imagens ativas</li>'),
+('<li><b>Credits never expire.</b> Pay with Stripe.</li>','<li><b>Os créditos não expiram.</b> Pagamento pela Stripe.</li>'),
+('<h3 class="sub">Your account</h3>','<h3 class="sub">Sua conta</h3>'),
+('<li>Sign in with a 6-digit code sent to your email. No password.</li>','<li>Entre com um código de 6 dígitos enviado para o seu e-mail. Sem senha.</li>'),
+('<li>The dashboard lists your shots, billing, linked computers and account.</li>','<li>O painel mostra seus screenshots, a cobrança, os computadores conectados e a conta.</li>'),
+('<li>Delete any image, or your whole account, at any time.</li>','<li>Apague qualquer imagem, ou a conta inteira, quando quiser.</li>'),
+('<li>No ads. Your images never train AI.</li>','<li>Sem anúncios. Suas imagens nunca treinam IA.</li>'),
+('>Create account</a>','>Criar conta</a>'),
+('<h3 class="sub">Questions</h3>','<h3 class="sub">Perguntas</h3>'),
+('Do credits expire?','Os créditos expiram?'),
+('No. Credits never expire. Buy once and use them when you need them.','Não. Os créditos nunca expiram. Compre uma vez e use quando precisar.'),
+('What happens when a link reaches 6 months?','O que acontece quando um link chega a 6 meses?'),
+('The link stops working and the image is deleted. Need it longer? Before you upload, set Keep images for to 12 months in Settings → Upload. That link costs 2 credits.','O link para de funcionar e a imagem é apagada. Precisa de mais tempo? Antes do upload, mude Keep images for para 12 months em Settings → Upload. Esse link custa 2 créditos.'),
+('Can I delete my images?','Posso apagar minhas imagens?'),
+('Yes. Delete any image at any time in the dashboard. You can also delete your account: we erase all your images and account data within 5 business days.','Sim. Apague qualquer imagem a qualquer momento no painel. Você também pode excluir sua conta: apagamos todas as suas imagens e os dados da conta em até 5 dias úteis.'),
+('Are links private?','Os links são privados?'),
+('Links are unlisted, not private. Anyone with the link can see the image, so don’t upload anything you wouldn’t want a stranger to see.','Os links são não listados, e não privados. Qualquer pessoa com o link pode ver a imagem, então não envie nada que você não queira que um estranho veja.'),
+('Can I still upload to my own S3 bucket?','Ainda posso fazer upload para o meu bucket S3?'),
+('Yes. Uploads to your own S3-compatible bucket stay free and built into the app. Amazshot Cloud is optional.','Sim. O upload para o seu bucket compatível com S3 continua grátis e dentro do app. O Amazshot Cloud é opcional.'),
+('Do I need an account to use the app?','Preciso de conta para usar o app?'),
+('No. The app is free and works without an account. You need one only for Amazshot Cloud.','Não. O app é grátis e funciona sem conta. Você só precisa de uma para o Amazshot Cloud.'),
 ('<p>The secret key stays in your Keychain. Requests are signed on your Mac, no SDK, no middleman.</p>','<p>A chave secreta fica no seu Keychain. As requisições são assinadas no seu Mac, sem SDK e sem intermediário.</p>'),
 ('<div class="step"><div class="n">1</div><div>Capture and mark it up</div></div>','<div class="step"><div class="n">1</div><div>Capture e marque</div></div>'),
 ('<div class="step"><div class="n">2</div><div>Press <kbd>⌘U</kbd></div></div>','<div class="step"><div class="n">2</div><div>Aperte <kbd>⌘U</kbd></div></div>'),
@@ -79,16 +124,6 @@ index=[
 ('<p>Drive it from Raycast, Alfred, Shortcuts or a shell script. In Finder, right-click any image and pick <b>Open in Amazshot</b> or <b>Upload with Amazshot</b>.</p>','<p>Controle pelo Raycast, Alfred, Atalhos ou um script de shell. No Finder, clique com o botão direito numa imagem e escolha <b>Open in Amazshot</b> ou <b>Upload with Amazshot</b>.</p>'),
 ('<span class="c"># after 5 s</span>','<span class="c"># depois de 5 s</span>'),
 ('<span class="c"># edit it</span>','<span class="c"># edita</span>'),
-('<span class="badge">Coming soon</span>','<span class="badge">Em breve</span>'),
-("<p>Your own screenshot cloud, set up your way. Not ready yet — here is where it's going.</p>","<p>Sua própria nuvem de screenshots, do seu jeito. Ainda não está pronta — é para cá que ela vai.</p>"),
-('<h3>Your own image cloud</h3><p>A configurable home for every capture, on your domain, with your rules for who sees what.</p>','<h3>Sua nuvem de imagens</h3><p>Um lugar configurável para cada captura, no seu domínio, com suas regras de quem vê o quê.</p>'),
-('<h3>Open to your AI agents</h3><p>Agents read, search and share your screenshots through the same <code class="inline">amazshot</code> command and an API.</p>','<h3>Aberta aos seus agentes de IA</h3><p>Agentes leem, buscam e compartilham seus screenshots pelo mesmo comando <code class="inline">amazshot</code> e por uma API.</p>'),
-('<h3>Served fast, cached</h3><p>Uploads go out through a cache, so links open instantly and survive a busy day in Slack.</p>','<h3>Rápida, com cache</h3><p>Os uploads saem por um cache, então os links abrem na hora e aguentam um dia cheio no Slack.</p>'),
-('<h3>Thumbnails built in</h3><p>Ask for any size in the URL and get a sharp thumbnail back, ready for previews and docs.</p>','<h3>Miniaturas prontas</h3><p>Peça qualquer tamanho na URL e receba uma miniatura nítida, pronta para prévias e docs.</p>'),
-('<h3>AI that reads your shots</h3><p>Every upload can be analyzed by AI, so you get the text, objects and context in the image, ready to search.</p>','<h3>IA que lê seus prints</h3><p>Cada upload pode ser analisado por IA: você recebe o texto, os objetos e o contexto da imagem, prontos para buscar.</p>'),
-('<h3>Pick your username</h3><p>Short links under your own name, like <code class="inline">…/you/abc123</code>.</p>','<h3>Escolha seu username</h3><p>Links curtos com o seu nome, como <code class="inline">…/voce/abc123</code>.</p>'),
-('<h3>Bring your own domain</h3><p>Point <code class="inline">shots.yourcompany.com</code> at it and every link carries your brand.</p>','<h3>Use seu próprio domínio</h3><p>Aponte <code class="inline">prints.suaempresa.com.br</code> para ela e todo link leva a sua marca.</p>'),
-('<h3>Pay per use</h3><p>No plans, no subscription. Start with $5 of credit and top up only when you want to.</p>','<h3>Pague pelo uso</h3><p>Sem plano, sem assinatura. Comece com US$ 5 de crédito e recarregue só quando quiser.</p>'),
 ('alt="Amazshot icon"','alt="Ícone do Amazshot"'),
 ('<h2>Get Amazshot</h2>','<h2>Baixe o Amazshot</h2>'),
 ('data-copy="brew install djalmaaraujo/tap/amaz-shot">Copy</button>\n','data-copy="brew install djalmaaraujo/tap/amaz-shot">Copiar</button>\n'),
@@ -98,6 +133,8 @@ index=[
 ]
 changelog=[
 ('<title>Changelog — Amazshot</title>','<title>Novidades — Amazshot</title>'),
+('content="Changelog — Amazshot"','content="Novidades — Amazshot"'),
+('What changed in each Amazshot release: new features and fixes in the free macOS screenshot app.','O que mudou em cada versão do Amazshot: novos recursos e correções do app de screenshots grátis para macOS.'),
 ('<div class="eyebrow">Changelog</div>','<div class="eyebrow">Changelog</div>'),
 ("<h2>What's new in <span class=\"grad-text\">Amazshot</span></h2>",'<h2>Novidades do <span class="grad-text">Amazshot</span></h2>'),
 ('<p>Update with <code class="inline">','<p>Atualize com <code class="inline">'),
@@ -142,6 +179,7 @@ changelog=[
 ('<li>Global shortcuts you can change, <code>amazshot://</code> links, launch at login.</li>','<li>Atalhos globais que você pode mudar, links <code>amazshot://</code>, abrir ao iniciar a sessão.</li>'),
 ]
 legal=[
+('Amazshot Cloud: press ⌘U, share a link.','Amazshot Cloud: aperte ⌘U, compartilhe um link.'),
 ('<p class="updated">Last updated: December 3, 2026</p>','<p class="updated">Última atualização: 3 de dezembro de 2026</p>'),
 ('<p class="summary"><b>In short:</b> links are unlisted, not private · images delete themselves after 6 or 12 months · deleting your account erases everything within 5 business days · no AI training · no ads.</p>','<p class="summary"><b>Em resumo:</b> links não listados, e não privados · imagens se apagam sozinhas após 6 ou 12 meses · ao excluir a conta, apagamos tudo em até 5 dias úteis · sem treino de IA · sem anúncios.</p>'),
 ('<h2>Who we are</h2>','<h2>Quem somos</h2>'),
@@ -160,7 +198,6 @@ terms=[
 ('<title>Terms of Use — Amazshot</title>','<title>Termos de Uso — Amazshot</title>'),
 ('content="The terms for using the Amazshot app, this website and Amazshot Cloud."','content="Os termos para usar o app Amazshot, este site e o Amazshot Cloud."'),
 ('<meta property="og:title" content="Terms of Use — Amazshot">','<meta property="og:title" content="Termos de Uso — Amazshot">'),
-('<link rel="canonical" href="https://amazshot.cloud/terms.html">','<link rel="canonical" href="https://amazshot.cloud/pt-br/terms.html">'),
 ('<h1>Terms of Use</h1>','<h1>Termos de Uso</h1>'),
 ('<p>Amazshot is run by Djalma Araujo, an individual in Brazil. In these terms, “we” means him, and “you” means anyone who uses the Amazshot app, this website or Amazshot Cloud.</p>','<p>O Amazshot é mantido por Djalma Araujo, pessoa física no Brasil. Nestes termos, “nós” é ele, e “você” é qualquer pessoa que usa o app Amazshot, este site ou o Amazshot Cloud.</p>'),
 ('<p>By using Amazshot Cloud, you agree to these terms. If you don’t agree, don’t use it.</p>','<p>Ao usar o Amazshot Cloud, você aceita estes termos. Se não concordar, não use o serviço.</p>'),
@@ -208,7 +245,6 @@ privacy=[
 ('<title>Privacy Policy — Amazshot</title>','<title>Política de Privacidade — Amazshot</title>'),
 ('content="What data the Amazshot app and Amazshot Cloud keep, why, and for how long."','content="Quais dados o app Amazshot e o Amazshot Cloud guardam, por quê e por quanto tempo."'),
 ('<meta property="og:title" content="Privacy Policy — Amazshot">','<meta property="og:title" content="Política de Privacidade — Amazshot">'),
-('<link rel="canonical" href="https://amazshot.cloud/privacy.html">','<link rel="canonical" href="https://amazshot.cloud/pt-br/privacy.html">'),
 ('<h1>Privacy Policy</h1>','<h1>Política de Privacidade</h1>'),
 ('<p>Amazshot is run by Djalma Araujo, an individual in Brazil. He decides how the data below is used. For anything about your data, email ','<p>O Amazshot é mantido por Djalma Araujo, pessoa física no Brasil. É ele quem decide como os dados abaixo são usados. Para qualquer assunto sobre seus dados, mande um e-mail para '),
 ('<p>The Amazshot app collects no data. It has no analytics and no account. When you upload to your own S3 bucket, the image goes straight from your Mac to that bucket. We never see it.</p>','<p>O app Amazshot não coleta nenhum dado. Ele não tem analytics nem conta. Quando você faz upload para o seu próprio bucket S3, a imagem vai direto do seu Mac para esse bucket. Nós nunca a vemos.</p>'),
@@ -231,7 +267,8 @@ privacy=[
 ('<h2>Payments</h2>','<h2>Pagamentos</h2>'),
 ('<p>Stripe processes payments. Your card details go to Stripe and never reach us. We keep only your Stripe customer id, and the amount, date and credits of each purchase.</p>','<p>A Stripe processa os pagamentos. Os dados do seu cartão vão para a Stripe e nunca chegam até nós. Guardamos só seu id de cliente na Stripe, e o valor, a data e os créditos de cada compra.</p>'),
 ('<h2>Companies that process data for us</h2>','<h2>Empresas que tratam dados para nós</h2>'),
-('<li><b>Cloudflare</b> hosts the service, stores images, delivers our emails and protects the service. To deliver pages and stop DDoS attacks, Cloudflare processes IP addresses. <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>.</li>','<li>A <b>Cloudflare</b> hospeda o serviço, guarda as imagens, entrega nossos e-mails e protege o serviço. Para entregar as páginas e barrar ataques DDoS, a Cloudflare trata endereços IP. <a href="https://www.cloudflare.com/privacypolicy/">Política de privacidade da Cloudflare</a>.</li>'),
+('<li><b>Cloudflare</b> hosts the service (Workers and D1), stores images (R2) and protects the service. To deliver pages and stop DDoS attacks, Cloudflare processes IP addresses. <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>.</li>','<li>A <b>Cloudflare</b> hospeda o serviço (Workers e D1), guarda as imagens (R2) e protege o serviço. Para entregar as páginas e barrar ataques DDoS, a Cloudflare trata endereços IP. <a href="https://www.cloudflare.com/privacypolicy/">Política de privacidade da Cloudflare</a>.</li>'),
+('<li><b>Amazon Web Services</b> sends our sign-in emails with Amazon SES, from <code class="inline">emails.amazshot.cloud</code>. To send them, it processes your email address. <a href="https://aws.amazon.com/privacy/">AWS’s privacy policy</a>.</li>','<li>A <b>Amazon Web Services</b> envia nossos e-mails de login pelo Amazon SES, a partir de <code class="inline">emails.amazshot.cloud</code>. Para enviá-los, ela trata seu endereço de e-mail. <a href="https://aws.amazon.com/privacy/">Política de privacidade da AWS</a>.</li>'),
 ('<li><b>Stripe</b> processes payments. <a href="https://stripe.com/privacy">Stripe’s privacy policy</a>.</li>','<li>A <b>Stripe</b> processa os pagamentos. <a href="https://stripe.com/privacy">Política de privacidade da Stripe</a>.</li>'),
 ('<h2>AI</h2>','<h2>IA</h2>'),
 ('<p>We don’t use your images or any of your content to train AI models.</p>','<p>Não usamos suas imagens nem nenhum conteúdo seu para treinar modelos de IA.</p>'),
@@ -259,9 +296,10 @@ privacy=[
 ('<p>We may update this policy. When we do, we change the “Last updated” date at the top of this page.</p>','<p>Podemos atualizar esta política. Quando isso acontecer, mudamos a data de “Última atualização” no topo desta página.</p>'),
 ('<p>See also the <a href="terms.html">Terms of Use</a>.</p>','<p>Veja também os <a href="terms.html">Termos de Uso</a>.</p>'),
 ]
-for name,pairs,page in [('index.html',site_meta+index,''),('changelog.html',site_meta+changelog,'changelog.html'),('terms.html',terms+legal,'terms.html'),('privacy.html',privacy+legal,'privacy.html')]:
+for name,pairs,page in [('index.html',home_meta+index,''),('changelog.html',home_meta+changelog,'changelog.html'),('terms.html',terms+legal,'terms.html'),('privacy.html',privacy+legal,'privacy.html')]:
     s=open(name).read()
     s=lang_fix(s,page)
+    s=head_fix(s,page)
     for a,b in common+pairs:
         if a not in s: raise SystemExit(f"{name}: missing {a[:70]}")
         s=s.replace(a,b)

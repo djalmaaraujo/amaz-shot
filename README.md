@@ -169,9 +169,9 @@ swift make_icon.swift   # regenerate AppIcon.icns and the menu bar mark
 
 The website lives in `docs/` (GitHub Pages). The Portuguese pages in `docs/pt-br/` are generated from the English ones with `python3 scripts/site_pt.py`.
 
-## Coming soon: Amazshot Cloud
+## Amazshot Cloud
 
-An optional hosted home for your screenshots: your own username or domain, fast cached links, thumbnails, AI that reads your images, access for your agents, and pay-per-use credit instead of a subscription. The app keeps working with your own bucket. [More on the website](https://amazshot.cloud/#soon).
+Optional hosted links. Connect the app in Settings → Upload, press <kbd>⌘U</kbd>, and share a link on `<username>.amazshot.cloud`. You pay with credits that never expire: US$5 buys 1,000 credits, and a 6-month link costs 1 credit. Uploads to your own bucket stay free. [Pricing and FAQ](https://amazshot.cloud/#cloud) · [Sign in](https://app.amazshot.cloud/login).
 
 ## Privacy
 

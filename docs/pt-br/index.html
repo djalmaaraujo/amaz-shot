@@ -3,27 +3,149 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Amazshot — screenshots anotados e compartilhados pela barra de menus</title>
-<meta name="description" content="App de screenshots grátis e open source para a barra de menus do macOS. Captura com tela congelada, janelas com pixels perfeitos, editor rápido de anotações, um comando para agentes de IA e upload para o seu próprio bucket S3.">
-<meta property="og:title" content="Amazshot">
-<meta property="og:description" content="Screenshots anotados e compartilhados direto da barra de menus do macOS. Grátis e open source.">
-<meta property="og:image" content="https://amazshot.cloud/assets/screenshot-editor.png">
-<link rel="icon" href="../assets/icon.png">
-<link rel="stylesheet" href="../assets/site.css">
+<title>Amazshot — app de screenshots grátis para Mac: capture, anote, compartilhe um link</title>
+<meta name="description" content="App de screenshots grátis e open source para a barra de menus do Mac. Capture uma área ou janela, anote e copie, fixe ou compartilhe um link com ⌘U.">
+<link rel="canonical" href="https://amazshot.cloud/pt-br/">
 <link rel="alternate" hreflang="en" href="https://amazshot.cloud/">
 <link rel="alternate" hreflang="pt-BR" href="https://amazshot.cloud/pt-br/">
+<link rel="alternate" hreflang="x-default" href="https://amazshot.cloud/">
+<meta name="theme-color" content="#0a0f1c">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Amazshot">
+<meta property="og:title" content="Amazshot — screenshots anotados e compartilhados direto da barra de menus">
+<meta property="og:description" content="App de screenshots grátis e open source para a barra de menus do Mac. Capture uma área ou janela, anote e copie, fixe ou compartilhe um link com ⌘U.">
+<meta property="og:url" content="https://amazshot.cloud/pt-br/">
+<meta property="og:image" content="https://amazshot.cloud/assets/og/home-pt.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Amazshot: screenshots anotados e compartilhados direto da barra de menus.">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icon.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://amazshot.cloud/#org",
+   "name": "Amazshot",
+   "url": "https://amazshot.cloud/",
+   "logo": "https://amazshot.cloud/assets/icon.png",
+   "email": "support@amazshot.cloud",
+   "sameAs": [
+    "https://github.com/djalmaaraujo/amaz-shot"
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://amazshot.cloud/#website",
+   "name": "Amazshot",
+   "url": "https://amazshot.cloud/",
+   "inLanguage": "pt-BR",
+   "publisher": {
+    "@id": "https://amazshot.cloud/#org"
+   }
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://amazshot.cloud/#app",
+   "name": "Amazshot",
+   "description": "App de screenshots grátis e open source para a barra de menus do Mac. Capture uma área ou janela, anote e copie, fixe ou compartilhe um link com ⌘U.",
+   "url": "https://amazshot.cloud/",
+   "operatingSystem": "macOS 14 ou posterior",
+   "applicationCategory": "UtilitiesApplication",
+   "softwareVersion": "1.5.0",
+   "downloadUrl": "https://github.com/djalmaaraujo/amaz-shot/releases/latest/download/Amazshot.dmg",
+   "image": "https://amazshot.cloud/assets/og/home-pt.png",
+   "screenshot": "https://amazshot.cloud/assets/screenshot-editor.png",
+   "license": "https://opensource.org/licenses/MIT",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+   },
+   "publisher": {
+    "@id": "https://amazshot.cloud/#org"
+   }
+  }
+ ]
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "Os créditos expiram?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Não. Os créditos nunca expiram. Compre uma vez e use quando precisar."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "O que acontece quando um link chega a 6 meses?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "O link para de funcionar e a imagem é apagada. Precisa de mais tempo? Antes do upload, mude Keep images for para 12 months em Settings → Upload. Esse link custa 2 créditos."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Posso apagar minhas imagens?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Sim. Apague qualquer imagem a qualquer momento no painel. Você também pode excluir sua conta: apagamos todas as suas imagens e os dados da conta em até 5 dias úteis."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Os links são privados?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Os links são não listados, e não privados. Qualquer pessoa com o link pode ver a imagem, então não envie nada que você não queira que um estranho veja."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Ainda posso fazer upload para o meu bucket S3?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Sim. O upload para o seu bucket compatível com S3 continua grátis e dentro do app. O Amazshot Cloud é opcional."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Preciso de conta para usar o app?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Não. O app é grátis e funciona sem conta. Você só precisa de uma para o Amazshot Cloud."
+   }
+  }
+ ]
+}
+</script>
 </head>
 <body>
 
 <div class="wrap">
   <nav>
-    <a class="brand" href="./"><img src="../assets/icon.png" alt="">Amazshot <span class="slash">/</span> <span style="color:var(--dim);font-weight:400">para macOS</span></a>
+    <a class="brand" href="./"><img src="../assets/icon.png" alt="">Amazshot <span class="slash">/</span> <span class="for">para macOS</span></a>
     <div class="links">
       <a href="./#try">Testar</a>
+      <a href="./#cloud">Cloud</a>
       <a href="./#agents">Agentes</a>
       <a href="changelog.html">Changelog</a>
       <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a>
       <span class="lang"><a href="../" data-lang="en">EN</a><a href="./" data-lang="pt-br" class="on">PT</a></span>
+      <a class="btn signin" href="https://app.amazshot.cloud/login">Entrar</a>
       <a class="btn light" href="./#install">Instalar</a>
     </div>
   </nav>
@@ -32,12 +154,13 @@
       <div class="hero-copy">
         <span class="eyebrow">Grátis · open source · macOS 14+</span>
         <h1>Screenshots anotados e compartilhados direto da barra de menus.</h1>
-        <p class="lead">Congele a tela e arraste uma área. Marque com setas, caixas e passos numerados. Depois copie, fixe na tela ou faça upload. Seus agentes de IA também podem usar.</p>
+        <p class="lead">Congele a tela e arraste uma área. Marque com setas, caixas e passos numerados. Depois copie, fixe na tela ou aperte <kbd>⌘U</kbd> para ter um link. Seus agentes de IA também podem usar.</p>
         <div class="hero-ctas">
           <a class="btn solid big" href="https://github.com/djalmaaraujo/amaz-shot/releases/latest/download/Amazshot.dmg">Baixar para Mac</a>
           <a class="btn light big" href="#try">Testar no navegador →</a>
         </div>
         <p class="hero-note">ou <code>brew install djalmaaraujo/tap/amaz-shot</code> <button class="btn" data-copy="brew install djalmaaraujo/tap/amaz-shot">Copiar</button></p>
+        <p class="hero-note cloud-note">Precisa de um link para compartilhar? Cada link do <a href="#cloud">Amazshot Cloud</a> custa meio centavo de dólar.</p>
       </div>
       <div class="panel grid-bg hero-shot reveal seen">
         <img src="../assets/editor-window.png" alt="O editor do Amazshot com setas, passos numerados, texto pixelado e uma legenda">
@@ -118,7 +241,80 @@
       <div class="card reveal"><span class="idx">05</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
         <h3>Atraso e repetição</h3><p>Capture depois de uma contagem regressiva, ou pegue a mesma área de novo com uma tecla.</p></div>
       <div class="card reveal"><span class="idx">06</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
-        <h3>Privado por padrão</h3><p>Sem conta, sem analytics. Nada sai do seu Mac, a não ser que você aperte Upload.</p></div>
+        <h3>Privado por padrão</h3><p>Não precisa de conta, sem analytics. Nada sai do seu Mac, a não ser que você aperte Upload.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="cloud">
+  <div class="wrap">
+    <div class="head reveal">
+      <div class="eyebrow">Amazshot Cloud</div>
+      <h2>Aperte ⌘U. <span class="grad-text">Compartilhe um link.</span></h2>
+      <p>Links hospedados para os seus screenshots, se você quiser. Sem bucket para configurar e sem assinatura: compre créditos uma vez, e cada link custa meio centavo de dólar.</p>
+    </div>
+    <div class="grid">
+      <div class="card reveal"><span class="idx">01</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></div>
+        <h3>Conecte</h3><p>Crie uma conta. No app, abra Settings → Upload, escolha Amazshot Cloud e clique em <b>Connect account…</b>. Aprove o código curto no navegador.</p></div>
+      <div class="card reveal"><span class="idx">02</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a5 5 0 0 1-.6-9.96A7 7 0 0 1 20 10a4 4 0 0 1-1 7.9"/><path d="M12 12v9M9 15l3-3 3 3"/></svg></div>
+        <h3>Aperte ⌘U</h3><p>Faça upload pelo editor, ou pela miniatura depois da captura. O link cai no seu clipboard.</p></div>
+      <div class="card reveal"><span class="idx">03</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></div>
+        <h3>Compartilhe o link</h3><p>Os links ficam no seu próprio subdomínio, <code class="inline">voce.amazshot.cloud</code>. Compartilhe uma página que mostra a imagem, ou o arquivo da imagem para Markdown e chat.</p></div>
+    </div>
+    <div class="split cloud-split">
+      <div class="reveal">
+        <h3 class="sub">Pague pelo que compartilhar</h3>
+        <div class="packs">
+          <div class="pack"><b>US$5</b><span>1.000 créditos</span></div>
+          <div class="pack"><b>US$10</b><span>2.000 créditos</span></div>
+          <div class="pack"><b>US$25</b><span>5.000 créditos</span></div>
+        </div>
+        <ul class="facts">
+          <li><b>Link de 6 meses</b> 1 crédito · US$0,005</li>
+          <li><b>Link de 1 ano</b> 2 créditos · US$0,01 · até 20% das suas imagens ativas</li>
+          <li><b>Os créditos não expiram.</b> Pagamento pela Stripe.</li>
+        </ul>
+      </div>
+      <div class="reveal">
+        <h3 class="sub">Sua conta</h3>
+        <ul class="facts">
+          <li>Entre com um código de 6 dígitos enviado para o seu e-mail. Sem senha.</li>
+          <li>O painel mostra seus screenshots, a cobrança, os computadores conectados e a conta.</li>
+          <li>Apague qualquer imagem, ou a conta inteira, quando quiser.</li>
+          <li>Sem anúncios. Suas imagens nunca treinam IA.</li>
+        </ul>
+        <div class="hero-ctas">
+          <a class="btn solid" href="https://app.amazshot.cloud/login">Criar conta</a>
+          <a class="btn light" href="https://app.amazshot.cloud/login">Entrar</a>
+          <a class="btn" href="https://github.com/djalmaaraujo/amaz-shot/releases/latest/download/Amazshot.dmg">Baixar para Mac</a>
+        </div>
+      </div>
+    </div>
+    <div class="faq reveal">
+      <h3 class="sub">Perguntas</h3>
+      <details><summary>Os créditos expiram?</summary><p>Não. Os créditos nunca expiram. Compre uma vez e use quando precisar.</p></details>
+      <details><summary>O que acontece quando um link chega a 6 meses?</summary><p>O link para de funcionar e a imagem é apagada. Precisa de mais tempo? Antes do upload, mude Keep images for para 12 months em Settings → Upload. Esse link custa 2 créditos.</p></details>
+      <details><summary>Posso apagar minhas imagens?</summary><p>Sim. Apague qualquer imagem a qualquer momento no painel. Você também pode excluir sua conta: apagamos todas as suas imagens e os dados da conta em até 5 dias úteis.</p></details>
+      <details><summary>Os links são privados?</summary><p>Os links são não listados, e não privados. Qualquer pessoa com o link pode ver a imagem, então não envie nada que você não queira que um estranho veja.</p></details>
+      <details><summary>Ainda posso fazer upload para o meu bucket S3?</summary><p>Sim. O upload para o seu bucket compatível com S3 continua grátis e dentro do app. O Amazshot Cloud é opcional.</p></details>
+      <details><summary>Preciso de conta para usar o app?</summary><p>Não. O app é grátis e funciona sem conta. Você só precisa de uma para o Amazshot Cloud.</p></details>
+    </div>
+  </div>
+</section>
+
+<section id="upload">
+  <div class="wrap split">
+    <div class="reveal">
+      <div class="eyebrow">Ou use seu próprio bucket</div>
+      <h2>Seu bucket. <span class="grad-text">Seus links.</span></h2>
+      <p>Prefere guardar os arquivos você mesmo? Aperte <kbd>⌘U</kbd> e o PNG vai para o seu bucket compatível com S3, de graça. O link cai no clipboard e no menu Recent Uploads.</p>
+      <p>A chave secreta fica no seu Keychain. As requisições são assinadas no seu Mac, sem SDK e sem intermediário.</p>
+      <div class="providers"><span>AWS S3</span><span>Cloudflare R2</span><span>Backblaze B2</span><span>DigitalOcean Spaces</span><span>Wasabi</span><span>MinIO</span></div>
+    </div>
+    <div class="flow reveal">
+      <div class="step"><div class="n">1</div><div>Capture e marque</div></div>
+      <div class="step"><div class="n">2</div><div>Aperte <kbd>⌘U</kbd></div></div>
+      <div class="step"><div class="n">3</div><div><code>https://shots.example.com/amazshot/20261202-185858.png</code></div></div>
     </div>
   </div>
 </section>
@@ -148,22 +344,6 @@
   </div>
 </section>
 
-<section id="upload">
-  <div class="wrap split">
-    <div class="reveal">
-      <div class="eyebrow">Uploads</div>
-      <h2>Seu bucket. <span class="grad-text">Seus links.</span></h2>
-      <p>Aperte <kbd>⌘U</kbd> e o PNG vai para o seu bucket compatível com S3. O link cai no clipboard e no menu Recent Uploads.</p>
-      <p>A chave secreta fica no seu Keychain. As requisições são assinadas no seu Mac, sem SDK e sem intermediário.</p>
-      <div class="providers"><span>AWS S3</span><span>Cloudflare R2</span><span>Backblaze B2</span><span>DigitalOcean Spaces</span><span>Wasabi</span><span>MinIO</span></div>
-    </div>
-    <div class="flow reveal">
-      <div class="step"><div class="n">1</div><div>Capture e marque</div></div>
-      <div class="step"><div class="n">2</div><div>Aperte <kbd>⌘U</kbd></div></div>
-      <div class="step"><div class="n">3</div><div><code>https://shots.example.com/amazshot/20261202-185858.png</code></div></div>
-    </div>
-  </div>
-</section>
 
 <section>
   <div class="wrap split">
@@ -180,33 +360,6 @@
   </div>
 </section>
 
-<section id="soon">
-  <div class="wrap">
-    <div class="head reveal">
-      <span class="badge">Em breve</span>
-      <h2>Amazshot <span class="grad-text">Cloud</span></h2>
-      <p>Sua própria nuvem de screenshots, do seu jeito. Ainda não está pronta — é para cá que ela vai.</p>
-    </div>
-    <div class="soon-grid">
-      <div class="card reveal"><span class="idx">07</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a5 5 0 0 1-.6-9.96A7 7 0 0 1 20 10a4 4 0 0 1-1 7.9"/><path d="M12 12v9M9 15l3-3 3 3"/></svg></div>
-        <h3>Sua nuvem de imagens</h3><p>Um lugar configurável para cada captura, no seu domínio, com suas regras de quem vê o quê.</p></div>
-      <div class="card reveal"><span class="idx">08</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.01M15 9h.01M9 15c1.5 1 4.5 1 6 0"/></svg></div>
-        <h3>Aberta aos seus agentes de IA</h3><p>Agentes leem, buscam e compartilham seus screenshots pelo mesmo comando <code class="inline">amazshot</code> e por uma API.</p></div>
-      <div class="card reveal"><span class="idx">09</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div>
-        <h3>Rápida, com cache</h3><p>Os uploads saem por um cache, então os links abrem na hora e aguentam um dia cheio no Slack.</p></div>
-      <div class="card reveal"><span class="idx">10</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="12" height="12" rx="2"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></div>
-        <h3>Miniaturas prontas</h3><p>Peça qualquer tamanho na URL e receba uma miniatura nítida, pronta para prévias e docs.</p></div>
-      <div class="card reveal"><span class="idx">11</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></div>
-        <h3>IA que lê seus prints</h3><p>Cada upload pode ser analisado por IA: você recebe o texto, os objetos e o contexto da imagem, prontos para buscar.</p></div>
-      <div class="card reveal"><span class="idx">12</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>
-        <h3>Escolha seu username</h3><p>Links curtos com o seu nome, como <code class="inline">…/voce/abc123</code>.</p></div>
-      <div class="card reveal"><span class="idx">13</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
-        <h3>Use seu próprio domínio</h3><p>Aponte <code class="inline">prints.suaempresa.com.br</code> para ela e todo link leva a sua marca.</p></div>
-      <div class="card reveal"><span class="idx">14</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg></div>
-        <h3>Pague pelo uso</h3><p>Sem plano, sem assinatura. Comece com US$ 5 de crédito e recarregue só quando quiser.</p></div>
-    </div>
-  </div>
-</section>
 
 <section id="install">
   <div class="wrap">
@@ -227,7 +380,7 @@
 
 <div class="wrap"><footer>
   <span>Amazshot · grátis e open source · MIT</span>
-  <span><a href="changelog.html">Changelog</a> · <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a> · <a href="terms.html">Termos</a> · <a href="privacy.html">Privacidade</a> · <a href="../" data-lang="en">English</a> · <a href="./" data-lang="pt-br">Português</a></span>
+  <span><a href="changelog.html">Changelog</a> · <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a> · <a href="terms.html">Termos</a> · <a href="privacy.html">Privacidade</a> · <a href="https://app.amazshot.cloud/login">Entrar</a> · <a href="../" data-lang="en">English</a> · <a href="./" data-lang="pt-br">Português</a></span>
 </footer></div>
 
 <div class="toast-global" id="toast">Copiado</div>
