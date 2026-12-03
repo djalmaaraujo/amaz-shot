@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.6.0 — 2026-12-03
+
+### Added
+- Amazshot Cloud is now a subscription: US$0.50/month, billed US$12 every 2 years at the launch price (until March 31, 2027). Auto-renew is one switch, and you can turn it off any time.
+- A Cloud tab in Settings. Link this Mac with your email: open the link we send, or type the 6-digit code. Then pick your address, subscribe, and see your pass, your links and your renewal date in one place.
+- A Cloud Links window (menu bar → Cloud Links…): see every link with a thumbnail, and copy, open, disable, enable or delete it.
+- Link limit warnings. Your plan holds 100 active links. Amazshot tells you at 90%, asks before an upload replaces your oldest link, and says when it did. `amazshot upload` prints a note when it replaced one.
+
+### Changed
+- Prices in the app come from the Amazshot Cloud server, so they are always current.
+- Credits and 6-month or 1-year links are gone. Links stay up while your subscription is active.
+
+### Fixed
+- Uploading several files from Finder now copies the links that uploaded, even when one file fails.
+
 ## 1.5.0 — 2026-12-03
 
 **Grant Screen Recording once more after you install 1.5.0.** Releases are now signed with a stable certificate, so this is the last time: the permission survives every update after this one.
