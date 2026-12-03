@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 
 enum Tool: String, CaseIterable {
-    case select, arrow, text, rectangle, oval, pencil, highlighter, blur, counter, spotlight, crop
+    case select, arrow, text, rectangle, oval, pencil, highlighter, blur, counter, spotlight, crop, picker
 
     var shortcut: Character {
         switch self {
@@ -17,6 +17,7 @@ enum Tool: String, CaseIterable {
         case .counter: return "n"
         case .spotlight: return "s"
         case .crop: return "c"
+        case .picker: return "i"
         }
     }
 
@@ -33,6 +34,7 @@ enum Tool: String, CaseIterable {
         case .counter: return "Step counter"
         case .spotlight: return "Spotlight"
         case .crop: return "Crop"
+        case .picker: return "Color picker"
         }
     }
 
@@ -47,12 +49,30 @@ enum Tool: String, CaseIterable {
         case .blur: return .blur
         case .counter: return .counter
         case .spotlight: return .spotlight
-        case .select, .crop: return nil
+        case .select, .crop, .picker: return nil
         }
     }
 
     static func forShortcut(_ c: Character) -> Tool? {
         allCases.first { $0.shortcut == Character(c.lowercased()) }
+    }
+}
+
+enum ShapeFill: String, CaseIterable {
+    case outline, tint, hatch, solid
+
+    var next: ShapeFill {
+        let all = ShapeFill.allCases
+        return all[(all.firstIndex(of: self)! + 1) % all.count]
+    }
+
+    var title: String {
+        switch self {
+        case .outline: return "Outline"
+        case .tint: return "Tinted"
+        case .hatch: return "Hatched"
+        case .solid: return "Solid"
+        }
     }
 }
 
@@ -66,6 +86,8 @@ enum AnnotationKind: String, Codable {
         }
     }
 
+    var supportsFill: Bool { self == .rectangle || self == .oval }
+
     var isDragCreated: Bool { isRectShaped || self == .arrow || self == .pencil }
 }
 
@@ -78,6 +100,7 @@ struct Annotation: Identifiable, Equatable {
     var text: String = ""
     var number: Int = 0
     var fontSize: CGFloat = 24
+    var fill: ShapeFill = .outline
 
     var rect: CGRect {
         guard let first = points.first else { return .null }

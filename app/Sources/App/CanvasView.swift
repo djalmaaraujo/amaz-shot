@@ -82,9 +82,16 @@ final class CanvasView: NSView, NSTextViewDelegate {
             if handleIndex(at: p) != nil { return .crosshair }
             return AnnotationList.topmost(at: p, in: model.annotations) != nil ? .openHand : .arrow
         case .text: return .iBeam
+        case .picker: return Self.eyedropperCursor
         default: return .crosshair
         }
     }
+
+    private static let eyedropperCursor: NSCursor = {
+        let config = NSImage.SymbolConfiguration(pointSize: 16, weight: .semibold)
+        guard let image = NSImage(systemSymbolName: "eyedropper", accessibilityDescription: nil)?.withSymbolConfiguration(config) else { return .crosshair }
+        return NSCursor(image: image, hotSpot: CGPoint(x: 1, y: image.size.height - 1))
+    }()
 
     private var handleRadius: CGFloat { 5 / max(model.zoom, 0.05) }
 
@@ -187,6 +194,15 @@ final class CanvasView: NSView, NSTextViewDelegate {
             return
         }
         let p = point(event)
+
+        if model.tool == .picker {
+            if let picked = model.pickColor(at: p) {
+                ImageOutput.copyText(picked.hex)
+                HUD.show("Picked \(picked.hex) · copied", symbol: "eyedropper")
+            }
+            window?.invalidateCursorRects(for: self)
+            return
+        }
 
         if model.tool == .crop {
             if let crop = model.pendingCrop, crop.contains(p) {
@@ -340,6 +356,11 @@ final class CanvasView: NSView, NSTextViewDelegate {
         case 126: model.nudgeSelected(dx: 0, dy: -shiftStep); return
         default:
             break
+        }
+        if flags.intersection([.command, .control, .option]).isEmpty, event.charactersIgnoringModifiers?.lowercased() == "f" {
+            model.cycleFill()
+            HUD.show("Fill: \(model.fill.title)", symbol: "square.fill.on.square", duration: 0.9)
+            return
         }
         if flags.intersection([.command, .control, .option]).isEmpty,
            let c = event.charactersIgnoringModifiers?.first, let tool = Tool.forShortcut(c) {

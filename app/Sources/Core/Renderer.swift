@@ -97,6 +97,46 @@ enum Renderer {
         ctx.setShadow(offset: CGSize(width: 0, height: 1), blur: 4, color: CGColor(gray: 0, alpha: 0.35))
     }
 
+    private static func drawShape(_ path: CGPath, _ a: Annotation, ctx: CGContext) {
+        let color = a.color.cgColor
+        switch a.fill {
+        case .outline:
+            break
+        case .tint:
+            ctx.addPath(path)
+            ctx.setFillColor(a.color.cgColor.copy(alpha: 0.28) ?? color)
+            ctx.fillPath()
+        case .solid:
+            ctx.saveGState()
+            applyShadow(ctx)
+            ctx.addPath(path)
+            ctx.setFillColor(color)
+            ctx.fillPath()
+            ctx.restoreGState()
+        case .hatch:
+            ctx.saveGState()
+            ctx.addPath(path)
+            ctx.clip()
+            let box = path.boundingBox
+            let gap = max(6, a.lineWidth * 2.5)
+            ctx.setStrokeColor(color)
+            ctx.setLineWidth(max(1.5, a.lineWidth * 0.6))
+            var x = box.minX - box.height
+            while x < box.maxX {
+                ctx.move(to: CGPoint(x: x, y: box.maxY))
+                ctx.addLine(to: CGPoint(x: x + box.height, y: box.minY))
+                x += gap
+            }
+            ctx.strokePath()
+            ctx.restoreGState()
+        }
+        if a.fill != .solid { applyShadow(ctx) }
+        ctx.addPath(path)
+        ctx.setStrokeColor(color)
+        ctx.setLineWidth(a.lineWidth)
+        ctx.strokePath()
+    }
+
     static func draw(_ a: Annotation, ctx: CGContext) {
         ctx.saveGState()
         defer { ctx.restoreGState() }
@@ -109,19 +149,11 @@ enum Renderer {
             ctx.setFillColor(color)
             ctx.fillPath()
         case .rectangle:
-            applyShadow(ctx)
             let r = a.rect
             let radius = min(4, r.width / 2, r.height / 2)
-            ctx.addPath(CGPath(roundedRect: r, cornerWidth: radius, cornerHeight: radius, transform: nil))
-            ctx.setStrokeColor(color)
-            ctx.setLineWidth(a.lineWidth)
-            ctx.strokePath()
+            drawShape(CGPath(roundedRect: r, cornerWidth: radius, cornerHeight: radius, transform: nil), a, ctx: ctx)
         case .oval:
-            applyShadow(ctx)
-            ctx.addEllipse(in: a.rect)
-            ctx.setStrokeColor(color)
-            ctx.setLineWidth(a.lineWidth)
-            ctx.strokePath()
+            drawShape(CGPath(ellipseIn: a.rect, transform: nil), a, ctx: ctx)
         case .pencil:
             guard a.points.count > 1 else { return }
             applyShadow(ctx)

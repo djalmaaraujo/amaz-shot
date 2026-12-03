@@ -35,6 +35,8 @@ final class EditorModel: ObservableObject {
     @Published var tool: Tool = .arrow { didSet { if tool != oldValue { toolChanged() } } }
     @Published var color: RGBA = .red
     @Published var stroke: StrokeSize = .medium
+    @Published var fill: ShapeFill = .outline
+    private(set) var toolBeforePicker: Tool = .arrow
     @Published var hoverColor: RGBA?
     @Published var zoom: CGFloat = 1
     @Published var pendingCrop: CGRect?
@@ -65,7 +67,27 @@ final class EditorModel: ObservableObject {
 
     private func toolChanged() {
         if tool != .crop { pendingCrop = nil }
+        if tool == .picker { return }
+        toolBeforePicker = tool
         if tool != .select, let selected, selected.kind != tool.annotationKind { selectedID = nil }
+    }
+
+    func apply(fill: ShapeFill) {
+        self.fill = fill
+        guard let selected, selected.kind.supportsFill else { return }
+        recordUndo()
+        update(selectedID) { $0.fill = fill }
+    }
+
+    func cycleFill() {
+        apply(fill: (selected?.kind.supportsFill == true ? selected!.fill : fill).next)
+    }
+
+    func pickColor(at p: CGPoint) -> RGBA? {
+        guard let picked = colorAt(p) else { return nil }
+        apply(color: picked)
+        tool = toolBeforePicker
+        return picked
     }
 
     func recordUndo() {
@@ -156,6 +178,7 @@ final class EditorModel: ObservableObject {
         var a = Annotation(kind: kind, points: kind.isDragCreated ? [p, p] : [p], color: color, lineWidth: stroke.rawValue, fontSize: stroke.fontSize)
         if kind == .pencil { a.points = [p] }
         if kind == .counter { a.number = AnnotationList.nextCounterNumber(in: annotations) }
+        if kind.supportsFill { a.fill = fill }
         if kind == .highlighter, color == .red { a.color = RGBA(hex: "#FFCC00")! }
         return a
     }

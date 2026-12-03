@@ -20,3 +20,10 @@ enum Theme {
 extension RGBA {
     var color: Color { Color(.sRGB, red: r, green: g, blue: b, opacity: a) }
 }
+
+extension RGBA {
+    init?(_ color: NSColor) {
+        guard let srgb = color.usingColorSpace(.sRGB) else { return nil }
+        self.init(r: Double(srgb.redComponent), g: Double(srgb.greenComponent), b: Double(srgb.blueComponent))
+    }
+}

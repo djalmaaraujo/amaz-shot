@@ -236,7 +236,7 @@ struct EditorToolbar: View {
         (.select, "cursorarrow"), (.arrow, "arrow.up.right"), (.text, "textformat"),
         (.rectangle, "rectangle"), (.oval, "circle"), (.pencil, "scribble.variable"),
         (.highlighter, "highlighter"), (.blur, "checkerboard.rectangle"), (.counter, "1.circle"),
-        (.spotlight, "light.max"), (.crop, "crop"),
+        (.spotlight, "light.max"), (.crop, "crop"), (.picker, "eyedropper"),
     ]
 
     var body: some View {
@@ -390,6 +390,14 @@ private struct StylePicker: View {
     @ObservedObject var model: EditorModel
     let done: () -> Void
 
+    private var showsFill: Bool {
+        model.selected?.kind.supportsFill ?? (model.tool == .rectangle || model.tool == .oval)
+    }
+
+    private var currentFill: ShapeFill {
+        model.selected.flatMap { $0.kind.supportsFill ? $0.fill : nil } ?? model.fill
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             LazyVGrid(columns: Array(repeating: GridItem(.fixed(26), spacing: 8), count: 5), spacing: 8) {
@@ -402,14 +410,79 @@ private struct StylePicker: View {
                     }
                     .buttonStyle(.plain)
                 }
+                ColorPicker("", selection: Binding(
+                    get: { model.color.color },
+                    set: { if let rgba = RGBA(NSColor($0)) { model.apply(color: rgba) } }
+                ), supportsOpacity: false)
+                .labelsHidden()
+                .frame(width: 26, height: 26)
+                .help("Any color")
             }
+            HStack(spacing: 8) {
+                Text(model.color.hex).font(.system(size: 12, weight: .semibold, design: .monospaced))
+                Spacer()
+                Button {
+                    model.tool = .picker
+                    done()
+                } label: { Label("Pick", systemImage: "eyedropper") }
+                .help("Pick a color from the image (I)")
+                Button {
+                    ImageOutput.copyText(model.color.hex)
+                    HUD.show("Copied \(model.color.hex)", symbol: "eyedropper")
+                } label: { Image(systemName: "doc.on.doc") }
+                .help("Copy the hex code")
+            }
+            .controlSize(.small)
             Picker("", selection: Binding(get: { model.stroke }, set: { model.apply(stroke: $0) })) {
                 ForEach(StrokeSize.allCases, id: \.self) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
             .labelsHidden()
+            if showsFill {
+                HStack(spacing: 6) {
+                    ForEach(ShapeFill.allCases, id: \.self) { fill in
+                        Button { model.apply(fill: fill) } label: {
+                            FillSwatch(fill: fill, color: model.color.color)
+                                .frame(width: 30, height: 24)
+                                .padding(3)
+                                .background(RoundedRectangle(cornerRadius: 6).fill(Color.white.opacity(currentFill == fill ? 0.16 : 0)))
+                        }
+                        .buttonStyle(.plain)
+                        .help("\(fill.title) (F cycles)")
+                    }
+                }
+            }
         }
         .padding(14)
-        .frame(width: 186)
+        .frame(width: 206)
+    }
+}
+
+private struct FillSwatch: View {
+    let fill: ShapeFill
+    let color: Color
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 4)
+        ZStack {
+            switch fill {
+            case .outline: Color.clear
+            case .tint: shape.fill(color.opacity(0.28))
+            case .solid: shape.fill(color)
+            case .hatch:
+                Canvas { ctx, size in
+                    var path = Path()
+                    var x = -size.height
+                    while x < size.width {
+                        path.move(to: CGPoint(x: x, y: size.height))
+                        path.addLine(to: CGPoint(x: x + size.height, y: 0))
+                        x += 5
+                    }
+                    ctx.stroke(path, with: .color(color), lineWidth: 1.5)
+                }
+                .clipShape(shape)
+            }
+            shape.strokeBorder(color, lineWidth: 2)
+        }
     }
 }

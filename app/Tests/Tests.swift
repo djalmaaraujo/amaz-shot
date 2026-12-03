@@ -36,6 +36,7 @@ enum TestRunner {
         cliParsing()
         agentSkill()
         rendering()
+        shapeFills()
         shadow()
         print("\(passes) passed, \(failures) failed")
         exit(failures == 0 ? 0 : 1)
@@ -308,8 +309,20 @@ enum TestRunner {
         expectEqual(request(["edit", "a.png"])?.input, "a.png", "edit file")
         expect(request(["upload", "a.png", "--copy"])?.copy == true, "upload copy")
         expectEqual(request(["windows"])?.action, .windows, "windows")
-        expectEqual(CLI.parse(["skill", "install"]), .success(.installSkill(directory: nil)), "skill install")
-        expectEqual(CLI.parse(["skill", "install", "--dir", "/x"]), .success(.installSkill(directory: "/x")), "skill install dir")
+        expectEqual(CLI.parse(["skill", "install"]), .success(.installSkill(.everyAgent)), "skill install")
+        expectEqual(CLI.parse(["skill", "install", "--dir", "/x"]), .success(.installSkill(.directory("/x"))), "skill install dir")
+        expectEqual(CLI.parse(["skill", "install", "--project"]), .success(.installSkill(.project)), "skill install project")
+        expect({ if case .failure = CLI.parse(["skill", "install", "--nope"]) { return true }; return false }(), "skill install rejects unknown options")
+        let home = "/Users/me"
+        let bare = SkillTargets.resolve(.everyAgent, home: home, cwd: "/w") { _ in false }
+        expectEqual(bare.map(\.path), ["/Users/me/.agents/skills", "/Users/me/.claude/skills"], "standard and Claude folders always")
+        let all = SkillTargets.resolve(.everyAgent, home: home, cwd: "/w") { _ in true }
+        for folder in [".config/opencode/skills", ".gemini/skills", ".copilot/skills", ".codex/skills", ".cursor/skills", ".codeium/windsurf/skills"] {
+            expect(all.contains { $0.path == "/Users/me/" + folder }, "installs for \(folder) when that agent is present")
+        }
+        expectEqual(Set(all.map(\.path)).count, all.count, "no folder twice")
+        expectEqual(SkillTargets.resolve(.project, home: home, cwd: "/w") { _ in false }.map(\.path), ["/w/.agents/skills", "/w/.claude/skills"], "project folders")
+        expectEqual(SkillTargets.resolve(.directory("/x"), home: home, cwd: "/w") { _ in false }.map(\.path), ["/x"], "explicit folder")
         expectEqual(CLI.parse(["skill", "print"]), .success(.printSkill), "skill print")
         expect(fails(["capture"]), "capture needs a target")
         expect(fails(["capture", "rect"]), "rect needs a spec")
@@ -327,6 +340,37 @@ enum TestRunner {
         for action in ["capture screen", "capture window", "capture rect", "capture area", "windows", "edit", "pin", "upload"] {
             expect(md.contains("amazshot \(action)"), "skill documents \(action)")
         }
+    }
+
+    static func shapeFills() {
+        let base = { () -> CGImage in
+            let ctx = CGContext(data: nil, width: 120, height: 120, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+            ctx.setFillColor(CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1))
+            ctx.fill(CGRect(x: 0, y: 0, width: 120, height: 120))
+            return ctx.makeImage()!
+        }()
+        func render(_ kind: AnnotationKind, _ fill: ShapeFill) -> CGImage {
+            var a = Annotation(kind: kind, points: [CGPoint(x: 10, y: 10), CGPoint(x: 110, y: 110)], color: RGBA(hex: "#0000FF")!, lineWidth: 4)
+            a.fill = fill
+            return Renderer.export(image: base, scale: 1, annotations: [a])!
+        }
+        func blueness(_ image: CGImage, _ x: Int, _ y: Int) -> Int {
+            let p = samplePixel(image, x: x, y: y)
+            return p.b - p.r
+        }
+        expect(blueness(render(.rectangle, .outline), 60, 60) < 5, "outline leaves the inside clear")
+        expect(blueness(render(.rectangle, .solid), 60, 60) > 240, "solid fills the inside")
+        let tint = blueness(render(.rectangle, .tint), 60, 60)
+        expect(tint > 30 && tint < 140, "tint fills the inside lightly (got \(tint))")
+        expect(blueness(render(.oval, .solid), 60, 60) > 240, "solid oval fills the center")
+        expect(blueness(render(.oval, .solid), 14, 14) < 5, "solid oval leaves the corners clear")
+        let hatch = render(.rectangle, .hatch)
+        let inside = (20..<100).map { blueness(hatch, $0, 60) }
+        expect(inside.contains { $0 > 150 } && inside.contains { $0 < 20 }, "hatch has stripes and gaps")
+        expect(ShapeFill.outline.next == .tint && ShapeFill.solid.next == .outline, "fill cycles")
+        expect(AnnotationKind.rectangle.supportsFill && AnnotationKind.oval.supportsFill && !AnnotationKind.arrow.supportsFill, "only boxes and ovals fill")
+        expectEqual(Tool.forShortcut("i"), .picker, "I picks colors")
+        expect(Tool.picker.annotationKind == nil, "the picker draws nothing")
     }
 
     static func alpha(_ image: CGImage, x: Int, y: Int) -> Int {
