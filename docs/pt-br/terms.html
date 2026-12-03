@@ -57,12 +57,13 @@ try { var cached = JSON.parse(localStorage.getItem("amazshot-pricing") || "null"
       <p class="summary"><b>Em resumo:</b> links não listados, e não privados · assinatura cobrada a cada 2 anos, com renovação automática que você desliga com um clique · reembolso total em até 7 dias do primeiro pagamento · ao excluir a conta, apagamos tudo em até 5 dias úteis · sem treino de IA · sem anúncios.</p>
 
       <h2>Quem somos</h2>
-      <p>O Amazshot é mantido por Djalma Araujo, pessoa física no Brasil. Nestes termos, “nós” é ele, e “você” é qualquer pessoa que usa o app Amazshot, este site ou o Amazshot Cloud.</p>
+      <p>O Amazshot Cloud, o serviço pago de hospedagem (contas no amazshot.cloud, o painel em app.amazshot.cloud e os pagamentos), é fornecido pela Code Consultants Tecnologia LTDA, empresa no Brasil, CNPJ 10.264.565/0001-30. A Code Consultants Tecnologia LTDA também mantém este site, como vendedora do Amazshot Cloud. Nestes termos, “nós” é a Code Consultants Tecnologia LTDA, e “você” é qualquer pessoa que usa este site ou o Amazshot Cloud.</p>
+      <p>O app Amazshot é um projeto open source separado e independente. Veja “O app para Mac” abaixo.</p>
       <p>Ao usar o Amazshot Cloud, você aceita estes termos. Se não concordar, não use o serviço.</p>
 
       <h2>O app para Mac</h2>
-      <p>O app Amazshot para macOS é grátis e open source. O código segue a licença MIT.</p>
-      <p>O app não tem analytics nem conta. Uma vez por dia, ele pergunta ao GitHub se há uma versão nova. Você pode desligar isso em Settings → About. Quando você faz upload para o seu próprio bucket S3, a imagem vai direto para lá. Nós nunca a vemos.</p>
+      <p>O app Amazshot para macOS é um projeto open source independente, sob a <a href="https://github.com/djalmaaraujo/amaz-shot/blob/main/LICENSE">licença MIT</a>. Ele é oferecido “do jeito que está”, sem nenhum tipo de garantia. Como diz a licença, os autores e titulares dos direitos autorais não respondem, em nenhuma hipótese, por qualquer reclamação, dano ou outra responsabilidade que venha do software ou do seu uso. A Code Consultants Tecnologia LTDA não fornece o app e não se responsabiliza por ele. Estes termos tratam do app só quando ele fala com o Amazshot Cloud.</p>
+      <p>O app não tem analytics nem conta. Uma vez por dia, ele pergunta ao GitHub se há uma versão nova. Você pode desligar isso em Settings → About. Quando você faz upload para o seu próprio bucket S3, a imagem vai direto para lá e nunca passa pelo Amazshot Cloud.</p>
 
       <h2>Amazshot Cloud</h2>
       <p>O Amazshot Cloud é um serviço pago e opcional. Ele hospeda as imagens que você envia e dá um link para cada uma. Você não precisa dele para usar o app.</p>
@@ -89,12 +90,12 @@ try { var cached = JSON.parse(localStorage.getItem("amazshot-pricing") || "null"
         <li><b>Preço de lançamento.</b> US$12 a cada 2 anos (US$0,50 por mês), em vez do preço normal de US$19. Vale para novos assinantes até 31 de março de 2027. Se você assinar pelo preço de lançamento, mantém esse preço enquanto continuar assinante.</li>
         <li><b>Renovação automática.</b> Sua assinatura renova sozinha a cada 24 meses, pelo preço em que você assinou, e cobramos no cartão que você usou.</li>
         <li><b>Desligar a renovação automática.</b> Basta um clique. Desmarque “Renovar automaticamente” no pagamento, ou desligue quando quiser no app (Settings → Cloud) ou no painel. Você pode ligar de novo enquanto seu acesso estiver ativo.</li>
-        <li><b>Lembretes.</b> Mandamos um e-mail 30 dias e 7 dias antes de cada renovação.</li>
+        <li><b>Lembretes.</b> Mandamos um e-mail 30 dias e 7 dias antes de cada renovação. Com a renovação automática desligada, mandamos um e-mail antes de o seu acesso terminar, e outro quando ele termina.</li>
         <li><b>Cancelamento.</b> Para cancelar, desligue a renovação automática. Seu acesso continua até o fim do período que você pagou. Não devolvemos o restante de um período, exceto como descrito abaixo ou quando a lei exige.</li>
         <li><b>Quando seu acesso termina.</b> Os uploads param. Seus links continuam funcionando por mais 30 dias. Depois apagamos os links e as imagens.</li>
-        <li><b>Direito de arrependimento.</b> Você pode pedir o reembolso total do seu primeiro pagamento em até 7 dias depois dele, como permite o artigo 49 do Código de Defesa do Consumidor (CDC). Mande um e-mail para <a href="mailto:support@amazshot.cloud">support@amazshot.cloud</a> a partir do e-mail da sua conta. Quando reembolsamos, seu acesso termina e seus links seguem a regra acima.</li>
+        <li><b>Direito de arrependimento e reembolsos.</b> Você pode pedir o reembolso total do seu primeiro pagamento em até 7 dias depois dele, como permite o artigo 49 do Código de Defesa do Consumidor (CDC), e de qualquer cobrança de renovação em até 7 dias depois dela. Mande um e-mail para <a href="mailto:support@amazshot.cloud">support@amazshot.cloud</a> a partir do e-mail da sua conta. Quando reembolsamos, seu acesso termina e seus links seguem a regra acima.</li>
         <li><b>Mudanças de preço.</b> Podemos mudar os preços para novos assinantes. O preço da sua renovação continua o mesmo em que você assinou, enquanto você continuar assinante.</li>
-        <li><b>Pagamentos.</b> A Stripe processa os pagamentos. Os dados do seu cartão nunca chegam até nós.</li>
+        <li><b>Pagamentos.</b> A Stripe processa os pagamentos. Os dados do seu cartão nunca chegam até nós. As cobranças aparecem na fatura do cartão como “CODE CONSULTANTS TECNO”.</li>
         <li><b>Se encerrarmos.</b> Se encerrarmos o serviço, devolvemos a parte não usada do seu período atual.</li>
       </ul>
 
@@ -114,10 +115,19 @@ try { var cached = JSON.parse(localStorage.getItem("amazshot-pricing") || "null"
       <p>Para denunciar uma imagem que descumpre estas regras ou viola seus direitos autorais, mande um e-mail para <a href="mailto:abuse@amazshot.cloud">abuse@amazshot.cloud</a> com o link e o motivo.</p>
 
       <h2>Excluir sua conta</h2>
-      <p>Você pode excluir sua conta a qualquer momento no painel: <b>Account → Delete my account</b>. O login e seus links param de funcionar na hora. Apagamos todas as suas imagens e os dados da conta em até 5 dias úteis. Guardamos os registros de pagamento, na Stripe e conosco, pelo tempo que a lei tributária exige.</p>
+      <p>Você pode excluir sua conta a qualquer momento no painel: <b>Account → Delete my account</b>. Quando você faz isso:</p>
+      <ul>
+        <li>Sua assinatura é cancelada na hora, e não reembolsamos o tempo que faltava.</li>
+        <li>Removemos o cartão salvo na Stripe.</li>
+        <li>O login e seus links param de funcionar na hora.</li>
+        <li>Mandamos um e-mail com a data em que vamos apagar seus dados.</li>
+        <li>Apagamos todas as suas imagens e os dados da conta 5 dias úteis depois.</li>
+        <li>Até lá, você pode desfazer a exclusão respondendo a esse e-mail ou escrevendo para <a href="mailto:privacy@amazshot.cloud">privacy@amazshot.cloud</a>. A assinatura continua cancelada: assine de novo para continuar usando o Amazshot Cloud.</li>
+        <li>Guardamos os registros de pagamento, na Stripe e conosco, pelo tempo que a lei tributária exige.</li>
+      </ul>
 
       <h2>Sem garantias</h2>
-      <p>Oferecemos o app e o Amazshot Cloud do jeito que estão. Não prometemos nenhum tempo mínimo de disponibilidade.</p>
+      <p>Oferecemos o Amazshot Cloud do jeito que está. Não prometemos nenhum tempo mínimo de disponibilidade. O app segue os termos da própria licença MIT, descritos acima.</p>
 
       <h2>Privacidade</h2>
       <p>A <a href="privacy.html">Política de Privacidade</a> explica quais dados guardamos, por quê e por quanto tempo.</p>
@@ -139,7 +149,7 @@ try { var cached = JSON.parse(localStorage.getItem("amazshot-pricing") || "null"
 </section>
 
 <div class="wrap"><footer>
-  <span>Amazshot · grátis e open source · MIT</span>
+  <span>O Amazshot é open source (MIT) · Amazshot Cloud pela Code Consultants Tecnologia LTDA · CNPJ 10.264.565/0001-30</span>
   <span><a href="changelog.html">Changelog</a> · <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a> · <a href="terms.html">Termos</a> · <a href="privacy.html">Privacidade</a> · <a href="https://app.amazshot.cloud/login">Entrar</a> · <a href="../terms.html" data-lang="en">English</a> · <a href="terms.html" data-lang="pt-br">Português</a></span>
   <span class="bmc"><script type="text/javascript" src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js" data-name="bmc-button" data-slug="djalmaaraujo" data-color="#FFDD00" data-emoji=""  data-font="Cookie" data-text="Me pague um café" data-outline-color="#000000" data-font-color="#000000" data-coffee-color="#ffffff" ></script></span>
 </footer></div>

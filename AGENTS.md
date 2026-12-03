@@ -9,6 +9,16 @@ annotation editor, and uploads to an S3-compatible bucket. No Xcode project:
 - **Build + run:** `cd app && ./build.sh` (`NO_OPEN=1` to skip launching).
 - **Regenerate icons:** `cd app && swift make_icon.swift` (writes `AppIcon.icns`, `menubar-mark.png`, `../assets/icon.png`).
 
+## Legal pages
+
+When a change touches what Amazshot or Amazshot Cloud collects, stores, sends, charges, deletes or
+promises (pricing, limits, retention, emails, devices, account deletion, third parties), update
+`docs/terms.html` and `docs/privacy.html`, and their pt-BR pairs in `scripts/site_pt.py`, in the same
+change, and bump their "Last updated" date. This also applies to behavior that lives in the
+amazshot-cloud (backend) repo. Amazshot Cloud and this website are provided by Code Consultants
+Tecnologia LTDA (CNPJ 10.264.565/0001-30); the desktop app is an independent MIT project, provided
+as is. Keep that split in the legal text, and never name a person as the operator.
+
 ## Architecture
 
 - `Sources/Core` — Foundation/CoreGraphics only, no AppKit. Geometry, `Annotation`

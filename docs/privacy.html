@@ -68,24 +68,27 @@ try { var cached = JSON.parse(localStorage.getItem("amazshot-pricing") || "null"
       <p class="summary"><b>In short:</b> links are unlisted, not private · we keep your images while your subscription is active, plus 30 days · deleting your account erases everything within 5 business days · no AI training · no ads.</p>
 
       <h2>Who we are</h2>
-      <p>Amazshot is run by Djalma Araujo, an individual in Brazil. He decides how the data below is used. For anything about your data, email <a href="mailto:privacy@amazshot.cloud">privacy@amazshot.cloud</a>.</p>
+      <p>Amazshot Cloud and this website are provided by Code Consultants Tecnologia LTDA, a company in Brazil, CNPJ 10.264.565/0001-30. In this policy, “we” means Code Consultants Tecnologia LTDA, the controller of the Amazshot Cloud and website data below under Brazil’s data protection law (LGPD). The Amazshot app is an independent open-source project under the MIT license; the next section describes what the software does. For anything about your data, email <a href="mailto:privacy@amazshot.cloud">privacy@amazshot.cloud</a>.</p>
 
       <h2>The desktop app</h2>
-      <p>The Amazshot app collects no data. It has no analytics and no account. Once a day it asks GitHub whether there is a new version, which GitHub sees like any web request. You can turn that off in Settings → About. Every few hours it also reads the Amazshot Cloud price from our server. That request carries nothing about you or your account. When you upload to your own S3 bucket, the image goes straight from your Mac to that bucket. We never see it.</p>
-      <p>This website saves your language choice in your browser, and only there. Its footer shows a Buy Me a Coffee button, which loads from Buy Me a Coffee’s servers. They see your IP address and browser, like any website you visit. <a href="https://www.buymeacoffee.com/privacy-policy">Buy Me a Coffee’s privacy policy</a>.</p>
+      <p>The Amazshot app collects no data. It has no analytics and no account. Once a day it asks GitHub whether there is a new version, which GitHub sees like any web request. You can turn that off in Settings → About. Every few hours it also reads the Amazshot Cloud price from the Amazshot Cloud server. That request carries nothing about you or your account. When you upload to your own S3 bucket, the image goes straight from your Mac to that bucket and never passes through Amazshot Cloud.</p>
+      <p>This website sets no cookies. It keeps two things in your browser’s local storage, and only there: your language choice and the last Amazshot Cloud price it read. Its footer shows a Buy Me a Coffee button, which loads from Buy Me a Coffee’s servers. They see your IP address and browser, like any website you visit. <a href="https://www.buymeacoffee.com/privacy-policy">Buy Me a Coffee’s privacy policy</a>.</p>
 
       <h2>What Amazshot Cloud stores</h2>
       <p>Amazshot Cloud is an optional paid service. If you use it, we store:</p>
       <ul>
         <li>Your email address and the username you chose.</li>
         <li>Your sign-in codes, hashed. Each code is valid for 10 minutes.</li>
-        <li>The one-time links and codes that link a computer, hashed, until they expire.</li>
+        <li>The one-time links and codes that link a computer, hashed, with the challenge from the app’s activation verifier, until they expire.</li>
+        <li>The one-time links that sign you in to the dashboard from the app, hashed. Each is valid for 5 minutes.</li>
         <li>Your session tokens, hashed.</li>
         <li>The name of the computer you linked, with its access token, hashed.</li>
-        <li>The images you upload.</li>
-        <li>Your Stripe customer and subscription ids, whether auto-renew is on, when your pass ends, and the amount and date of each payment.</li>
+        <li>The images you upload, and whether each link is disabled.</li>
+        <li>Your Stripe customer and subscription ids, whether auto-renew is on, when your pass ends, whether you subscribed at the launch price (launch supporter), your plan’s active-link limit, and the amount and date of each payment.</li>
+        <li>The date we will erase your account, if you asked to delete it.</li>
       </ul>
       <p>You sign in with a 6-digit code sent by email, so there is no password to store. We don’t store IP addresses in our database.</p>
+      <p>The dashboard sets one essential cookie, <code class="inline">amz_session</code>, only to keep you signed in. It doesn’t track you.</p>
 
       <h2>Your images</h2>
       <ul>
@@ -104,12 +107,12 @@ try { var cached = JSON.parse(localStorage.getItem("amazshot-pricing") || "null"
       <p>We use them to show you your own stats, to prevent abuse and to plan capacity. We don’t sell any data, and we don’t share any for advertising.</p>
 
       <h2>Payments</h2>
-      <p>Stripe processes payments. Your card details go to Stripe and never reach us. We keep only your Stripe customer and subscription ids, and the amount and date of each payment.</p>
+      <p>Stripe processes payments. Your card details go to Stripe and never reach us. We keep only your Stripe customer and subscription ids, and the amount and date of each payment. Charges show on your card statement as “CODE CONSULTANTS TECNO”.</p>
 
       <h2>Companies that process data for us</h2>
       <ul>
         <li><b>Cloudflare</b> hosts the service (Workers and D1), stores images (R2) and protects the service. To deliver pages and stop DDoS attacks, Cloudflare processes IP addresses. <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>.</li>
-        <li><b>Amazon Web Services</b> sends our emails with Amazon SES, from <code class="inline">emails.amazshot.cloud</code>: sign-in and Mac activation emails, and the reminders we send 30 and 7 days before each renewal. To send them, it processes your email address. <a href="https://aws.amazon.com/privacy/">AWS’s privacy policy</a>.</li>
+        <li><b>Amazon Web Services</b> sends our emails with Amazon SES, from <code class="inline">emails.amazshot.cloud</code>: sign-in and computer activation emails; reminders 30 and 7 days before each renewal; notices before and when your pass ends with auto-renew off; and the email that confirms an account deletion. To send them, it processes your email address. <a href="https://aws.amazon.com/privacy/">AWS’s privacy policy</a>.</li>
         <li><b>Stripe</b> processes payments. <a href="https://stripe.com/privacy">Stripe’s privacy policy</a>.</li>
       </ul>
 
@@ -122,15 +125,20 @@ try { var cached = JSON.parse(localStorage.getItem("amazshot-pricing") || "null"
         <li>Images: while your subscription is active, plus 30 days, or until you delete them or an upload replaces them.</li>
         <li>View records: 3 months.</li>
         <li>Sign-in codes: 10 minutes.</li>
-        <li>Account data: until you delete your account.</li>
+        <li>Dashboard sign-in links from the app: 5 minutes.</li>
+        <li>Account data: until you delete your account, plus 5 business days.</li>
         <li>Payment records: as long as tax law requires.</li>
       </ul>
 
       <h2>Deleting your account</h2>
       <p>You can delete your account in the dashboard: <b>Account → Delete my account</b>.</p>
       <ul>
+        <li>Your subscription is cancelled right away, and we don’t refund the time left on it.</li>
+        <li>We remove your saved card from Stripe.</li>
         <li>Sign-in and your links stop working right away.</li>
-        <li>We erase all your images and account data within 5 business days.</li>
+        <li>We email you the date we will erase your data.</li>
+        <li>We erase all your images and account data 5 business days later.</li>
+        <li>Until then, you can undo the deletion by replying to that email or writing to <a href="mailto:privacy@amazshot.cloud">privacy@amazshot.cloud</a>. Your subscription stays cancelled.</li>
         <li>We keep payment records, at Stripe and with us, as tax law requires.</li>
         <li>There are no backups of images, so nothing comes back later.</li>
       </ul>
@@ -161,7 +169,7 @@ try { var cached = JSON.parse(localStorage.getItem("amazshot-pricing") || "null"
 </section>
 
 <div class="wrap"><footer>
-  <span>Amazshot · free and open source · MIT</span>
+  <span>Amazshot is open source (MIT) · Amazshot Cloud by Code Consultants Tecnologia LTDA · CNPJ 10.264.565/0001-30</span>
   <span><a href="changelog.html">Changelog</a> · <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="https://app.amazshot.cloud/login">Sign in</a> · <a href="privacy.html" data-lang="en">English</a> · <a href="pt-br/privacy.html" data-lang="pt-br">Português</a></span>
   <span class="bmc"><script type="text/javascript" src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js" data-name="bmc-button" data-slug="djalmaaraujo" data-color="#FFDD00" data-emoji=""  data-font="Cookie" data-text="Buy me a coffee" data-outline-color="#000000" data-font-color="#000000" data-coffee-color="#ffffff" ></script></span>
 </footer></div>

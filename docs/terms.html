@@ -68,12 +68,13 @@ try { var cached = JSON.parse(localStorage.getItem("amazshot-pricing") || "null"
       <p class="summary"><b>In short:</b> links are unlisted, not private · a subscription billed every 2 years, with auto-renew you can turn off in one click · full refund within 7 days of your first payment · deleting your account erases everything within 5 business days · no AI training · no ads.</p>
 
       <h2>Who we are</h2>
-      <p>Amazshot is run by Djalma Araujo, an individual in Brazil. In these terms, “we” means him, and “you” means anyone who uses the Amazshot app, this website or Amazshot Cloud.</p>
+      <p>Amazshot Cloud, the paid hosting service (accounts at amazshot.cloud, the dashboard at app.amazshot.cloud and its payments), is provided by Code Consultants Tecnologia LTDA, a company in Brazil, CNPJ 10.264.565/0001-30. Code Consultants Tecnologia LTDA also runs this website, as the seller of Amazshot Cloud. In these terms, “we” means Code Consultants Tecnologia LTDA, and “you” means anyone who uses this website or Amazshot Cloud.</p>
+      <p>The Amazshot app is a separate, independent open-source project. See “The desktop app” below.</p>
       <p>By using Amazshot Cloud, you agree to these terms. If you don’t agree, don’t use it.</p>
 
       <h2>The desktop app</h2>
-      <p>The Amazshot app for macOS is free and open source. The MIT license covers its code.</p>
-      <p>The app has no analytics and no account. Once a day it asks GitHub whether there is a new version. You can turn that off in Settings → About. When you upload to your own S3 bucket, the image goes straight there. We never see it.</p>
+      <p>The Amazshot app for macOS is an independent open-source project under the <a href="https://github.com/djalmaaraujo/amaz-shot/blob/main/LICENSE">MIT license</a>. It is provided “as is”, without warranty of any kind. As the license says, in no event shall the authors or copyright holders be liable for any claim, damages or other liability arising from the software or its use. Code Consultants Tecnologia LTDA doesn’t provide the app and takes no responsibility for it. These terms cover the app only where it talks to Amazshot Cloud.</p>
+      <p>The app has no analytics and no account. Once a day it asks GitHub whether there is a new version. You can turn that off in Settings → About. When you upload to your own S3 bucket, the image goes straight there and never passes through Amazshot Cloud.</p>
 
       <h2>Amazshot Cloud</h2>
       <p>Amazshot Cloud is an optional paid service. It hosts the images you upload and gives you a link for each one. You don’t need it to use the app.</p>
@@ -100,12 +101,12 @@ try { var cached = JSON.parse(localStorage.getItem("amazshot-pricing") || "null"
         <li><b>Launch price.</b> US$12 every 2 years (US$0.50 a month) instead of the regular US$19. New subscribers get it until March 31, 2027. If you subscribe at the launch price, you keep it for as long as you stay subscribed.</li>
         <li><b>Auto-renewal.</b> Your subscription renews by itself every 24 months, at the price you subscribed at, and we charge the card you used.</li>
         <li><b>Turning auto-renew off.</b> It takes one click. Untick “Renew automatically” at checkout, or turn it off at any time in the app (Settings → Cloud) or in the dashboard. You can turn it back on while your pass is active.</li>
-        <li><b>Reminders.</b> We email you 30 days and 7 days before each renewal.</li>
+        <li><b>Reminders.</b> We email you 30 days and 7 days before each renewal. With auto-renew off, we email you before your pass ends, and again when it ends.</li>
         <li><b>Cancelling.</b> To cancel, turn auto-renew off. Your pass keeps working until the end of the period you paid for. We don’t refund the rest of a period, except as described below or where the law requires it.</li>
         <li><b>When your pass ends.</b> Uploads stop. Your links keep working for 30 more days. Then we delete them and their images.</li>
-        <li><b>Right of withdrawal.</b> You can ask for a full refund of your first payment within 7 days of it, as article 49 of Brazil’s Consumer Defense Code (CDC) allows. Email <a href="mailto:support@amazshot.cloud">support@amazshot.cloud</a> from your account’s email address. When we refund, your pass ends and your links follow the rule above.</li>
+        <li><b>Right of withdrawal and refunds.</b> You can ask for a full refund of your first payment within 7 days of it, as article 49 of Brazil’s Consumer Defense Code (CDC) allows, and of any renewal charge within 7 days of it. Email <a href="mailto:support@amazshot.cloud">support@amazshot.cloud</a> from your account’s email address. When we refund, your pass ends and your links follow the rule above.</li>
         <li><b>Price changes.</b> We may change prices for new subscribers. Your renewal price stays the price you subscribed at for as long as you stay subscribed.</li>
-        <li><b>Payments.</b> Stripe processes payments. Your card details never reach us.</li>
+        <li><b>Payments.</b> Stripe processes payments. Your card details never reach us. Charges show on your card statement as “CODE CONSULTANTS TECNO”.</li>
         <li><b>If we shut down.</b> If we shut the service down, we refund the unused part of your current period.</li>
       </ul>
 
@@ -125,10 +126,19 @@ try { var cached = JSON.parse(localStorage.getItem("amazshot-pricing") || "null"
       <p>To report an image that breaks these rules or infringes your copyright, email <a href="mailto:abuse@amazshot.cloud">abuse@amazshot.cloud</a> with the link and the reason.</p>
 
       <h2>Deleting your account</h2>
-      <p>You can delete your account at any time in the dashboard: <b>Account → Delete my account</b>. Sign-in and your links stop working right away. We erase all your images and account data within 5 business days. We keep payment records, at Stripe and with us, as tax law requires.</p>
+      <p>You can delete your account at any time in the dashboard: <b>Account → Delete my account</b>. When you do:</p>
+      <ul>
+        <li>Your subscription is cancelled right away, and we don’t refund the time left on it.</li>
+        <li>We remove your saved card from Stripe.</li>
+        <li>Sign-in and your links stop working right away.</li>
+        <li>We email you the date we will erase your data.</li>
+        <li>We erase all your images and account data 5 business days later.</li>
+        <li>Until then, you can undo the deletion by replying to that email or writing to <a href="mailto:privacy@amazshot.cloud">privacy@amazshot.cloud</a>. Your subscription stays cancelled: subscribe again to keep using Amazshot Cloud.</li>
+        <li>We keep payment records, at Stripe and with us, as tax law requires.</li>
+      </ul>
 
       <h2>No guarantees</h2>
-      <p>We provide the app and Amazshot Cloud as is. We don’t promise any uptime.</p>
+      <p>We provide Amazshot Cloud as is. We don’t promise any uptime. The app comes with the MIT license’s own terms, described above.</p>
 
       <h2>Privacy</h2>
       <p>The <a href="privacy.html">Privacy Policy</a> explains what data we keep, why, and for how long.</p>
@@ -150,7 +160,7 @@ try { var cached = JSON.parse(localStorage.getItem("amazshot-pricing") || "null"
 </section>
 
 <div class="wrap"><footer>
-  <span>Amazshot · free and open source · MIT</span>
+  <span>Amazshot is open source (MIT) · Amazshot Cloud by Code Consultants Tecnologia LTDA · CNPJ 10.264.565/0001-30</span>
   <span><a href="changelog.html">Changelog</a> · <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="https://app.amazshot.cloud/login">Sign in</a> · <a href="terms.html" data-lang="en">English</a> · <a href="pt-br/terms.html" data-lang="pt-br">Português</a></span>
   <span class="bmc"><script type="text/javascript" src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js" data-name="bmc-button" data-slug="djalmaaraujo" data-color="#FFDD00" data-emoji=""  data-font="Cookie" data-text="Buy me a coffee" data-outline-color="#000000" data-font-color="#000000" data-coffee-color="#ffffff" ></script></span>
 </footer></div>
