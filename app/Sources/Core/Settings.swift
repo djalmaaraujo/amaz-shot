@@ -48,6 +48,9 @@ struct AppSettings: Codable, Equatable {
     var delaySeconds: Int = 3
     var shortcuts: [CaptureAction: KeyCombo] = AppSettings.defaultShortcuts
     var s3 = S3Config()
+    var uploadDestination: UploadDestination = .s3
+    var cloudLinkKind: CloudLinkKind = .page
+    var cloudRetention: CloudRetention = .sixMonths
 
     static let defaultShortcuts: [CaptureAction: KeyCombo] = [
         .fullscreen: KeyCombo(keyCode: 0x12, modifiers: KeyCombo.command | KeyCombo.shift),
@@ -60,6 +63,7 @@ struct AppSettings: Codable, Equatable {
     private enum CodingKeys: String, CodingKey {
         case afterCapture, thumbnailSeconds, copyToClipboard, closeEditorOnCopy, autoSave, saveFolder, filenameTemplate
         case showCrosshair, showMagnifier, windowShadow, playSound, delaySeconds, shortcuts, s3
+        case uploadDestination, cloudLinkKind, cloudRetention
     }
 
     init(from decoder: Decoder) throws {
@@ -82,6 +86,9 @@ struct AppSettings: Codable, Equatable {
             Dictionary(uniqueKeysWithValues: dict.compactMap { k, v in CaptureAction(rawValue: k).map { ($0, v) } })
         } ?? d.shortcuts
         s3 = (try? c.decodeIfPresent(S3Config.self, forKey: .s3)) ?? d.s3
+        uploadDestination = (try? c.decodeIfPresent(UploadDestination.self, forKey: .uploadDestination)) ?? d.uploadDestination
+        cloudLinkKind = (try? c.decodeIfPresent(CloudLinkKind.self, forKey: .cloudLinkKind)) ?? d.cloudLinkKind
+        cloudRetention = (try? c.decodeIfPresent(CloudRetention.self, forKey: .cloudRetention)) ?? d.cloudRetention
     }
 
     func encode(to encoder: Encoder) throws {
@@ -100,6 +107,9 @@ struct AppSettings: Codable, Equatable {
         try c.encode(delaySeconds, forKey: .delaySeconds)
         try c.encode(Dictionary(uniqueKeysWithValues: shortcuts.map { ($0.key.rawValue, $0.value) }), forKey: .shortcuts)
         try c.encode(s3, forKey: .s3)
+        try c.encode(uploadDestination, forKey: .uploadDestination)
+        try c.encode(cloudLinkKind, forKey: .cloudLinkKind)
+        try c.encode(cloudRetention, forKey: .cloudRetention)
     }
 
     var expandedSaveFolder: String { (saveFolder as NSString).expandingTildeInPath }

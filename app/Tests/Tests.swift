@@ -31,6 +31,9 @@ enum TestRunner {
         sigV4()
         s3URLs()
         settingsCoding()
+        cloudRequests()
+        cloudResponses()
+        deviceFlow()
         urlCommands()
         agentRequests()
         cliParsing()
@@ -199,11 +202,103 @@ enum TestRunner {
         expectEqual(partial.shortcuts, AppSettings.defaultShortcuts, "partial uses default shortcuts")
         expectEqual(partial.closeEditorOnCopy, true, "close editor on copy defaults on")
         expectEqual(partial.s3.region, "us-east-1", "partial s3 default region")
+        expectEqual(partial.uploadDestination, .s3, "destination defaults to s3")
+        expectEqual(partial.cloudLinkKind, .page, "cloud link defaults to the page")
+        expectEqual(partial.cloudRetention, .sixMonths, "cloud retention defaults to 6 months")
+        var cloud = AppSettings()
+        cloud.uploadDestination = .cloud
+        cloud.cloudLinkKind = .image
+        cloud.cloudRetention = .twelveMonths
+        expectEqual(try! JSONDecoder().decode(AppSettings.self, from: try! JSONEncoder().encode(cloud)), cloud, "cloud settings roundtrip")
+        let raw = String(decoding: try! JSONEncoder().encode(cloud), as: UTF8.self)
+        expect(raw.contains(#""cloudRetention":"12m""#), "retention stored as 12m")
+        let odd = try! JSONDecoder().decode(AppSettings.self, from: Data(#"{"uploadDestination":"ftp","cloudLinkKind":"x","cloudRetention":"5y","s3":{"bucket":"k"}}"#.utf8))
+        expectEqual(odd.uploadDestination, .s3, "unknown destination falls back")
+        expectEqual(odd.cloudLinkKind, .page, "unknown link kind falls back")
+        expectEqual(odd.cloudRetention, .sixMonths, "unknown retention falls back")
+        expectEqual(odd.s3.bucket, "k", "bad cloud fields keep s3")
         let bogus = try! JSONDecoder().decode(AppSettings.self, from: Data(#"{"afterCapture":"nope","shortcuts":{"area":{"keyCode":1,"modifiers":256},"ghost":{"keyCode":2,"modifiers":256}}}"#.utf8))
         expectEqual(bogus.afterCapture, .thumbnail, "unknown enum falls back")
         expectEqual(bogus.shortcuts.count, 1, "unknown shortcut dropped")
         expectEqual(s.conflictingAction(for: AppSettings.defaultShortcuts[.area]!, excluding: .window), .area, "conflict found")
         expectEqual(CaptureAction.forHotKeyID(CaptureAction.window.hotKeyID), .window, "hotkey id roundtrip")
+    }
+
+    static func cloudRequests() {
+        expectEqual(CloudAPI().base.absoluteString, "https://api.amazshot.cloud", "default base")
+        expectEqual(CloudAPI(override: "  ").base.absoluteString, "https://api.amazshot.cloud", "blank override ignored")
+        let api = CloudAPI(override: "http://localhost:8787/")
+        expectEqual(api.base.absoluteString, "http://localhost:8787", "override trims slash")
+        let start = api.startRequest(name: "Djalma's Mac")
+        expectEqual(start.url?.absoluteString, "http://localhost:8787/v1/device/start", "start url")
+        expectEqual(start.httpMethod, "POST", "start is POST")
+        expectEqual(start.value(forHTTPHeaderField: "Content-Type"), "application/json", "start sends json")
+        expectEqual(start.httpBody.map { String(decoding: $0, as: UTF8.self) }, #"{"name":"Djalma's Mac"}"#, "start body")
+        let token = api.tokenRequest(deviceCode: "dc1")
+        expectEqual(token.url?.absoluteString, "http://localhost:8787/v1/device/token", "token url")
+        expectEqual(token.httpBody.map { String(decoding: $0, as: UTF8.self) }, #"{"device_code":"dc1"}"#, "token body")
+        let me = api.meRequest(token: "t0k")
+        expectEqual(me.url?.absoluteString, "http://localhost:8787/v1/me", "me url")
+        expectEqual(me.httpMethod, "GET", "me is GET")
+        expectEqual(me.value(forHTTPHeaderField: "Authorization"), "Bearer t0k", "me bearer")
+        let upload = api.uploadRequest(token: "t0k", retention: .twelveMonths, contentType: "image/jpeg")
+        expectEqual(upload.url?.absoluteString, "http://localhost:8787/v1/images?retention=12m", "upload url keeps retention")
+        expectEqual(upload.httpMethod, "POST", "upload is POST")
+        expectEqual(upload.value(forHTTPHeaderField: "Content-Type"), "image/jpeg", "upload content type")
+        expectEqual(upload.value(forHTTPHeaderField: "Authorization"), "Bearer t0k", "upload bearer")
+        expectEqual(CloudAPI().uploadRequest(token: "t", retention: .sixMonths, contentType: "image/png").url?.absoluteString,
+                    "https://api.amazshot.cloud/v1/images?retention=6m", "default upload url")
+    }
+
+    static func cloudResponses() {
+        let startJSON = #"{"device_code":"dc","user_code":"ABCD-EFGH","verification_uri":"https://app.amazshot.cloud/link","verification_uri_complete":"https://app.amazshot.cloud/link?code=ABCD-EFGH","interval":5,"expires_in":600}"#
+        let code = try? CloudAPI.decode(CloudDeviceCode.self, status: 200, data: Data(startJSON.utf8))
+        expectEqual(code?.userCode, "ABCD-EFGH", "start user code")
+        expectEqual(code?.verificationURIComplete, "https://app.amazshot.cloud/link?code=ABCD-EFGH", "start complete uri")
+        expectEqual(code?.interval, 5, "start interval")
+        let meJSON = #"{"username":"djalma","email":"d@x.com","credits":995,"dashboard":"https://app.amazshot.cloud"}"#
+        let me = try? CloudAPI.decode(CloudAccount.self, status: 200, data: Data(meJSON.utf8))
+        expectEqual(me, CloudAccount(username: "djalma", email: "d@x.com", credits: 995, dashboard: "https://app.amazshot.cloud"), "me parsed")
+        let imageJSON = #"{"id":"k3x9","url":"https://djalma.amazshot.cloud/k3x9","image_url":"https://djalma.amazshot.cloud/6m/k3x9.png","expires_at":"2027-06-01T00:00:00Z","credits":994}"#
+        let image = try? CloudAPI.decode(CloudImage.self, status: 201, data: Data(imageJSON.utf8))
+        expectEqual(image?.link(.page)?.absoluteString, "https://djalma.amazshot.cloud/k3x9", "page link")
+        expectEqual(image?.link(.image)?.absoluteString, "https://djalma.amazshot.cloud/6m/k3x9.png", "image link")
+        expectEqual(image?.credits, 994, "credits after upload")
+        func error(_ status: Int, _ body: String) -> CloudError? {
+            do { _ = try CloudAPI.decode(CloudImage.self, status: status, data: Data(body.utf8)); return nil } catch { return error as? CloudError }
+        }
+        expectEqual(error(401, #"{"error":"bad token"}"#), .unauthorized("bad token"), "401 maps")
+        expectEqual(error(402, #"{"error":"no credit left"}"#), .outOfCredit("no credit left"), "402 maps")
+        expectEqual(error(403, #"{"error":"limit"}"#), .yearLimit("limit"), "403 maps")
+        expectEqual(error(413, #"{"error":"too big"}"#), .tooLarge("too big"), "413 maps")
+        expectEqual(error(415, #"{"error":"type"}"#), .unsupportedType("type"), "415 maps")
+        expectEqual(error(500, "oops"), .server(500, ""), "non-json error keeps status")
+        expectEqual(error(201, "{}"), .badResponse, "missing fields is a bad response")
+        expectEqual(CloudError.outOfCredit("no credit left").localizedDescription, "no credit left", "server message shown")
+        expect(CloudError.server(502, "").localizedDescription.contains("502"), "empty message falls back to status")
+        expectEqual(CloudAPI.errorMessage(Data(#"{"error":" slow_down "}"#.utf8)), "slow_down", "error message trimmed")
+    }
+
+    static func deviceFlow() {
+        func poll(_ status: Int, _ body: String) -> DevicePoll { DevicePoll.from(status: status, data: Data(body.utf8)) }
+        expectEqual(poll(400, #"{"error":"authorization_pending"}"#), .pending, "pending")
+        expectEqual(poll(400, #"{"error":"slow_down"}"#), .slowDown, "slow down")
+        expectEqual(poll(400, #"{"error":"expired_token"}"#), .expired, "expired")
+        expectEqual(poll(400, #"{"error":"access_denied"}"#), .denied, "denied")
+        expectEqual(poll(200, #"{"access_token":"tok","username":"djalma"}"#), .approved(CloudToken(accessToken: "tok", username: "djalma")), "approved")
+        expectEqual(poll(500, #"{"error":"database down"}"#), .failed("database down"), "other error keeps message")
+        expectEqual(poll(200, "{}"), .failed(CloudError.badResponse.localizedDescription), "approved without token fails")
+
+        let code = try! JSONDecoder().decode(CloudDeviceCode.self, from: Data(#"{"device_code":"d","user_code":"U","verification_uri":"v","verification_uri_complete":"vc","interval":5,"expires_in":20}"#.utf8))
+        let t0 = Date(timeIntervalSince1970: 1_000)
+        var flow = DeviceFlow(code, now: t0)
+        expectEqual(flow.next(.pending, now: t0), .wait(5), "pending waits the interval")
+        expectEqual(flow.next(.slowDown, now: t0), .wait(10), "slow down adds 5 s")
+        expectEqual(flow.next(.pending, now: t0), .wait(10), "slow down sticks")
+        expectEqual(flow.next(.pending, now: t0.addingTimeInterval(15)), .fail(DeviceFlow.expiredMessage), "stops past the expiry")
+        expectEqual(flow.next(.expired, now: t0), .fail(DeviceFlow.expiredMessage), "expired fails")
+        expectEqual(flow.next(.denied, now: t0), .fail(DeviceFlow.deniedMessage), "denied fails")
+        expectEqual(flow.next(.approved(CloudToken(accessToken: "a", username: "u")), now: t0), .done(CloudToken(accessToken: "a", username: "u")), "approved finishes")
     }
 
     static func urlCommands() {
