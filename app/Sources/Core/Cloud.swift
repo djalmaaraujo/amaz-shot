@@ -1,7 +1,7 @@
 import Foundation
 
 enum UploadDestination: String, Codable, CaseIterable {
-    case s3, cloud
+    case cloud, s3
 
     var title: String {
         switch self {

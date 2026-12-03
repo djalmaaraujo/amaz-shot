@@ -53,10 +53,10 @@ enum AgentSkill {
     ```bash
     amazshot edit /path/to/image.png              # open in the editor for the user to annotate
     amazshot pin /path/to/image.png               # float it above every window
-    amazshot upload /path/to/image.png            # upload to the user's bucket, prints the URL
+    amazshot upload /path/to/image.png            # upload to Amazshot Cloud or the user's bucket, prints the URL
     ```
 
-    `upload` only works when the user set up a bucket in Amazshot → Settings → Upload.
+    `upload` only works when the user connected Amazshot Cloud or set up a bucket in Amazshot → Settings → Upload.
     Add `--copy` to any capture or upload to also put the result on the clipboard.
 
     ## Rules

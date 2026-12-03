@@ -289,7 +289,7 @@ enum CLI {
       amazshot displays                                     displays as JSON
       amazshot edit FILE                                    open an image in the editor
       amazshot pin FILE                                     float an image above all windows
-      amazshot upload FILE [--copy]                         upload to the configured bucket, print the URL
+      amazshot upload FILE [--copy]                         upload to Amazshot Cloud or the user's bucket, print the URL
       amazshot skill install                                install the agent skill for every agent found
                                                             (~/.agents/skills, ~/.claude/skills, OpenCode,
                                                             Codex, Cursor, Gemini CLI, Copilot, Windsurf)

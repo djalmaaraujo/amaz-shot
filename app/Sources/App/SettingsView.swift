@@ -253,8 +253,7 @@ private struct UploadSettings: View {
                     ForEach(UploadDestination.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
-                Text("The link is copied to the clipboard after the upload.")
-                    .font(.caption).foregroundColor(.secondary)
+                Text(verbatim: caption).font(.caption).foregroundColor(.secondary)
             }
             switch store.settings.uploadDestination {
             case .cloud: CloudUploadSettings(store: store, connection: CloudConnection.shared)
@@ -262,6 +261,13 @@ private struct UploadSettings: View {
             }
         }
         .formStyle(.grouped)
+    }
+
+    private var caption: String {
+        switch store.settings.uploadDestination {
+        case .cloud: return "Hosted links on amazshot.cloud, paid per upload. The link is copied to the clipboard after the upload."
+        case .s3: return "Works with AWS S3, Cloudflare R2, Backblaze B2, DigitalOcean Spaces, Wasabi and MinIO. The link is copied to the clipboard after the upload."
+        }
     }
 }
 
@@ -343,6 +349,7 @@ private struct CloudUploadSettings: View {
             Text("Links")
         } footer: {
             Text(verbatim: linkExample).font(.caption).foregroundColor(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -373,10 +380,6 @@ private struct S3UploadSettings: View {
     @State private var testResult: (ok: Bool, message: String)?
 
     var body: some View {
-        Section {
-            Text("Works with AWS S3, Cloudflare R2, Backblaze B2, DigitalOcean Spaces, Wasabi and MinIO.")
-                .font(.caption).foregroundColor(.secondary)
-        }
         Section("Bucket") {
             TextField("Endpoint", text: $store.settings.s3.endpoint, prompt: Text("empty = AWS · e.g. <account>.r2.cloudflarestorage.com"))
             TextField("Region", text: $store.settings.s3.region, prompt: Text("us-east-1 · auto for R2"))
