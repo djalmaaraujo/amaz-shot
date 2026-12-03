@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terms of Use — Amazshot</title>
+<meta name="description" content="The terms for using the Amazshot app, this website and Amazshot Cloud.">
+<meta property="og:title" content="Terms of Use — Amazshot">
+<meta property="og:description" content="The terms for using the Amazshot app, this website and Amazshot Cloud.">
+<meta property="og:image" content="https://amazshot.cloud/assets/screenshot-editor.png">
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="canonical" href="https://amazshot.cloud/terms.html">
+<link rel="alternate" hreflang="en" href="https://amazshot.cloud/terms.html">
+<link rel="alternate" hreflang="pt-BR" href="https://amazshot.cloud/pt-br/terms.html">
+<script>
+(function () {
+  try {
+    if (localStorage.getItem("amazshot-lang")) return;
+    var zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    var brazil = /^America\/(Sao_Paulo|Fortaleza|Recife|Bahia|Belem|Maceio|Manaus|Cuiaba|Campo_Grande|Porto_Velho|Boa_Vista|Rio_Branco|Araguaina|Santarem|Noronha|Eirunepe)$/.test(zone);
+    var portuguese = (navigator.languages || [navigator.language]).some(function (l) { return /^pt/i.test(l); });
+    if (brazil || portuguese) location.replace("pt-br/" + location.pathname.split("/").pop() + location.hash);
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+
+<div class="wrap">
+  <nav>
+    <a class="brand" href="./"><img src="assets/icon.png" alt="">Amazshot <span class="slash">/</span> <span style="color:var(--dim);font-weight:400">for macOS</span></a>
+    <div class="links">
+      <a href="./#try">Try it</a>
+      <a href="./#agents">Agents</a>
+      <a href="changelog.html">Changelog</a>
+      <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a>
+      <span class="lang"><a href="terms.html" data-lang="en" class="on">EN</a><a href="pt-br/terms.html" data-lang="pt-br">PT</a></span>
+      <a class="btn light" href="./#install">Install</a>
+    </div>
+  </nav>
+</div>
+
+<section class="legal-page">
+  <div class="wrap">
+    <article class="legal">
+      <div class="eyebrow">Legal</div>
+      <h1>Terms of Use</h1>
+      <p class="updated">Last updated: December 3, 2026</p>
+      <p class="summary"><b>In short:</b> links are unlisted, not private · images delete themselves after 6 or 12 months · deleting your account erases everything within 5 business days · no AI training · no ads.</p>
+
+      <h2>Who we are</h2>
+      <p>Amazshot is run by Djalma Araujo, an individual in Brazil. In these terms, “we” means him, and “you” means anyone who uses the Amazshot app, this website or Amazshot Cloud.</p>
+      <p>By using Amazshot Cloud, you agree to these terms. If you don’t agree, don’t use it.</p>
+
+      <h2>The desktop app</h2>
+      <p>The Amazshot app for macOS is free and open source. The MIT license covers its code.</p>
+      <p>The app collects no data. When you upload to your own S3 bucket, the image goes straight there. We never see it.</p>
+
+      <h2>Amazshot Cloud</h2>
+      <p>Amazshot Cloud is an optional paid service. It hosts the images you upload and gives you a link for each one. You don’t need it to use the app.</p>
+      <p>To use it, you create an account with your email address and pick a username. You sign in with a 6-digit code that we send by email. Anyone who can read your email or use a Mac linked to your account can act as you, so keep them safe.</p>
+
+      <h2>Your images</h2>
+      <p>You keep all rights to the images you upload. You let us store them and show them to anyone who opens their links, only to run the service. This ends when the image is deleted.</p>
+      <p><b>Links are unlisted, not private.</b> Anyone with the link can see the image. Don’t upload anything you wouldn’t want a stranger to see.</p>
+      <ul>
+        <li>Links live at <code class="inline">&lt;username&gt;.amazshot.cloud</code>.</li>
+        <li>Images can be up to 10 MB, in PNG, JPEG, GIF or WebP.</li>
+        <li>Each image is deleted automatically after 6 months, or after 12 months if you chose that.</li>
+        <li>You can delete any image at any time.</li>
+        <li>Edge caches may keep serving a deleted image for up to 24 hours.</li>
+        <li>We keep no backups of images. Keep your own copy of anything that matters.</li>
+      </ul>
+
+      <h2>Credits and payments</h2>
+      <p>Amazshot Cloud is prepaid. There is no subscription.</p>
+      <ul>
+        <li>You buy credits in US dollars. The minimum purchase is US$5, which buys 1,000 credits.</li>
+        <li>One image costs 1 credit to keep for 6 months, or 2 credits to keep for 12 months.</li>
+        <li>Credits don’t expire.</li>
+        <li>Stripe processes payments. Your card details never reach us.</li>
+        <li>Credits are non-refundable, except where the law requires a refund. If we shut the service down, we refund your unused balance.</li>
+        <li>We may change prices. We will give you 30 days’ notice, and new prices apply only to future purchases.</li>
+      </ul>
+
+      <h2>What you can’t do</h2>
+      <p>Don’t use Amazshot Cloud for:</p>
+      <ul>
+        <li>Illegal content.</li>
+        <li>Child sexual abuse material. We report it to the authorities.</li>
+        <li>Malware, phishing or spam.</li>
+        <li>Harassment.</li>
+        <li>Content that infringes someone else’s copyright.</li>
+        <li>A general file host, or a CDN for websites. Links are for sharing images.</li>
+      </ul>
+      <p>If you break these rules, we may remove your content and close your account.</p>
+
+      <h2>Reporting abuse or copyright</h2>
+      <p>To report an image that breaks these rules or infringes your copyright, email <a href="mailto:abuse@amazshot.cloud">abuse@amazshot.cloud</a> with the link and the reason.</p>
+
+      <h2>Deleting your account</h2>
+      <p>You can delete your account at any time in the dashboard: <b>Account → Delete my account</b>. Sign-in and your links stop working right away. We erase all your images and account data within 5 business days. We keep payment records, at Stripe and with us, as tax law requires.</p>
+
+      <h2>No guarantees</h2>
+      <p>We provide the app and Amazshot Cloud as is. We don’t promise any uptime.</p>
+
+      <h2>Privacy</h2>
+      <p>The <a href="privacy.html">Privacy Policy</a> explains what data we keep, why, and for how long.</p>
+
+      <h2>Changes to these terms</h2>
+      <p>We may update these terms. When we do, we change the “Last updated” date at the top of this page.</p>
+
+      <h2>Law</h2>
+      <p>Brazilian law governs these terms.</p>
+
+      <h2>Contact</h2>
+      <ul>
+        <li>Help with the service: <a href="mailto:support@amazshot.cloud">support@amazshot.cloud</a></li>
+        <li>Privacy and your data: <a href="mailto:privacy@amazshot.cloud">privacy@amazshot.cloud</a></li>
+        <li>Abuse and copyright: <a href="mailto:abuse@amazshot.cloud">abuse@amazshot.cloud</a></li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<div class="wrap"><footer>
+  <span>Amazshot · free and open source · MIT</span>
+  <span><a href="changelog.html">Changelog</a> · <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html" data-lang="en">English</a> · <a href="pt-br/terms.html" data-lang="pt-br">Português</a></span>
+</footer></div>
+
+<div class="toast-global" id="toast">Copied</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

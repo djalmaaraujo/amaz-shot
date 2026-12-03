@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privacy Policy — Amazshot</title>
+<meta name="description" content="What data the Amazshot app and Amazshot Cloud keep, why, and for how long.">
+<meta property="og:title" content="Privacy Policy — Amazshot">
+<meta property="og:description" content="What data the Amazshot app and Amazshot Cloud keep, why, and for how long.">
+<meta property="og:image" content="https://amazshot.cloud/assets/screenshot-editor.png">
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="canonical" href="https://amazshot.cloud/privacy.html">
+<link rel="alternate" hreflang="en" href="https://amazshot.cloud/privacy.html">
+<link rel="alternate" hreflang="pt-BR" href="https://amazshot.cloud/pt-br/privacy.html">
+<script>
+(function () {
+  try {
+    if (localStorage.getItem("amazshot-lang")) return;
+    var zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    var brazil = /^America\/(Sao_Paulo|Fortaleza|Recife|Bahia|Belem|Maceio|Manaus|Cuiaba|Campo_Grande|Porto_Velho|Boa_Vista|Rio_Branco|Araguaina|Santarem|Noronha|Eirunepe)$/.test(zone);
+    var portuguese = (navigator.languages || [navigator.language]).some(function (l) { return /^pt/i.test(l); });
+    if (brazil || portuguese) location.replace("pt-br/" + location.pathname.split("/").pop() + location.hash);
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+
+<div class="wrap">
+  <nav>
+    <a class="brand" href="./"><img src="assets/icon.png" alt="">Amazshot <span class="slash">/</span> <span style="color:var(--dim);font-weight:400">for macOS</span></a>
+    <div class="links">
+      <a href="./#try">Try it</a>
+      <a href="./#agents">Agents</a>
+      <a href="changelog.html">Changelog</a>
+      <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a>
+      <span class="lang"><a href="privacy.html" data-lang="en" class="on">EN</a><a href="pt-br/privacy.html" data-lang="pt-br">PT</a></span>
+      <a class="btn light" href="./#install">Install</a>
+    </div>
+  </nav>
+</div>
+
+<section class="legal-page">
+  <div class="wrap">
+    <article class="legal">
+      <div class="eyebrow">Legal</div>
+      <h1>Privacy Policy</h1>
+      <p class="updated">Last updated: December 3, 2026</p>
+      <p class="summary"><b>In short:</b> links are unlisted, not private · images delete themselves after 6 or 12 months · deleting your account erases everything within 5 business days · no AI training · no ads.</p>
+
+      <h2>Who we are</h2>
+      <p>Amazshot is run by Djalma Araujo, an individual in Brazil. He decides how the data below is used. For anything about your data, email <a href="mailto:privacy@amazshot.cloud">privacy@amazshot.cloud</a>.</p>
+
+      <h2>The desktop app</h2>
+      <p>The Amazshot app collects no data. It has no analytics and no account. When you upload to your own S3 bucket, the image goes straight from your Mac to that bucket. We never see it.</p>
+      <p>This website saves your language choice in your browser, and only there.</p>
+
+      <h2>What Amazshot Cloud stores</h2>
+      <p>Amazshot Cloud is an optional paid service. If you use it, we store:</p>
+      <ul>
+        <li>Your email address and the username you chose.</li>
+        <li>Your sign-in codes, hashed. Each code is valid for 10 minutes.</li>
+        <li>Your session tokens, hashed.</li>
+        <li>The names of the Macs you linked, with their access tokens, hashed.</li>
+        <li>The images you upload.</li>
+        <li>Your Stripe customer id, and the amount, date and credits of each purchase.</li>
+      </ul>
+      <p>You sign in with a 6-digit code sent by email, so there is no password to store. We don’t store IP addresses in our database.</p>
+
+      <h2>Your images</h2>
+      <ul>
+        <li>We store your images in Cloudflare R2.</li>
+        <li><b>Links are unlisted, not private.</b> Anyone with the link can see the image.</li>
+        <li>Links live at <code class="inline">&lt;username&gt;.amazshot.cloud</code>.</li>
+        <li>Each image is deleted automatically after 6 months, or after 12 months if you chose that. You can delete one at any time.</li>
+        <li>Edge caches may keep serving a deleted image for up to 24 hours.</li>
+        <li>We keep no backups of images.</li>
+      </ul>
+
+      <h2>Usage metrics</h2>
+      <p>Each time someone views one of your images, we record the time, the image, your username, the viewer’s country and the bytes served. These records go to Cloudflare Workers Analytics Engine, which keeps them for 3 months.</p>
+      <p>We use them to show you your own stats, to prevent abuse and to plan capacity. We don’t sell any data, and we don’t share any for advertising.</p>
+
+      <h2>Payments</h2>
+      <p>Stripe processes payments. Your card details go to Stripe and never reach us. We keep only your Stripe customer id, and the amount, date and credits of each purchase.</p>
+
+      <h2>Companies that process data for us</h2>
+      <ul>
+        <li><b>Cloudflare</b> hosts the service, stores images, delivers our emails and protects the service. To deliver pages and stop DDoS attacks, Cloudflare processes IP addresses. <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>.</li>
+        <li><b>Stripe</b> processes payments. <a href="https://stripe.com/privacy">Stripe’s privacy policy</a>.</li>
+      </ul>
+
+      <h2>AI</h2>
+      <p>We don’t use your images or any of your content to train AI models.</p>
+      <p>We plan a feature that uses AI to analyze images. It will be opt-in, and we will describe it here before it launches.</p>
+
+      <h2>How long we keep data</h2>
+      <ul>
+        <li>Images: 6 or 12 months, or until you delete them.</li>
+        <li>View records: 3 months.</li>
+        <li>Sign-in codes: 10 minutes.</li>
+        <li>Account data: until you delete your account.</li>
+        <li>Payment records: as long as tax law requires.</li>
+      </ul>
+
+      <h2>Deleting your account</h2>
+      <p>You can delete your account in the dashboard: <b>Account → Delete my account</b>.</p>
+      <ul>
+        <li>Sign-in and your links stop working right away.</li>
+        <li>We erase all your images and account data within 5 business days.</li>
+        <li>We keep payment records, at Stripe and with us, as tax law requires.</li>
+        <li>There are no backups of images, so nothing comes back later.</li>
+      </ul>
+
+      <h2>Your rights</h2>
+      <p>Under Brazil’s data protection law (LGPD), and the GDPR where it applies, you can ask us to:</p>
+      <ul>
+        <li>show you the data we hold about you;</li>
+        <li>correct it;</li>
+        <li>export it;</li>
+        <li>delete it;</li>
+        <li>stop using it, if you object.</li>
+      </ul>
+      <p>Email <a href="mailto:privacy@amazshot.cloud">privacy@amazshot.cloud</a>. We answer within 15 days.</p>
+
+      <h2>Changes to this policy</h2>
+      <p>We may update this policy. When we do, we change the “Last updated” date at the top of this page.</p>
+
+      <h2>Contact</h2>
+      <ul>
+        <li>Privacy and your data: <a href="mailto:privacy@amazshot.cloud">privacy@amazshot.cloud</a></li>
+        <li>Help with the service: <a href="mailto:support@amazshot.cloud">support@amazshot.cloud</a></li>
+        <li>Abuse and copyright: <a href="mailto:abuse@amazshot.cloud">abuse@amazshot.cloud</a></li>
+      </ul>
+      <p>See also the <a href="terms.html">Terms of Use</a>.</p>
+    </article>
+  </div>
+</section>
+
+<div class="wrap"><footer>
+  <span>Amazshot · free and open source · MIT</span>
+  <span><a href="changelog.html">Changelog</a> · <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="privacy.html" data-lang="en">English</a> · <a href="pt-br/privacy.html" data-lang="pt-br">Português</a></span>
+</footer></div>
+
+<div class="toast-global" id="toast">Copied</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
