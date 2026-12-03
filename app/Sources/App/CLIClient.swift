@@ -14,8 +14,8 @@ enum CLIClient {
         case .success(.printSkill):
             print(AgentSkill.markdown)
             exit(0)
-        case let .success(.installSkill(directory)):
-            installSkill(in: directory)
+        case let .success(.installSkill(scope)):
+            installSkill(scope)
         case let .success(.request(request)):
             send(resolved(request))
         }
@@ -35,18 +35,26 @@ enum CLIClient {
         return URL(fileURLWithPath: String(cString: buffer))
     }
 
-    private static func installSkill(in directory: String?) -> Never {
-        let base = directory.map(absolute) ?? (NSHomeDirectory() as NSString).appendingPathComponent(".claude/skills")
-        let folder = URL(fileURLWithPath: base).appendingPathComponent(AgentSkill.name, isDirectory: true)
-        let file = folder.appendingPathComponent("SKILL.md")
-        do {
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            try (AgentSkill.markdown + "\n").write(to: file, atomically: true, encoding: .utf8)
-        } catch {
-            fail("Couldn't write \(file.path): \(error.localizedDescription)")
+    private static func installSkill(_ scope: SkillScope) -> Never {
+        var scope = scope
+        if case let .directory(path) = scope { scope = .directory(absolute(path)) }
+        let targets = SkillTargets.resolve(scope, home: ProcessInfo.processInfo.environment["HOME"] ?? NSHomeDirectory(), cwd: FileManager.default.currentDirectoryPath) {
+            FileManager.default.fileExists(atPath: $0)
         }
-        print(file.path)
-        exit(0)
+        var failed = false
+        for target in targets {
+            let folder = URL(fileURLWithPath: target.path).appendingPathComponent(AgentSkill.name, isDirectory: true)
+            let file = folder.appendingPathComponent("SKILL.md")
+            do {
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                try (AgentSkill.markdown + "\n").write(to: file, atomically: true, encoding: .utf8)
+                print("\(target.agent): \(file.path)")
+            } catch {
+                failed = true
+                FileHandle.standardError.write(Data("\(target.agent): couldn't write \(file.path): \(error.localizedDescription)\n".utf8))
+            }
+        }
+        exit(failed ? 1 : 0)
     }
 
     private static func resolved(_ request: AgentRequest) -> AgentRequest {

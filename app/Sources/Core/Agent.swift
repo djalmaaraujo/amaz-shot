@@ -132,9 +132,49 @@ struct AgentReply: Equatable {
     }
 }
 
+enum SkillScope: Equatable {
+    case everyAgent
+    case project
+    case directory(String)
+}
+
+struct SkillTarget: Equatable {
+    let agent: String
+    let path: String
+}
+
+enum SkillTargets {
+    private static let optional: [(agent: String, marker: String, skills: String)] = [
+        ("OpenCode", ".config/opencode", ".config/opencode/skills"),
+        ("Codex", ".codex", ".codex/skills"),
+        ("Cursor", ".cursor", ".cursor/skills"),
+        ("Gemini CLI", ".gemini", ".gemini/skills"),
+        ("GitHub Copilot", ".copilot", ".copilot/skills"),
+        ("Windsurf", ".codeium/windsurf", ".codeium/windsurf/skills"),
+    ]
+
+    static func resolve(_ scope: SkillScope, home: String, cwd: String, exists: (String) -> Bool) -> [SkillTarget] {
+        func join(_ base: String, _ rest: String) -> String { (base as NSString).appendingPathComponent(rest) }
+        switch scope {
+        case let .directory(path):
+            return [SkillTarget(agent: "Custom", path: path)]
+        case .project:
+            return [
+                SkillTarget(agent: "Agent Skills standard", path: join(cwd, ".agents/skills")),
+                SkillTarget(agent: "Claude Code", path: join(cwd, ".claude/skills")),
+            ]
+        case .everyAgent:
+            return [
+                SkillTarget(agent: "Agent Skills standard", path: join(home, ".agents/skills")),
+                SkillTarget(agent: "Claude Code", path: join(home, ".claude/skills")),
+            ] + optional.filter { exists(join(home, $0.marker)) }.map { SkillTarget(agent: $0.agent, path: join(home, $0.skills)) }
+        }
+    }
+}
+
 enum CLICommand: Equatable {
     case request(AgentRequest)
-    case installSkill(directory: String?)
+    case installSkill(SkillScope)
     case printSkill
     case help
     case version
@@ -166,10 +206,11 @@ enum CLI {
         case "print": return .success(.printSkill)
         case "install":
             let rest = Array(args.dropFirst())
-            if rest.isEmpty { return .success(.installSkill(directory: nil)) }
-            if rest.count == 2, rest[0] == "--dir" { return .success(.installSkill(directory: rest[1])) }
-            return .failure(CLIError(message: "Usage: amazshot skill install [--dir DIR]"))
-        default: return .failure(CLIError(message: "Usage: amazshot skill install [--dir DIR] | amazshot skill print"))
+            if rest.isEmpty { return .success(.installSkill(.everyAgent)) }
+            if rest == ["--project"] { return .success(.installSkill(.project)) }
+            if rest.count == 2, rest[0] == "--dir" { return .success(.installSkill(.directory(rest[1]))) }
+            return .failure(CLIError(message: "Usage: amazshot skill install [--project | --dir DIR]"))
+        default: return .failure(CLIError(message: "Usage: amazshot skill install [--project | --dir DIR] | amazshot skill print"))
         }
     }
 
@@ -249,7 +290,11 @@ enum CLI {
       amazshot edit FILE                                    open an image in the editor
       amazshot pin FILE                                     float an image above all windows
       amazshot upload FILE [--copy]                         upload to the configured bucket, print the URL
-      amazshot skill install [--dir DIR]                    install the agent skill (default ~/.claude/skills)
+      amazshot skill install                                install the agent skill for every agent found
+                                                            (~/.agents/skills, ~/.claude/skills, OpenCode,
+                                                            Codex, Cursor, Gemini CLI, Copilot, Windsurf)
+      amazshot skill install --project                      into ./.agents/skills and ./.claude/skills
+      amazshot skill install --dir DIR                      into DIR/amazshot/SKILL.md
       amazshot skill print                                  print the agent skill
       amazshot version
 
