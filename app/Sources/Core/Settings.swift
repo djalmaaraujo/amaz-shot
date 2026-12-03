@@ -51,6 +51,8 @@ struct AppSettings: Codable, Equatable {
     var uploadDestination: UploadDestination = .s3
     var cloudLinkKind: CloudLinkKind = .page
     var cloudRetention: CloudRetention = .sixMonths
+    var checkForUpdates = true
+    var installUpdatesAutomatically = false
 
     static let defaultShortcuts: [CaptureAction: KeyCombo] = [
         .fullscreen: KeyCombo(keyCode: 0x12, modifiers: KeyCombo.command | KeyCombo.shift),
@@ -64,6 +66,7 @@ struct AppSettings: Codable, Equatable {
         case afterCapture, thumbnailSeconds, copyToClipboard, closeEditorOnCopy, autoSave, saveFolder, filenameTemplate
         case showCrosshair, showMagnifier, windowShadow, playSound, delaySeconds, shortcuts, s3
         case uploadDestination, cloudLinkKind, cloudRetention
+        case checkForUpdates, installUpdatesAutomatically
     }
 
     init(from decoder: Decoder) throws {
@@ -89,6 +92,8 @@ struct AppSettings: Codable, Equatable {
         uploadDestination = (try? c.decodeIfPresent(UploadDestination.self, forKey: .uploadDestination)) ?? d.uploadDestination
         cloudLinkKind = (try? c.decodeIfPresent(CloudLinkKind.self, forKey: .cloudLinkKind)) ?? d.cloudLinkKind
         cloudRetention = (try? c.decodeIfPresent(CloudRetention.self, forKey: .cloudRetention)) ?? d.cloudRetention
+        checkForUpdates = (try? c.decodeIfPresent(Bool.self, forKey: .checkForUpdates)) ?? d.checkForUpdates
+        installUpdatesAutomatically = (try? c.decodeIfPresent(Bool.self, forKey: .installUpdatesAutomatically)) ?? d.installUpdatesAutomatically
     }
 
     func encode(to encoder: Encoder) throws {
@@ -110,6 +115,8 @@ struct AppSettings: Codable, Equatable {
         try c.encode(uploadDestination, forKey: .uploadDestination)
         try c.encode(cloudLinkKind, forKey: .cloudLinkKind)
         try c.encode(cloudRetention, forKey: .cloudRetention)
+        try c.encode(checkForUpdates, forKey: .checkForUpdates)
+        try c.encode(installUpdatesAutomatically, forKey: .installUpdatesAutomatically)
     }
 
     var expandedSaveFolder: String { (saveFolder as NSString).expandingTildeInPath }
@@ -124,6 +131,8 @@ enum URLCommand: Equatable {
     case delayed(seconds: Int)
     case openClipboard
     case settings
+    case setup
+    case checkForUpdates
     case agent(AgentRequest)
 
     static func parse(_ url: URL) -> URLCommand? {
@@ -146,6 +155,10 @@ enum URLCommand: Equatable {
             return parts.dropFirst().first == "clipboard" ? .openClipboard : nil
         case "settings":
             return .settings
+        case "setup":
+            return .setup
+        case "update", "updates":
+            return parts.count == 1 || parts[1] == "check" ? .checkForUpdates : nil
         default:
             return nil
         }

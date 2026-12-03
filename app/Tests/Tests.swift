@@ -35,6 +35,7 @@ enum TestRunner {
         cloudResponses()
         deviceFlow()
         urlCommands()
+        updates()
         agentRequests()
         cliParsing()
         agentSkill()
@@ -217,6 +218,15 @@ enum TestRunner {
         expectEqual(odd.cloudLinkKind, .page, "unknown link kind falls back")
         expectEqual(odd.cloudRetention, .sixMonths, "unknown retention falls back")
         expectEqual(odd.s3.bucket, "k", "bad cloud fields keep s3")
+        expect(partial.checkForUpdates, "old settings check for updates")
+        expect(!partial.installUpdatesAutomatically, "old settings do not install updates by themselves")
+        let badUpdates = try! JSONDecoder().decode(AppSettings.self, from: Data(#"{"checkForUpdates":"yes","installUpdatesAutomatically":3,"afterCapture":"editor"}"#.utf8))
+        expect(badUpdates.checkForUpdates && !badUpdates.installUpdatesAutomatically, "bad update fields fall back")
+        expectEqual(badUpdates.afterCapture, .editor, "bad update fields keep the rest")
+        var updating = AppSettings()
+        updating.checkForUpdates = false
+        updating.installUpdatesAutomatically = true
+        expectEqual(try! JSONDecoder().decode(AppSettings.self, from: try! JSONEncoder().encode(updating)), updating, "update settings roundtrip")
         let bogus = try! JSONDecoder().decode(AppSettings.self, from: Data(#"{"afterCapture":"nope","shortcuts":{"area":{"keyCode":1,"modifiers":256},"ghost":{"keyCode":2,"modifiers":256}}}"#.utf8))
         expectEqual(bogus.afterCapture, .thumbnail, "unknown enum falls back")
         expectEqual(bogus.shortcuts.count, 1, "unknown shortcut dropped")
@@ -308,8 +318,86 @@ enum TestRunner {
         expectEqual(URLCommand.parse(URL(string: "amazshot://capture/delayed")!), .capture(.delayedArea), "delayed default")
         expectEqual(URLCommand.parse(URL(string: "amazshot://open/clipboard")!), .openClipboard, "open clipboard")
         expectEqual(URLCommand.parse(URL(string: "amazshot://settings")!), .settings, "settings")
+        expectEqual(URLCommand.parse(URL(string: "amazshot://setup")!), .setup, "permission setup")
+        expectEqual(URLCommand.parse(URL(string: "amazshot://update")!), .checkForUpdates, "check for updates")
+        expectEqual(URLCommand.parse(URL(string: "amazshot://updates/check")!), .checkForUpdates, "check for updates alias")
+        expect(URLCommand.parse(URL(string: "amazshot://update/now")!) == nil, "unknown update action")
         expect(URLCommand.parse(URL(string: "other://capture/area")!) == nil, "wrong scheme")
         expect(URLCommand.parse(URL(string: "amazshot://capture/nope")!) == nil, "unknown capture")
+    }
+
+    static func updates() {
+        expectEqual(SemVer("v1.4.0"), SemVer(major: 1, minor: 4, patch: 0), "tag with v")
+        expectEqual(SemVer("1.5"), SemVer(major: 1, minor: 5, patch: 0), "missing patch is zero")
+        expectEqual(SemVer("2"), SemVer(major: 2, minor: 0, patch: 0), "major only")
+        expectEqual(SemVer("V2.0.1-beta.1"), SemVer(major: 2, minor: 0, patch: 1), "suffix dropped")
+        expect(SemVer("") == nil && SemVer("v") == nil && SemVer("1..2") == nil && SemVer("1.2.3.4") == nil && SemVer("a.b") == nil && SemVer("1.-2") == nil, "bad versions rejected")
+        expect(SemVer("1.10.0")! > SemVer("1.9.9")!, "numeric, not text, compare")
+        expect(SemVer("2.0.0")! > SemVer("1.99.99")!, "major wins")
+        expect(SemVer("1.4.1")! > SemVer("1.4.0")!, "patch bump")
+        expect(!(SemVer("1.4.0")! < SemVer("v1.4")!), "equal versions")
+        expectEqual(SemVer("v1.5.0")!.description, "1.5.0", "description")
+
+        let json = #"""
+        {"tag_name":"v1.5.0","html_url":"https://github.com/djalmaaraujo/amaz-shot/releases/tag/v1.5.0","draft":false,"prerelease":false,
+         "assets":[{"name":"Amazshot.dmg","browser_download_url":"https://example.com/Amazshot.dmg","size":1},
+                   {"name":"Amazshot.app.zip","browser_download_url":"https://example.com/Amazshot.app.zip","size":2}],"body":"x"}
+        """#
+        let release = try! Updates.parse(Data(json.utf8))
+        expectEqual(release.tagName, "v1.5.0", "tag parsed")
+        expectEqual(release.assetURL(named: "Amazshot.app.zip")?.absoluteString, "https://example.com/Amazshot.app.zip", "asset by name")
+        expect(release.assetURL(named: "Amazshot.zip") == nil, "missing asset")
+        let update = Updates.available(in: release, current: "1.4.0")
+        expectEqual(update?.version, SemVer("1.5.0"), "newer release found")
+        expectEqual(update?.download.absoluteString, "https://example.com/Amazshot.app.zip", "update downloads the zip")
+        expectEqual(update?.page.absoluteString, "https://github.com/djalmaaraujo/amaz-shot/releases/tag/v1.5.0", "update page")
+        expect(Updates.available(in: release, current: "1.5.0") == nil, "same version is not an update")
+        expect(Updates.available(in: release, current: "1.6") == nil, "older release is not an update")
+        expect(Updates.available(in: release, current: "dev") == nil, "unknown current version never updates")
+        let noZip = GitHubRelease(tagName: "v9.0.0", htmlURL: "https://x", assets: [.init(name: "Amazshot.dmg", browserDownloadURL: "https://x/d")])
+        expect(Updates.available(in: noZip, current: "1.0.0") == nil, "release without the zip is skipped")
+        let pre = GitHubRelease(tagName: "v9.0.0", htmlURL: "https://x", prerelease: true, assets: release.assets)
+        expect(Updates.available(in: pre, current: "1.0.0") == nil, "prerelease skipped")
+        let minimal = try! Updates.parse(Data(#"{"tag_name":"v2.0.0"}"#.utf8))
+        expect(minimal.assets.isEmpty && !minimal.draft, "minimal release parses")
+        expectEqual(minimal.page.absoluteString, Updates.releasesPage, "missing page falls back")
+        expect((try? Updates.parse(Data(#"{"message":"Not Found"}"#.utf8))) == nil, "API error is not a release")
+
+        expectEqual(Updates.apiURL(override: nil).absoluteString, Updates.defaultAPI, "default API")
+        expectEqual(Updates.apiURL(override: "  ").absoluteString, Updates.defaultAPI, "blank override ignored")
+        expectEqual(Updates.apiURL(override: "http://127.0.0.1:8000/latest.json").absoluteString, "http://127.0.0.1:8000/latest.json", "override used")
+
+        let now = Date(timeIntervalSince1970: 1_000_000)
+        expect(Updates.isDue(lastCheck: nil, now: now), "never checked is due")
+        expect(!Updates.isDue(lastCheck: now.addingTimeInterval(-3600), now: now), "checked an hour ago")
+        expect(Updates.isDue(lastCheck: now.addingTimeInterval(-Updates.checkInterval), now: now), "a day later is due")
+        expect(Updates.isDue(lastCheck: now.addingTimeInterval(3600), now: now), "clock moved back is due")
+
+        let swap = Updates.swapArguments(pid: 42, old: "/Applications/Amaz shot.app", new: "/tmp/x/Amazshot.app", backup: "/tmp/b.app")
+        expectEqual(swap.first, "-c", "swap runs a script")
+        expectEqual(Array(swap.suffix(4)), ["42", "/Applications/Amaz shot.app", "/tmp/x/Amazshot.app", "/tmp/b.app"], "paths passed as arguments")
+        expect(!swap[1].contains("Amaz shot"), "paths never inside the script")
+        expectEqual(Updates.relaunchArguments(pid: 7, app: "/A.app").suffix(2), ["7", "/A.app"], "relaunch arguments")
+        expect(runSwapScript(), "swap script replaces the bundle")
+    }
+
+    static func runSwapScript() -> Bool {
+        let fm = FileManager.default
+        let dir = fm.temporaryDirectory.appendingPathComponent("amazshot-swap-\(UUID().uuidString)")
+        defer { try? fm.removeItem(at: dir) }
+        let old = dir.appendingPathComponent("Old App.app")
+        let new = dir.appendingPathComponent("new/Amazshot.app")
+        try? fm.createDirectory(at: new, withIntermediateDirectories: true)
+        try? Data("new".utf8).write(to: new.appendingPathComponent("marker"))
+        let script = Updates.swapScript.replacingOccurrences(of: #"open "$old""#, with: #"echo "$old" > "$old.opened""#)
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/bin/sh")
+        process.arguments = ["-c", script, "test", "999999", old.path, new.path, ""]
+        guard (try? process.run()) != nil else { return false }
+        process.waitUntilExit()
+        let marker = try? String(contentsOf: old.appendingPathComponent("marker"), encoding: .utf8)
+        return process.terminationStatus == 0 && marker == "new" && !fm.fileExists(atPath: new.path)
+            && fm.fileExists(atPath: old.path + ".opened")
     }
 
     static func rendering() {
