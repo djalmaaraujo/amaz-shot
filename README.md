@@ -4,7 +4,8 @@
 
 <p align="center">
   <a href="https://djalmaaraujo.github.io/amaz-shot/">Website &amp; live preview</a> ·
-  <a href="https://djalmaaraujo.github.io/amaz-shot/changelog.html">Changelog</a>
+  <a href="https://djalmaaraujo.github.io/amaz-shot/changelog.html">Changelog</a> ·
+  <a href="https://djalmaaraujo.github.io/amaz-shot/pt-br/">Em português</a>
 </p>
 
 <p align="center">
@@ -27,7 +28,7 @@
 
 ## What it does
 
-Press <kbd>⇧⌘2</kbd>. The screen freezes, crosshair lines follow the cursor and a magnifier shows the pixels under it. Drag an area: the rest of the screen dims and the size shows under the selection. Let go and the capture lands on your clipboard.
+Press <kbd>⇧⌘2</kbd> (every shortcut can be changed in Settings). The screen freezes, crosshair lines follow the cursor and a magnifier shows the pixels under it. Drag an area: the rest of the screen dims and the size shows under the selection. Let go and the capture lands on your clipboard.
 
 Then pick what happens next in Settings: a thumbnail that slides in at the corner and leaves after a few seconds, or the editor straight away.
 
@@ -52,6 +53,7 @@ Arrow, text, rectangle, oval, pencil, highlighter, pixelate, numbered steps, spo
 - Copy (<kbd>⌘C</kbd>), save (<kbd>⌘S</kbd>) or save as. Files are Retina-aware PNGs named from a template you control.
 - Pin (<kbd>⌘P</kbd>) a capture as a floating window above everything. Pinch to resize, scroll to fade it.
 - Drag the thumbnail into Slack, Finder, a browser — anything that takes a file.
+- In Finder, right-click images and choose **Open in Amazshot** or **Upload with Amazshot**. Without upload settings, Amazshot opens them for you.
 - Upload (<kbd>⌘U</kbd>) to **your own S3 bucket** or any S3-compatible service: AWS S3, Cloudflare R2, Backblaze B2, DigitalOcean Spaces, Wasabi, MinIO. The link goes to your clipboard and into a Recent Uploads menu.
 
 **Automate**
@@ -82,7 +84,7 @@ amazshot pin shot.png
 amazshot upload shot.png                    # prints the public URL
 ```
 
-Run `amazshot help` for every option. Homebrew puts `amazshot` on your PATH. From a source build, run `app/build/Amazshot.app/Contents/MacOS/Amazshot` with the same arguments.
+Run `amazshot help` for every option. Homebrew puts `amazshot` on your PATH. Otherwise, the menu bar icon → **Command Line & AI Agents** installs the command, installs the skill for every agent on your Mac, or copies the setup command to paste into an agent.
 
 <p align="center">
   <img src="assets/screenshot-menu.png" alt="Amazshot menu bar menu" width="240">
@@ -159,10 +161,17 @@ No Swift packages, no CocoaPods, nothing vendored. SwiftUI, AppKit, ScreenCaptur
 
 ```bash
 cd app
-./test.sh               # logic tests: geometry, annotations, rendering, SigV4, settings
+./test.sh               # logic tests: geometry, annotations, rendering, SigV4, settings, CLI
 ./build.sh              # build and launch
+./make_dmg.sh           # package build/Amazshot.app into build/Amazshot.dmg
 swift make_icon.swift   # regenerate AppIcon.icns and the menu bar mark
 ```
+
+The website lives in `docs/` (GitHub Pages). The Portuguese pages in `docs/pt-br/` are generated from the English ones with `python3 scripts/site_pt.py`.
+
+## Coming soon: Amazshot Cloud
+
+An optional hosted home for your screenshots: your own username or domain, fast cached links, thumbnails, AI that reads your images, access for your agents, and pay-per-use credit instead of a subscription. The app keeps working with your own bucket. [More on the website](https://djalmaaraujo.github.io/amaz-shot/#soon).
 
 ## Privacy
 
