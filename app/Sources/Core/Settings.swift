@@ -50,7 +50,7 @@ struct AppSettings: Codable, Equatable {
     var s3 = S3Config()
     var uploadDestination: UploadDestination = .s3
     var cloudLinkKind: CloudLinkKind = .page
-    var cloudRetention: CloudRetention = .sixMonths
+    var cloudAskBeforeReplacing = true
     var checkForUpdates = true
     var installUpdatesAutomatically = false
 
@@ -65,7 +65,7 @@ struct AppSettings: Codable, Equatable {
     private enum CodingKeys: String, CodingKey {
         case afterCapture, thumbnailSeconds, copyToClipboard, closeEditorOnCopy, autoSave, saveFolder, filenameTemplate
         case showCrosshair, showMagnifier, windowShadow, playSound, delaySeconds, shortcuts, s3
-        case uploadDestination, cloudLinkKind, cloudRetention
+        case uploadDestination, cloudLinkKind, cloudAskBeforeReplacing
         case checkForUpdates, installUpdatesAutomatically
     }
 
@@ -91,7 +91,7 @@ struct AppSettings: Codable, Equatable {
         s3 = (try? c.decodeIfPresent(S3Config.self, forKey: .s3)) ?? d.s3
         uploadDestination = (try? c.decodeIfPresent(UploadDestination.self, forKey: .uploadDestination)) ?? d.uploadDestination
         cloudLinkKind = (try? c.decodeIfPresent(CloudLinkKind.self, forKey: .cloudLinkKind)) ?? d.cloudLinkKind
-        cloudRetention = (try? c.decodeIfPresent(CloudRetention.self, forKey: .cloudRetention)) ?? d.cloudRetention
+        cloudAskBeforeReplacing = (try? c.decodeIfPresent(Bool.self, forKey: .cloudAskBeforeReplacing)) ?? d.cloudAskBeforeReplacing
         checkForUpdates = (try? c.decodeIfPresent(Bool.self, forKey: .checkForUpdates)) ?? d.checkForUpdates
         installUpdatesAutomatically = (try? c.decodeIfPresent(Bool.self, forKey: .installUpdatesAutomatically)) ?? d.installUpdatesAutomatically
     }
@@ -114,7 +114,7 @@ struct AppSettings: Codable, Equatable {
         try c.encode(s3, forKey: .s3)
         try c.encode(uploadDestination, forKey: .uploadDestination)
         try c.encode(cloudLinkKind, forKey: .cloudLinkKind)
-        try c.encode(cloudRetention, forKey: .cloudRetention)
+        try c.encode(cloudAskBeforeReplacing, forKey: .cloudAskBeforeReplacing)
         try c.encode(checkForUpdates, forKey: .checkForUpdates)
         try c.encode(installUpdatesAutomatically, forKey: .installUpdatesAutomatically)
     }
@@ -133,6 +133,7 @@ enum URLCommand: Equatable {
     case settings
     case setup
     case checkForUpdates
+    case cloudActivate(id: String, token: String)
     case agent(AgentRequest)
 
     static func parse(_ url: URL) -> URLCommand? {
@@ -157,6 +158,12 @@ enum URLCommand: Equatable {
             return .settings
         case "setup":
             return .setup
+        case "cloud":
+            guard parts.dropFirst().first == "activate" else { return nil }
+            let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+            func value(_ name: String) -> String? { query.first { $0.name == name }?.value?.trimmed }
+            guard let id = value("id"), !id.isEmpty, let token = value("t"), !token.isEmpty else { return nil }
+            return .cloudActivate(id: id, token: token)
         case "update", "updates":
             return parts.count == 1 || parts[1] == "check" ? .checkForUpdates : nil
         default:

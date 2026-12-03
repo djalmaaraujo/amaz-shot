@@ -8,6 +8,7 @@ final class SettingsStore: ObservableObject {
     private static let key = "settings.v1"
     private static let recentUploadsKey = "recentUploads.v1"
     private static let cloudAccountKey = "cloudAccount.v1"
+    private static let nearLimitNoticeKey = "cloudNearLimitNoticeShown"
 
     @Published var settings: AppSettings {
         didSet { if settings != oldValue { save() } }
@@ -45,6 +46,11 @@ final class SettingsStore: ObservableObject {
         UserDefaults.standard.set(recentUploads, forKey: Self.recentUploadsKey)
     }
 
+    func removeRecentUploads(_ links: [String]) {
+        recentUploads.removeAll { links.contains($0) }
+        UserDefaults.standard.set(recentUploads, forKey: Self.recentUploadsKey)
+    }
+
     func clearRecentUploads() {
         recentUploads = []
         UserDefaults.standard.removeObject(forKey: Self.recentUploadsKey)
@@ -68,22 +74,30 @@ extension SettingsStore {
         }
     }
 
-    var cloudDashboard: URL {
-        URL(string: cloudAccount?.dashboard ?? "") ?? URL(string: CloudAPI.defaultDashboard)!
+    var cloudDashboard: URL { URL(string: CloudAPI.defaultDashboard)! }
+
+    var cloudNearLimitNoticeShown: Bool {
+        get { UserDefaults.standard.bool(forKey: Self.nearLimitNoticeKey) }
+        set { UserDefaults.standard.set(newValue, forKey: Self.nearLimitNoticeKey) }
     }
 
-    func updateCloudCredits(_ credits: Int) {
-        cloudAccount?.credits = credits
+    func updateCloudUsage(activeLinks: Int?, linkLimit: Int?) {
+        guard var account = cloudAccount else { return }
+        if let activeLinks { account.activeLinks = activeLinks }
+        if let linkLimit, linkLimit > 0 { account.linkLimit = linkLimit }
+        cloudAccount = account
+        if !CloudLimits.isNearLimit(account) { cloudNearLimitNoticeShown = false }
     }
 
     func disconnectCloud() {
         cloudToken = ""
         cloudAccount = nil
+        cloudNearLimitNoticeShown = false
     }
 }
 
 enum Keychain {
-    static let service = "com.djalma.amazshot"
+    static let service = Bundle.main.bundleIdentifier ?? "com.djalma.amazshot"
 
     private static func query(_ account: String) -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: account]

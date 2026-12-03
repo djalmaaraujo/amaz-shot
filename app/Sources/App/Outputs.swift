@@ -57,33 +57,107 @@ final class Outputs {
             return
         }
         guard let data = ImageOutput.pngData(capture.image, scale: capture.scale) else { return }
-        HUD.show("Uploading…", symbol: "icloud.and.arrow.up", duration: 30)
         Task { @MainActor in
+            guard let gate = await CloudGate.check(uploads: 1) else { return }
+            HUD.show("Uploading…", symbol: "icloud.and.arrow.up", duration: 30)
             do {
-                let url = try await uploader.upload(data, contentType: "image/png")
-                ImageOutput.copyText(url.absoluteString)
-                SettingsStore.shared.addRecentUpload(url)
-                HUD.show("Uploaded — link copied", symbol: "link.circle.fill", duration: 2.2)
+                let result = try await uploader.upload(data, contentType: "image/png")
+                ImageOutput.copyText(result.url.absoluteString)
+                SettingsStore.shared.addRecentUpload(result.url)
+                uploaded(count: 1, replaced: result.replacedOldest, gate: gate)
             } catch {
                 uploadFailed(error)
             }
         }
     }
 
-    func uploadFailed(_ error: Error) {
-        guard case CloudError.outOfCredit = error else {
-            HUD.show("Upload failed: \(error.localizedDescription)", symbol: "exclamationmark.triangle.fill", duration: 4)
-            return
+    func uploaded(count: Int, replaced: Bool, gate: CloudGate.Pass) {
+        let copied = count == 1 ? "Uploaded — link copied" : "Uploaded \(count) — links copied"
+        if replaced {
+            HUD.show("\(copied). Replaced your oldest link", symbol: "arrow.triangle.2.circlepath.icloud.fill", duration: 3)
+        } else if gate.nearLimitNotice, let account = SettingsStore.shared.cloudAccount {
+            SettingsStore.shared.cloudNearLimitNoticeShown = true
+            HUD.show("\(copied). \(CloudLimits.usage(account)) used — past \(account.linkLimit), uploads replace the oldest", symbol: "exclamationmark.icloud.fill", duration: 4.5)
+        } else {
+            HUD.show(copied, symbol: "link.circle.fill", duration: 2.2)
         }
-        HUD.show("Out of credit", symbol: "exclamationmark.triangle.fill", duration: 2.5)
+    }
+
+    func uploadFailed(_ error: Error) {
+        switch error {
+        case CloudError.noPass:
+            HUD.show("Amazshot Cloud pass not active", symbol: "exclamationmark.triangle.fill", duration: 2.5)
+            CloudGate.showNoPass()
+        case CloudError.noUsername:
+            HUD.show("Pick your link address first", symbol: "exclamationmark.triangle.fill", duration: 2.5)
+            openUploadSettings?()
+        default:
+            HUD.show("Upload failed: \(error.localizedDescription)", symbol: "exclamationmark.triangle.fill", duration: 4)
+        }
+    }
+}
+
+@MainActor
+enum CloudGate {
+    struct Pass {
+        var nearLimitNotice = false
+    }
+
+    static func check(uploads: Int) async -> Pass? {
+        let store = SettingsStore.shared
+        guard store.settings.uploadDestination == .cloud else { return Pass() }
+        let account: CloudAccount?
+        do {
+            account = try await CloudConnection.shared.account(maxAge: 30)
+        } catch CloudError.unauthorized {
+            HUD.show(Uploader.notConfiguredMessage, symbol: "icloud.slash", duration: 2.5)
+            Outputs.shared.openUploadSettings?()
+            return nil
+        } catch {
+            return Pass()
+        }
+        guard let account else { return Pass() }
+        switch CloudLimits.decide(account, uploads: uploads, askBeforeReplacing: store.settings.cloudAskBeforeReplacing,
+                                  nearLimitNoticeShown: store.cloudNearLimitNoticeShown) {
+        case let .upload(notice):
+            return Pass(nearLimitNotice: notice)
+        case .noUsername:
+            HUD.show("Pick your link address first", symbol: "exclamationmark.triangle.fill", duration: 2.5)
+            Outputs.shared.openUploadSettings?()
+            return nil
+        case .noPass:
+            showNoPass()
+            return nil
+        case let .confirmReplace(count):
+            return confirmReplace(count: count, account: account) ? Pass() : nil
+        }
+    }
+
+    static func showNoPass() {
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
-        alert.messageText = "Out of credit"
-        alert.informativeText = "Your Amazshot Cloud account has no credit left for this upload. Add credit in the dashboard, then try again."
-        alert.addButton(withTitle: "Open Dashboard")
+        alert.messageText = "Your Amazshot Cloud pass is not active"
+        alert.informativeText = "Subscribe to upload to Amazshot Cloud: \(CloudOffer.current(now: Date()).summary). Cancel any time."
+        alert.addButton(withTitle: "Subscribe")
         alert.addButton(withTitle: "Cancel")
         if alert.runModal() == .alertFirstButtonReturn {
-            NSWorkspace.shared.open(SettingsStore.shared.cloudDashboard)
+            CloudConnection.shared.subscribe()
         }
+    }
+
+    private static func confirmReplace(count: Int, account: CloudAccount) -> Bool {
+        NSApp.activate(ignoringOtherApps: true)
+        let alert = NSAlert()
+        alert.messageText = count == 1 ? "This upload will replace your oldest link" : "These uploads will replace your \(count) oldest links"
+        alert.informativeText = "You have \(CloudLimits.usage(account)). The oldest \(count == 1 ? "link stops" : "links stop") working and \(count == 1 ? "its image is" : "their images are") deleted. It can take up to an hour to disappear everywhere."
+        alert.addButton(withTitle: "Upload")
+        alert.addButton(withTitle: "Cancel")
+        alert.showsSuppressionButton = true
+        alert.suppressionButton?.title = "Don't ask again"
+        let confirmed = alert.runModal() == .alertFirstButtonReturn
+        if confirmed, alert.suppressionButton?.state == .on {
+            SettingsStore.shared.settings.cloudAskBeforeReplacing = false
+        }
+        return confirmed
     }
 }

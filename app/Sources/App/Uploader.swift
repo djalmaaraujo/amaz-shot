@@ -1,7 +1,12 @@
 import Foundation
 
+struct UploadResult {
+    let url: URL
+    var replacedOldest = false
+}
+
 protocol ImageUploader {
-    func upload(_ data: Data, contentType: String) async throws -> URL
+    func upload(_ data: Data, contentType: String) async throws -> UploadResult
 }
 
 enum Uploader {
@@ -51,11 +56,11 @@ struct S3Uploader: ImageUploader {
         S3Signer(accessKeyID: config.accessKeyID.trimmed, secretAccessKey: secret, region: config.region.trimmed)
     }
 
-    func upload(_ data: Data, contentType: String = "image/png") async throws -> URL {
+    func upload(_ data: Data, contentType: String = "image/png") async throws -> UploadResult {
         let key = Filename.uploadKey(prefix: config.pathPrefix, date: Date(), random: Filename.randomID())
         try await put(data, key: key, contentType: contentType)
         guard let url = config.publicURL(key: key) else { throw UploadError.badURL }
-        return url
+        return UploadResult(url: url)
     }
 
     func testConnection() async throws {
@@ -97,21 +102,20 @@ struct S3Uploader: ImageUploader {
 struct CloudUploader: ImageUploader {
     let client: CloudClient
     let token: String
-    let retention: CloudRetention
     let linkKind: CloudLinkKind
 
     static func current() throws -> CloudUploader {
         let store = SettingsStore.shared
         let token = store.cloudToken
         guard !token.isEmpty else { throw UploadError.notConfigured }
-        return CloudUploader(client: CloudClient(), token: token, retention: store.settings.cloudRetention, linkKind: store.settings.cloudLinkKind)
+        return CloudUploader(client: CloudClient(), token: token, linkKind: store.settings.cloudLinkKind)
     }
 
-    func upload(_ data: Data, contentType: String = "image/png") async throws -> URL {
-        let image = try await client.upload(data, contentType: contentType, token: token, retention: retention)
-        if let credits = image.credits { await MainActor.run { SettingsStore.shared.updateCloudCredits(credits) } }
+    func upload(_ data: Data, contentType: String = "image/png") async throws -> UploadResult {
+        let image = try await client.upload(data, contentType: contentType, token: token)
+        await MainActor.run { SettingsStore.shared.updateCloudUsage(activeLinks: image.activeLinks, linkLimit: image.linkLimit) }
         guard let link = image.link(linkKind) else { throw CloudError.badResponse }
-        return link
+        return UploadResult(url: link, replacedOldest: image.replaced != nil)
     }
 }
 
@@ -129,15 +133,55 @@ struct CloudClient {
         return DevicePoll.from(status: status, data: data)
     }
 
-    func me(token: String) async throws -> CloudAccount {
-        let (status, data) = try await send(api.meRequest(token: token))
-        return try CloudAPI.decode(CloudAccount.self, status: status, data: data)
+    func startActivation(email: String, deviceName: String, challenge: String) async throws -> CloudActivation {
+        try await decode(CloudActivation.self, api.activationStartRequest(email: email, deviceName: deviceName, challenge: challenge))
     }
 
-    func upload(_ body: Data, contentType: String, token: String, retention: CloudRetention) async throws -> CloudImage {
-        let request = api.uploadRequest(token: token, retention: retention, contentType: contentType)
+    func completeActivation(id: String, verifier: String, token: String? = nil, code: String? = nil) async throws -> CloudActivationResult {
+        try await decode(CloudActivationResult.self, api.activationCompleteRequest(activationID: id, verifier: verifier, token: token, code: code))
+    }
+
+    func me(token: String) async throws -> CloudAccount {
+        try await decode(CloudAccount.self, api.meRequest(token: token))
+    }
+
+    func setUsername(_ username: String, token: String) async throws {
+        let (status, data) = try await send(api.usernameRequest(token: token, username: username))
+        try CloudAPI.check(status: status, data: data)
+    }
+
+    func setRenewal(_ renews: Bool, token: String) async throws -> CloudAccount {
+        try await decode(CloudAccount.self, api.renewalRequest(token: token, renews: renews))
+    }
+
+    func webSession(next: String, token: String) async throws -> URL {
+        let session = try await decode(CloudWebSession.self, api.webSessionRequest(token: token, next: next))
+        guard let url = URL(string: session.url), url.scheme == "https" || url.scheme == "http" else { throw CloudError.badResponse }
+        return url
+    }
+
+    func links(token: String, before: String? = nil) async throws -> CloudLinkPage {
+        try await decode(CloudLinkPage.self, api.linksRequest(token: token, before: before))
+    }
+
+    func setLink(_ id: String, disabled: Bool, token: String) async throws -> CloudLinkState {
+        try await decode(CloudLinkState.self, api.linkStateRequest(token: token, id: id, disabled: disabled))
+    }
+
+    func deleteLink(_ id: String, token: String) async throws {
+        let (status, data) = try await send(api.deleteLinkRequest(token: token, id: id))
+        try CloudAPI.check(status: status, data: data)
+    }
+
+    func upload(_ body: Data, contentType: String, token: String) async throws -> CloudImage {
+        let request = api.uploadRequest(token: token, contentType: contentType)
         let (data, response) = try await session.upload(for: request, from: body)
         return try CloudAPI.decode(CloudImage.self, status: (response as? HTTPURLResponse)?.statusCode ?? 0, data: data)
+    }
+
+    private func decode<T: Decodable>(_ type: T.Type, _ request: URLRequest) async throws -> T {
+        let (status, data) = try await send(request)
+        return try CloudAPI.decode(type, status: status, data: data)
     }
 
     private func send(_ request: URLRequest) async throws -> (Int, Data) {

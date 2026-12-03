@@ -3,7 +3,7 @@ import ServiceManagement
 import SwiftUI
 
 @MainActor
-final class SettingsWindowController: NSWindowController {
+final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     static let shared = SettingsWindowController()
     private let tabs = SettingsTabs()
 
@@ -18,6 +18,12 @@ final class SettingsWindowController: NSWindowController {
         super.init(window: window)
         window.contentView = NSHostingView(rootView: SettingsView(store: SettingsStore.shared, tabs: tabs))
         window.center()
+        window.delegate = self
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        CloudConnection.shared.stopWatchingPayment()
+        CloudConnection.shared.celebrating = false
     }
 
     required init?(coder: NSCoder) { fatalError() }
@@ -29,7 +35,7 @@ final class SettingsWindowController: NSWindowController {
     }
 }
 
-enum SettingsTab: Hashable { case general, shortcuts, upload, about }
+enum SettingsTab: Hashable { case general, shortcuts, upload, cloud, about }
 
 final class SettingsTabs: ObservableObject {
     @Published var selected: SettingsTab = .general
@@ -43,7 +49,8 @@ struct SettingsView: View {
         TabView(selection: $tabs.selected) {
             GeneralSettings(store: store).tabItem { Label("General", systemImage: "gearshape") }.tag(SettingsTab.general)
             ShortcutSettings(store: store).tabItem { Label("Shortcuts", systemImage: "keyboard") }.tag(SettingsTab.shortcuts)
-            UploadSettings(store: store).tabItem { Label("Upload", systemImage: "icloud.and.arrow.up") }.tag(SettingsTab.upload)
+            UploadSettings(store: store, tabs: tabs).tabItem { Label("Upload", systemImage: "icloud.and.arrow.up") }.tag(SettingsTab.upload)
+            CloudSettings(store: store, connection: CloudConnection.shared).tabItem { Label("Cloud", systemImage: "cloud") }.tag(SettingsTab.cloud)
             AboutView(store: store, updater: Updater.shared).tabItem { Label("About", systemImage: "info.circle") }.tag(SettingsTab.about)
         }
         .padding(20)
@@ -255,6 +262,7 @@ extension Notification.Name {
 
 private struct UploadSettings: View {
     @ObservedObject var store: SettingsStore
+    @ObservedObject var tabs: SettingsTabs
 
     var body: some View {
         Form {
@@ -266,7 +274,7 @@ private struct UploadSettings: View {
                 Text(verbatim: caption).font(.caption).foregroundColor(.secondary)
             }
             switch store.settings.uploadDestination {
-            case .cloud: CloudUploadSettings(store: store, connection: CloudConnection.shared)
+            case .cloud: CloudUploadSummary(store: store) { tabs.selected = .cloud }
             case .s3: S3UploadSettings(store: store)
             }
         }
@@ -275,110 +283,8 @@ private struct UploadSettings: View {
 
     private var caption: String {
         switch store.settings.uploadDestination {
-        case .cloud: return "Hosted links on amazshot.cloud, paid per upload. The link is copied to the clipboard after the upload."
+        case .cloud: return "Hosted links on your own amazshot.cloud address. The link is copied to the clipboard after the upload."
         case .s3: return "Works with AWS S3, Cloudflare R2, Backblaze B2, DigitalOcean Spaces, Wasabi and MinIO. The link is copied to the clipboard after the upload."
-        }
-    }
-}
-
-private struct CloudUploadSettings: View {
-    @ObservedObject var store: SettingsStore
-    @ObservedObject var connection: CloudConnection
-
-    var body: some View {
-        if case let .waiting(code) = connection.phase {
-            waiting(code)
-        } else if !store.cloudToken.isEmpty {
-            linked
-        } else {
-            notLinked
-        }
-    }
-
-    private var notLinked: some View {
-        Section {
-            Text("Amazshot Cloud hosts your screenshots and gives you a short link to share. Connect this Mac to your account to upload there.")
-                .font(.callout).foregroundColor(.secondary)
-            HStack {
-                Button(connection.phase == .starting ? "Connecting…" : "Connect account…", action: connection.connect)
-                    .buttonStyle(.borderedProminent)
-                    .disabled(connection.phase == .starting)
-                Spacer()
-            }
-            failure
-        }
-    }
-
-    private func waiting(_ code: CloudDeviceCode) -> some View {
-        Section {
-            VStack(spacing: 12) {
-                Text("Approve this Mac in your browser. Check that it shows this code:")
-                    .font(.callout).foregroundColor(.secondary).multilineTextAlignment(.center)
-                Text(verbatim: code.userCode)
-                    .font(.system(size: 36, weight: .bold, design: .monospaced))
-                    .textSelection(.enabled)
-                HStack(spacing: 8) {
-                    ProgressView().controlSize(.small)
-                    Text("Waiting for approval…").foregroundColor(.secondary)
-                }
-                HStack {
-                    Button("Open the page again") {
-                        if let url = URL(string: code.verificationURIComplete) { NSWorkspace.shared.open(url) }
-                    }
-                    Button("Cancel", action: connection.cancel)
-                }
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
-        }
-    }
-
-    @ViewBuilder private var linked: some View {
-        Section("Account") {
-            HStack {
-                Image(systemName: "checkmark.circle.fill").foregroundColor(.green)
-                Text(verbatim: accountLine)
-                Spacer()
-            }
-            HStack {
-                Button("Open dashboard") { NSWorkspace.shared.open(store.cloudDashboard) }
-                Spacer()
-                Button("Disconnect", role: .destructive, action: connection.disconnect)
-            }
-            failure
-        }
-        .onAppear(perform: connection.refresh)
-        Section {
-            Picker("Copy", selection: $store.settings.cloudLinkKind) {
-                ForEach(CloudLinkKind.allCases, id: \.self) { Text($0.title).tag($0) }
-            }
-            Picker("Keep images for", selection: $store.settings.cloudRetention) {
-                ForEach(CloudRetention.allCases, id: \.self) { Text($0.title).tag($0) }
-            }
-        } header: {
-            Text("Links")
-        } footer: {
-            Text(verbatim: linkExample).font(.caption).foregroundColor(.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-
-    @ViewBuilder private var failure: some View {
-        if let message = connection.message {
-            Text(verbatim: message).font(.caption).foregroundColor(.red)
-        }
-    }
-
-    private var accountLine: String {
-        guard let account = store.cloudAccount else { return "Connected" }
-        return "Connected as \(account.username) · \(account.credits) credit\(account.credits == 1 ? "" : "s")"
-    }
-
-    private var linkExample: String {
-        let user = store.cloudAccount?.username ?? "you"
-        switch store.settings.cloudLinkKind {
-        case .page: return "A page that shows the image: \(user).amazshot.cloud/k3x9…"
-        case .image: return "The image file itself, for Markdown and chat embeds: \(user).amazshot.cloud/\(store.settings.cloudRetention.rawValue)/k3x9….png"
         }
     }
 }
@@ -436,95 +342,11 @@ private struct S3UploadSettings: View {
     }
 }
 
-@MainActor
-final class CloudConnection: ObservableObject {
-    static let shared = CloudConnection()
-
-    enum Phase: Equatable {
-        case idle, starting
-        case waiting(CloudDeviceCode)
-    }
-
-    @Published private(set) var phase: Phase = .idle
-    @Published private(set) var message: String?
-    private var task: Task<Void, Never>?
-    private var store: SettingsStore { .shared }
-
-    func connect() {
-        task?.cancel()
-        message = nil
-        phase = .starting
-        task = Task { await link() }
-    }
-
-    func cancel() {
-        task?.cancel()
-        task = nil
-        phase = .idle
-    }
-
-    func disconnect() {
-        cancel()
-        message = nil
-        store.disconnectCloud()
-    }
-
-    func refresh() {
-        let token = store.cloudToken
-        guard !token.isEmpty else { return }
-        Task {
-            do {
-                store.cloudAccount = try await CloudClient().me(token: token)
-                message = nil
-            } catch CloudError.unauthorized {
-                store.disconnectCloud()
-                message = "This Mac was disconnected from Amazshot Cloud. Connect it again."
-            } catch {
-                message = error.localizedDescription
-            }
-        }
-    }
-
-    private func link() async {
-        let client = CloudClient()
-        do {
-            let code = try await client.start(name: Host.current().localizedName ?? "Mac")
-            try Task.checkCancellation()
-            phase = .waiting(code)
-            if let url = URL(string: code.verificationURIComplete) { NSWorkspace.shared.open(url) }
-            var flow = DeviceFlow(code, now: Date())
-            var wait = flow.interval
-            while true {
-                try await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
-                let poll = try await client.poll(deviceCode: code.deviceCode)
-                try Task.checkCancellation()
-                switch flow.next(poll, now: Date()) {
-                case let .wait(seconds):
-                    wait = seconds
-                case let .done(token):
-                    store.cloudToken = token.accessToken
-                    store.cloudAccount = try? await client.me(token: token.accessToken)
-                    phase = .idle
-                    NSApp.activate(ignoringOtherApps: true)
-                    return
-                case let .fail(text):
-                    message = text
-                    phase = .idle
-                    return
-                }
-            }
-        } catch is CancellationError {
-        } catch {
-            guard !Task.isCancelled else { return }
-            message = error.localizedDescription
-            phase = .idle
-        }
-    }
-}
-
 private struct AboutView: View {
     @ObservedObject var store: SettingsStore
     @ObservedObject var updater: Updater
+
+    private var launchSupporter: Bool { !store.cloudToken.isEmpty && store.cloudAccount?.launcherPerk == true }
 
     var body: some View {
         VStack(spacing: 14) {
@@ -532,7 +354,16 @@ private struct AboutView: View {
             Image(nsImage: NSApp.applicationIconImage)
                 .resizable()
                 .frame(width: 96, height: 96)
+                .overlay {
+                    if launchSupporter {
+                        RoundedRectangle(cornerRadius: 24).strokeBorder(Theme.accent, lineWidth: 2.5).padding(4)
+                    }
+                }
             Text("Amazshot").font(.system(size: 26, weight: .heavy))
+            if launchSupporter {
+                LaunchSupporterBadge()
+                LaunchSupporterNote().multilineTextAlignment(.center)
+            }
             Text(verbatim: "Version \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev")")
                 .font(.system(.body, design: .monospaced)).foregroundColor(.secondary)
             Text("Capture, annotate and share screenshots from the menu bar.\nFree and open source.")

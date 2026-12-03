@@ -49,9 +49,9 @@ struct AgentService {
             let type = UTType(filenameExtension: url.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
             let link: URL
             do {
-                link = try await Uploader.current().upload(data, contentType: type)
-            } catch CloudError.outOfCredit {
-                throw AgentError("Out of credit. Add credit at \(SettingsStore.shared.cloudDashboard.absoluteString)")
+                link = try await Uploader.current().upload(data, contentType: type).url
+            } catch CloudError.noPass {
+                throw AgentError("Your Amazshot Cloud pass is not active. Subscribe at \(CloudAPI.billingURL.absoluteString)")
             }
             SettingsStore.shared.addRecentUpload(link)
             if request.copy { ImageOutput.copyText(link.absoluteString) }

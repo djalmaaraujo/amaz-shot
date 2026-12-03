@@ -20,7 +20,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         setUpStatusItem()
         HotKeyCenter.shared.onTrigger = { [weak self] action in self?.capture.perform(action) }
         let failed = HotKeyCenter.shared.apply(SettingsStore.shared.settings.shortcuts)
-        Outputs.shared.openUploadSettings = { SettingsWindowController.shared.show(tab: .upload) }
+        Outputs.shared.openUploadSettings = {
+            SettingsWindowController.shared.show(tab: SettingsStore.shared.settings.uploadDestination == .cloud ? .cloud : .upload)
+        }
         NSApp.servicesProvider = FinderService.shared
         NSUpdateDynamicServices()
         SettingsStore.shared.$settings
@@ -56,6 +58,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case .settings: SettingsWindowController.shared.show()
         case .setup: PermissionSetup.shared.show()
         case .checkForUpdates: Updater.shared.check(manual: true)
+        case let .cloudActivate(id, token): CloudConnection.shared.handleActivationLink(id: id, token: token)
         case let .agent(request): AgentService(capture: capture).handle(request)
         }
     }
@@ -131,6 +134,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(item("Open from Clipboard", #selector(openClipboard), combo: shortcuts[.openClipboard], symbol: "doc.on.clipboard"))
         menu.addItem(item("Open File…", #selector(openFile), symbol: "folder"))
         menu.addItem(item("Restore Last Capture", #selector(restoreLast), symbol: "clock.arrow.circlepath"))
+        if !SettingsStore.shared.cloudToken.isEmpty {
+            menu.addItem(item("Cloud Links…", #selector(openCloudLinks), symbol: "link.icloud"))
+        }
 
         let recent = SettingsStore.shared.recentUploads
         if !recent.isEmpty {
@@ -199,6 +205,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func openFile() { capture.openFile() }
     @objc private func restoreLast() { capture.restoreLast() }
     @objc private func openSettings() { SettingsWindowController.shared.show() }
+    @objc private func openCloudLinks() { CloudLinksWindowController.shared.show() }
     @objc private func openSetup() { PermissionSetup.shared.show() }
     @objc private func installUpdate() { Updater.shared.install() }
     @objc private func checkForUpdates() { Updater.shared.check(manual: true) }

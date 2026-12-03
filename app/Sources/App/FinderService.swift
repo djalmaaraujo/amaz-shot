@@ -30,23 +30,27 @@ final class FinderService: NSObject {
             Outputs.shared.openUploadSettings?()
             return
         }
-        HUD.show(files.count == 1 ? "Uploading…" : "Uploading \(files.count) images…", symbol: "icloud.and.arrow.up", duration: 60)
         Task { @MainActor in
+            guard let gate = await CloudGate.check(uploads: files.count) else { return }
+            HUD.show(files.count == 1 ? "Uploading…" : "Uploading \(files.count) images…", symbol: "icloud.and.arrow.up", duration: 60)
             var links: [String] = []
+            var replaced = false
             for file in files {
                 do {
                     let data = try Data(contentsOf: file)
                     let type = UTType(filenameExtension: file.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
-                    let link = try await uploader.upload(data, contentType: type)
-                    SettingsStore.shared.addRecentUpload(link)
-                    links.append(link.absoluteString)
+                    let result = try await uploader.upload(data, contentType: type)
+                    SettingsStore.shared.addRecentUpload(result.url)
+                    links.append(result.url.absoluteString)
+                    replaced = replaced || result.replacedOldest
                 } catch {
+                    if !links.isEmpty { ImageOutput.copyText(links.joined(separator: "\n")) }
                     Outputs.shared.uploadFailed(error)
                     return
                 }
             }
             ImageOutput.copyText(links.joined(separator: "\n"))
-            HUD.show(links.count == 1 ? "Uploaded — link copied" : "Uploaded \(links.count) — links copied", symbol: "link.circle.fill", duration: 2.2)
+            Outputs.shared.uploaded(count: links.count, replaced: replaced, gate: gate)
         }
     }
 

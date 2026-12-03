@@ -22,18 +22,6 @@ enum CloudLinkKind: String, Codable, CaseIterable {
     }
 }
 
-enum CloudRetention: String, Codable, CaseIterable {
-    case sixMonths = "6m"
-    case twelveMonths = "12m"
-
-    var title: String {
-        switch self {
-        case .sixMonths: return "6 months · 1 credit"
-        case .twelveMonths: return "12 months · 2 credits"
-        }
-    }
-}
-
 struct CloudDeviceCode: Decodable, Equatable {
     let deviceCode: String
     let userCode: String
@@ -58,40 +46,73 @@ struct CloudToken: Decodable, Equatable {
 }
 
 struct CloudAccount: Codable, Equatable {
-    var username: String
+    static let defaultLinkLimit = 100
+
+    var username: String?
     var email: String
-    var credits: Int
-    var dashboard: String
+    var passActive: Bool
+    var renews: Bool
+    var renewalPrice: String?
+    var launcherPerk: Bool
+    var passExpiresAt: String?
+    var graceEndsAt: String?
+    var activeLinks: Int
+    var linkLimit: Int
 
     private enum CodingKeys: String, CodingKey {
-        case username, email, credits, dashboard
+        case username, email, passActive = "pass_active", renews, renewalPrice = "renewal_price", launcherPerk = "launcher_perk", passExpiresAt = "pass_expires_at", graceEndsAt = "grace_ends_at"
+        case activeLinks = "active_links", linkLimit = "link_limit"
     }
 
-    init(username: String, email: String = "", credits: Int, dashboard: String = CloudAPI.defaultDashboard) {
+    init(username: String?, email: String = "", passActive: Bool = false, renews: Bool = false, renewalPrice: String? = nil, launcherPerk: Bool = false, passExpiresAt: String? = nil, graceEndsAt: String? = nil,
+         activeLinks: Int = 0, linkLimit: Int = CloudAccount.defaultLinkLimit) {
         self.username = username
         self.email = email
-        self.credits = credits
-        self.dashboard = dashboard
+        self.passActive = passActive
+        self.renews = renews
+        self.renewalPrice = renewalPrice
+        self.launcherPerk = launcherPerk
+        self.passExpiresAt = passExpiresAt
+        self.graceEndsAt = graceEndsAt
+        self.activeLinks = activeLinks
+        self.linkLimit = linkLimit
     }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        username = try c.decode(String.self, forKey: .username)
-        email = try c.decodeIfPresent(String.self, forKey: .email) ?? ""
-        credits = try c.decodeIfPresent(Int.self, forKey: .credits) ?? 0
-        dashboard = try c.decodeIfPresent(String.self, forKey: .dashboard) ?? CloudAPI.defaultDashboard
+        let name = ((try? c.decodeIfPresent(String.self, forKey: .username)) ?? "").trimmed
+        username = name.isEmpty ? nil : name
+        email = (try? c.decodeIfPresent(String.self, forKey: .email)) ?? ""
+        passActive = (try? c.decodeIfPresent(Bool.self, forKey: .passActive)) ?? false
+        renews = (try? c.decodeIfPresent(Bool.self, forKey: .renews)) ?? false
+        renewalPrice = (try? c.decodeIfPresent(String.self, forKey: .renewalPrice))
+        launcherPerk = (try? c.decodeIfPresent(Bool.self, forKey: .launcherPerk)) ?? false
+        passExpiresAt = (try? c.decodeIfPresent(String.self, forKey: .passExpiresAt))
+        graceEndsAt = (try? c.decodeIfPresent(String.self, forKey: .graceEndsAt))
+        activeLinks = max((try? c.decodeIfPresent(Int.self, forKey: .activeLinks)) ?? 0, 0)
+        let limit = (try? c.decodeIfPresent(Int.self, forKey: .linkLimit)) ?? Self.defaultLinkLimit
+        linkLimit = limit > 0 ? limit : Self.defaultLinkLimit
     }
+
+    var passExpiresDate: Date? { passExpiresAt.flatMap(CloudDate.parse) }
+    var graceEndsDate: Date? { graceEndsAt.flatMap(CloudDate.parse) }
+}
+
+struct CloudReplaced: Decodable, Equatable {
+    let id: String
+    let url: String
 }
 
 struct CloudImage: Decodable, Equatable {
     let id: String
     let url: String
     let imageURL: String
-    let expiresAt: String
-    let credits: Int?
+    let activeLinks: Int?
+    let linkLimit: Int?
+    let replaced: CloudReplaced?
 
     private enum CodingKeys: String, CodingKey {
-        case id, url, imageURL = "image_url", expiresAt = "expires_at", credits
+        case id, url, imageURL = "image_url", activeLinks = "active_links", linkLimit = "link_limit", replaced
     }
 
     func link(_ kind: CloudLinkKind) -> URL? {
@@ -99,10 +120,97 @@ struct CloudImage: Decodable, Equatable {
     }
 }
 
+struct CloudLink: Decodable, Equatable, Identifiable {
+    let id: String
+    let url: String
+    let imageURL: String
+    let createdAt: String
+    var disabled: Bool
+    let bytes: Int
+
+    private enum CodingKeys: String, CodingKey {
+        case id, url, imageURL = "image_url", createdAt = "created_at", disabled, bytes
+    }
+
+    init(id: String, url: String, imageURL: String, createdAt: String, disabled: Bool = false, bytes: Int = 0) {
+        self.id = id
+        self.url = url
+        self.imageURL = imageURL
+        self.createdAt = createdAt
+        self.disabled = disabled
+        self.bytes = bytes
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        url = try c.decode(String.self, forKey: .url)
+        imageURL = (try? c.decodeIfPresent(String.self, forKey: .imageURL)) ?? ""
+        createdAt = (try? c.decodeIfPresent(String.self, forKey: .createdAt)) ?? ""
+        disabled = (try? c.decodeIfPresent(Bool.self, forKey: .disabled)) ?? false
+        bytes = (try? c.decodeIfPresent(Int.self, forKey: .bytes)) ?? 0
+    }
+
+    var createdDate: Date? { CloudDate.parse(createdAt) }
+}
+
+struct CloudLinkPage: Decodable, Equatable {
+    let images: [CloudLink]
+    let next: String?
+}
+
+struct CloudLinkState: Decodable, Equatable {
+    let id: String
+    let disabled: Bool
+}
+
+struct CloudActivation: Decodable, Equatable {
+    let activationID: String
+    let expiresIn: Int
+
+    private enum CodingKeys: String, CodingKey {
+        case activationID = "activation_id", expiresIn = "expires_in"
+    }
+}
+
+struct CloudActivationResult: Decodable, Equatable {
+    let apiToken: String
+    let me: CloudAccount
+
+    private enum CodingKeys: String, CodingKey {
+        case apiToken = "api_token", me
+    }
+}
+
+struct CloudWebSession: Decodable, Equatable {
+    let url: String
+}
+
+enum CloudDate {
+    static func parse(_ text: String) -> Date? {
+        let plain = ISO8601DateFormatter()
+        if let date = plain.date(from: text) { return date }
+        let fractional = ISO8601DateFormatter()
+        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return fractional.date(from: text)
+    }
+
+    static func day(_ date: Date, timeZone: TimeZone = .current) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = timeZone
+        formatter.dateFormat = "d MMM yyyy"
+        return formatter.string(from: date)
+    }
+}
+
 enum CloudError: LocalizedError, Equatable {
     case unauthorized(String)
-    case outOfCredit(String)
-    case yearLimit(String)
+    case badRequest(String)
+    case noPass(String)
+    case noUsername(String)
+    case notFound(String)
+    case conflict(String)
     case tooLarge(String)
     case unsupportedType(String)
     case server(Int, String)
@@ -111,8 +219,11 @@ enum CloudError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case let .unauthorized(m): return m.isEmpty ? "Amazshot Cloud didn't accept this Mac. Connect your account again in Settings → Upload." : m
-        case let .outOfCredit(m): return m.isEmpty ? "Out of credit." : m
-        case let .yearLimit(m): return m.isEmpty ? "You've reached the limit of one-year links. Pick 6 months in Settings → Upload." : m
+        case let .badRequest(m): return m.isEmpty ? "Amazshot Cloud turned this request down." : m
+        case let .noPass(m): return m.isEmpty ? "Your Amazshot Cloud pass is not active." : m
+        case let .noUsername(m): return m.isEmpty ? "Pick your link address in Settings → Upload first." : m
+        case let .notFound(m): return m.isEmpty ? "That link no longer exists." : m
+        case let .conflict(m): return m.isEmpty ? "That's already taken." : m
         case let .tooLarge(m): return m.isEmpty ? "The image is over 10 MB." : m
         case let .unsupportedType(m): return m.isEmpty ? "Amazshot Cloud takes PNG, JPEG, GIF and WebP images." : m
         case let .server(code, m): return m.isEmpty ? "Amazshot Cloud answered HTTP \(code)." : m
@@ -123,15 +234,19 @@ enum CloudError: LocalizedError, Equatable {
     static func from(status: Int, data: Data) -> CloudError {
         let message = CloudAPI.errorMessage(data) ?? ""
         switch status {
+        case 400: return .badRequest(message)
         case 401: return .unauthorized(message)
-        case 402: return .outOfCredit(message)
-        case 403: return .yearLimit(message)
+        case 402: return .noPass(message)
+        case 403: return .noUsername(message)
+        case 404: return .notFound(message)
+        case 409: return .conflict(message)
         case 413: return .tooLarge(message)
         case 415: return .unsupportedType(message)
         default: return .server(status, message)
         }
     }
 }
+
 
 enum DevicePoll: Equatable {
     case pending
@@ -188,10 +303,13 @@ struct DeviceFlow: Equatable {
     }
 }
 
+
 struct CloudAPI {
     static let defaultBase = "https://api.amazshot.cloud"
     static let defaultDashboard = "https://app.amazshot.cloud"
+    static let billingURL = URL(string: "\(defaultDashboard)/billing")!
     static let overrideKey = "cloudAPIBase"
+    static let pageSize = 50
 
     let base: URL
 
@@ -203,36 +321,79 @@ struct CloudAPI {
     }
 
     func startRequest(name: String) -> URLRequest {
-        json("POST", "/v1/device/start", body: ["name": name])
+        request("POST", "v1/device/start", json: ["name": name])
     }
 
     func tokenRequest(deviceCode: String) -> URLRequest {
-        json("POST", "/v1/device/token", body: ["device_code": deviceCode])
+        request("POST", "v1/device/token", json: ["device_code": deviceCode])
+    }
+
+    func activationStartRequest(email: String, deviceName: String, challenge: String) -> URLRequest {
+        request("POST", "v1/activation/start", json: ["email": email, "device_name": deviceName, "challenge": challenge])
+    }
+
+    func activationCompleteRequest(activationID: String, verifier: String, token: String? = nil, code: String? = nil) -> URLRequest {
+        var body = ["activation_id": activationID, "verifier": verifier]
+        if let token { body["token"] = token }
+        if let code { body["code"] = code }
+        return request("POST", "v1/activation/complete", json: body)
     }
 
     func meRequest(token: String) -> URLRequest {
-        var request = URLRequest(url: base.appendingPathComponent("v1/me"), timeoutInterval: 30)
-        request.httpMethod = "GET"
-        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request("GET", "v1/me", token: token)
+    }
+
+    func usernameRequest(token: String, username: String) -> URLRequest {
+        request("POST", "v1/me/username", token: token, json: ["username": username])
+    }
+
+    func renewalRequest(token: String, renews: Bool) -> URLRequest {
+        var request = request("POST", "v1/me/renewal", token: token)
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = Data("{\"renews\":\(renews)}".utf8)
         return request
     }
 
-    func uploadRequest(token: String, retention: CloudRetention, contentType: String) -> URLRequest {
-        var components = URLComponents(url: base.appendingPathComponent("v1/images"), resolvingAgainstBaseURL: false)!
-        components.queryItems = [URLQueryItem(name: "retention", value: retention.rawValue)]
-        var request = URLRequest(url: components.url!, timeoutInterval: 120)
-        request.httpMethod = "POST"
-        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+    func webSessionRequest(token: String, next: String) -> URLRequest {
+        request("POST", "v1/web-session", token: token, json: ["next": next])
+    }
+
+    func uploadRequest(token: String, contentType: String) -> URLRequest {
+        var request = request("POST", "v1/images", token: token, timeout: 120)
         request.setValue(contentType, forHTTPHeaderField: "Content-Type")
         return request
     }
 
-    private func json(_ method: String, _ path: String, body: [String: String]) -> URLRequest {
-        var request = URLRequest(url: base.appendingPathComponent(String(path.dropFirst())), timeoutInterval: 30)
+    func linksRequest(token: String, limit: Int = CloudAPI.pageSize, before: String? = nil) -> URLRequest {
+        var query = [URLQueryItem(name: "limit", value: String(limit))]
+        if let before { query.append(URLQueryItem(name: "before", value: before)) }
+        return request("GET", "v1/images", token: token, query: query)
+    }
+
+    func linkStateRequest(token: String, id: String, disabled: Bool) -> URLRequest {
+        request("POST", "v1/images/\(Self.pathSegment(id))/\(disabled ? "disable" : "enable")", token: token)
+    }
+
+    func deleteLinkRequest(token: String, id: String) -> URLRequest {
+        request("DELETE", "v1/images/\(Self.pathSegment(id))", token: token)
+    }
+
+    private func request(_ method: String, _ path: String, token: String? = nil, query: [URLQueryItem] = [],
+                         json: [String: String]? = nil, timeout: TimeInterval = 30) -> URLRequest {
+        var components = URLComponents(string: base.absoluteString + "/" + path)!
+        if !query.isEmpty { components.queryItems = query }
+        var request = URLRequest(url: components.url!, timeoutInterval: timeout)
         request.httpMethod = method
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try? JSONSerialization.data(withJSONObject: body, options: [.sortedKeys])
+        if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
+        if let json {
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = try? JSONSerialization.data(withJSONObject: json, options: [.sortedKeys])
+        }
         return request
+    }
+
+    private static func pathSegment(_ id: String) -> String {
+        id.addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(CharacterSet(charactersIn: "-_"))) ?? id
     }
 
     static func errorMessage(_ data: Data) -> String? {
@@ -244,5 +405,9 @@ struct CloudAPI {
         guard (200..<300).contains(status) else { throw CloudError.from(status: status, data: data) }
         guard let value = try? JSONDecoder().decode(type, from: data) else { throw CloudError.badResponse }
         return value
+    }
+
+    static func check(status: Int, data: Data) throws {
+        guard (200..<300).contains(status) else { throw CloudError.from(status: status, data: data) }
     }
 }
