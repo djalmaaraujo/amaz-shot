@@ -1,0 +1,21 @@
+AGENTS.md
+  s_eff66fbd11d5a1::t_0497f9e3a6d500 1,23-24,35-86,113-114,116,133,176-184
+CLAUDE.md
+  s_eff66fbd11d5a1::t_91ef3dc15dc965 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9c0fe7484928da21a4ccfe520db55ac71fffae25",
+  "prompts": {},
+  "sessions": {
+    "s_eff66fbd11d5a1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1e6c2aef-a994-4b7c-b7c0-26460337a3da",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Djalma Araujo <djalma.araujo@gmail.com>"
+    }
+  }
+}
