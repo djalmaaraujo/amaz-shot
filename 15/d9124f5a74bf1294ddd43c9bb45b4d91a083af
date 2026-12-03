@@ -1,0 +1,29 @@
+docs/pt-br/terms.html
+  s_eff66fbd11d5a1::t_5d7cb8ac9a4552 88
+docs/index.html
+  s_eff66fbd11d5a1::t_5d7cb8ac9a4552 120,324,365
+docs/terms.html
+  s_eff66fbd11d5a1::t_5d7cb8ac9a4552 99
+README.md
+  s_eff66fbd11d5a1::t_5d7cb8ac9a4552 174
+docs/pt-br/index.html
+  s_eff66fbd11d5a1::t_5d7cb8ac9a4552 120,313,354
+scripts/site_pt.py
+  s_eff66fbd11d5a1::t_5d7cb8ac9a4552 118,134,258
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "15d9124f5a74bf1294ddd43c9bb45b4d91a083af",
+  "prompts": {},
+  "sessions": {
+    "s_eff66fbd11d5a1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1e6c2aef-a994-4b7c-b7c0-26460337a3da",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Djalma Araujo <djalma.araujo@gmail.com>"
+    }
+  }
+}
