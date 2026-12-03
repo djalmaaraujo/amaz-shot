@@ -1,0 +1,51 @@
+app/Sources/App/SettingsStore.swift
+  s_eff66fbd11d5a1::t_4949ab8801aa2a 12-13,30-34,44-59
+app/Sources/App/CLIClient.swift
+  s_eff66fbd11d5a1::t_4949ab8801aa2a 71
+app/Tests/Tests.swift
+  s_eff66fbd11d5a1::t_98db3d4e63f44d 420-421,661-664
+  s_eff66fbd11d5a1::t_f896aa7efbfd1a 373
+  s_eff66fbd11d5a1::t_12d7ee033a3c29 368-372,374,387-389,391-419
+app/Sources/Core/CloudPass.swift
+  s_eff66fbd11d5a1::t_99a0404d800456 43,48-61,63-93,99-106,111-112,114-124,133,136-153
+  s_eff66fbd11d5a1::t_f896aa7efbfd1a 129-130
+  s_eff66fbd11d5a1::t_71eec285a362d8 44-47,94-98,125-126
+app/Sources/App/Outputs.swift
+  s_eff66fbd11d5a1::t_4949ab8801aa2a 140
+app/Sources/Core/AgentSkill.swift
+  s_eff66fbd11d5a1::t_98db3d4e63f44d 60
+app/Sources/App/CloudSettingsView.swift
+  s_eff66fbd11d5a1::t_4949ab8801aa2a 13,26,53-54,80,346,388,453
+  s_eff66fbd11d5a1::t_656ed74fb9c1e2 243
+  s_eff66fbd11d5a1::t_f896aa7efbfd1a 291
+app/Sources/App/AgentService.swift
+  s_eff66fbd11d5a1::t_4949ab8801aa2a 50,52,56,59-62
+app/Sources/Core/Cloud.swift
+  s_eff66fbd11d5a1::t_99a0404d800456 55,63,67,73,88
+  s_eff66fbd11d5a1::t_71eec285a362d8 205-212,350-352
+  s_eff66fbd11d5a1::t_d8da1ab3e7db57 353
+app/Sources/App/AppDelegate.swift
+  s_eff66fbd11d5a1::t_656ed74fb9c1e2 10
+  s_eff66fbd11d5a1::t_4949ab8801aa2a 28-31
+app/Sources/Core/Agent.swift
+  s_eff66fbd11d5a1::t_98db3d4e63f44d 106-110,118,122,124,133
+app/Sources/App/Uploader.swift
+  s_eff66fbd11d5a1::t_4949ab8801aa2a 5-8,121,147-148
+  s_eff66fbd11d5a1::t_213bc69adccb5a 149-150
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a74cd474dee841324d24339a78878cf4e3a897a8",
+  "prompts": {},
+  "sessions": {
+    "s_eff66fbd11d5a1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1e6c2aef-a994-4b7c-b7c0-26460337a3da",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Djalma Araujo <djalma.araujo@gmail.com>"
+    }
+  }
+}
