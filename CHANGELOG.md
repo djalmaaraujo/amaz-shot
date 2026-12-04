@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.6.2 — 2026-12-04
 
 ### Added
 - A global Upload Last Capture shortcut, <kbd>⇧⌘U</kbd> by default. It uploads your newest capture (the thumbnail on screen, or the last capture) from anywhere and copies the link. Change or clear it in Settings → Shortcuts; it also shows in the menu bar menu. <kbd>⌘U</kbd> still uploads from the editor, and now from a pinned image too.

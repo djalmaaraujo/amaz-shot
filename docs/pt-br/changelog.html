@@ -56,8 +56,18 @@ try { var cached = JSON.parse(localStorage.getItem("amazshot-pricing") || "null"
       <p>Atualize com <code class="inline">brew upgrade --cask amaz-shot</code>.</p>
     </div>
     <div class="log">
+    <article class="release reveal" id="v1.6.2">
+      <div class="when"><b>v1.6.2</b>4 de dezembro de 2026<br><span class="badge tag">Atual</span></div>
+      <div><h3>Novo</h3><ul>
+        <li>Um atalho global Upload Last Capture, <kbd>⇧⌘U</kbd> por padrão. Ele envia a sua captura mais recente (a miniatura na tela ou a última captura) de qualquer lugar e copia o link. Mude ou apague em Settings → Shortcuts; ele também aparece no menu da barra de menus. <kbd>⌘U</kbd> continua enviando do editor, e agora também de uma imagem fixada.</li>
+      </ul>
+      <h3>Mudou</h3><ul>
+        <li>Quando o Amazshot Cloud é desconectado neste computador, o aviso e a mensagem de upload dizem que todo o resto continua funcionando: capturar, editar, copiar, salvar e enviar para S3.</li>
+      </ul>
+      <a class="btn" href="https://github.com/djalmaaraujo/amaz-shot/releases/tag/v1.6.2">Versão no GitHub</a></div>
+    </article>
     <article class="release reveal" id="v1.6.1">
-      <div class="when"><b>v1.6.1</b>3 de dezembro de 2026<br><span class="badge tag">Atual</span></div>
+      <div class="when"><b>v1.6.1</b>3 de dezembro de 2026<br><span class="badge tag">Cloud</span></div>
       <div><h3>Mudou</h3><ul>
         <li>O Amazshot Cloud funciona em um computador por vez. Ativar outro computador desconecta o anterior, e a etapa do e-mail avisa isso.</li>
         <li>Quando este computador é desconectado do Amazshot Cloud, o Amazshot apaga o login salvo e mostra um aviso em Settings → Cloud. Um upload então falha com uma mensagem clara, sem ficar tentando de novo. O Amazshot confere ao abrir, quando a rede volta e quando você abre a aba Cloud.</li>

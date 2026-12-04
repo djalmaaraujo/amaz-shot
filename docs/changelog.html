@@ -67,8 +67,18 @@ try { var cached = JSON.parse(localStorage.getItem("amazshot-pricing") || "null"
       <p>Update with <code class="inline">brew upgrade --cask amaz-shot</code>.</p>
     </div>
     <div class="log">
+    <article class="release reveal" id="v1.6.2">
+      <div class="when"><b>v1.6.2</b>December 4, 2026<br><span class="badge tag">Latest</span></div>
+      <div><h3>Added</h3><ul>
+        <li>A global Upload Last Capture shortcut, <kbd>⇧⌘U</kbd> by default. It uploads your newest capture (the thumbnail on screen, or the last capture) from anywhere and copies the link. Change or clear it in Settings → Shortcuts; it also shows in the menu bar menu. <kbd>⌘U</kbd> still uploads from the editor, and now from a pinned image too.</li>
+      </ul>
+      <h3>Changed</h3><ul>
+        <li>When Amazshot Cloud is signed out on this computer, the notice and the upload message say that everything else keeps working: capture, edit, copy, save and S3 uploads.</li>
+      </ul>
+      <a class="btn" href="https://github.com/djalmaaraujo/amaz-shot/releases/tag/v1.6.2">Release on GitHub</a></div>
+    </article>
     <article class="release reveal" id="v1.6.1">
-      <div class="when"><b>v1.6.1</b>December 3, 2026<br><span class="badge tag">Latest</span></div>
+      <div class="when"><b>v1.6.1</b>December 3, 2026<br><span class="badge tag">Cloud</span></div>
       <div><h3>Changed</h3><ul>
         <li>Amazshot Cloud works on one computer at a time. Activating another computer signs out the previous one, and the email step says so.</li>
         <li>When this computer was signed out of Amazshot Cloud, Amazshot removes the saved sign-in and shows a notice in Settings → Cloud. An upload then fails with a clear message instead of retrying. Amazshot checks at launch, when the network comes back and when you open the Cloud tab.</li>
