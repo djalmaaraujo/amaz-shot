@@ -238,7 +238,7 @@ terms=[
 ('<p>You keep all rights to the images you upload. You let us store them and show them to anyone who opens their links, only to run the service. This ends when the image is deleted.</p>','<p>Todos os direitos sobre as imagens que você envia continuam seus. Você nos permite guardá-las e mostrá-las a quem abrir os links, só para fazer o serviço funcionar. Essa permissão acaba quando a imagem é apagada.</p>'),
 (' Don’t upload anything you wouldn’t want a stranger to see.</p>',' Não envie nada que você não queira que um estranho veja.</p>'),
 ('<li>Images can be up to 10 MB, in PNG, JPEG, GIF or WebP. The file must really be the image type it claims to be.</li>','<li>As imagens podem ter até 10 MB, em PNG, JPEG, GIF ou WebP. O arquivo precisa ser de fato do tipo de imagem que diz ser.</li>'),
-('<li>You can upload up to 300 images per day by default. The count starts over at midnight UTC.</li>','<li>Você pode enviar até 300 imagens por dia por padrão. A contagem recomeça à meia-noite UTC.</li>'),
+('<li>You can upload as many images per day as your active-link limit (100 by default). The count starts over at midnight UTC.</li>','<li>Você pode enviar por dia tantas imagens quanto o seu limite de links ativos (100 por padrão). A contagem recomeça à meia-noite UTC.</li>'),
 ('<li>We keep no backups of images. Keep your own copy of anything that matters.</li>','<li>Não guardamos backups das imagens. Guarde sua própria cópia de tudo o que importa.</li>'),
 ('<h2>What you can’t do</h2>','<h2>O que você não pode fazer</h2>'),
 ('<p>Don’t use Amazshot Cloud for:</p>','<p>Não use o Amazshot Cloud para:</p>'),
