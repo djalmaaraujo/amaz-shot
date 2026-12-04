@@ -214,7 +214,6 @@ changelog=[
 ]
 legal=[
 ('Amazshot Cloud: press ⌘U, share a link.','Amazshot Cloud: aperte ⌘U, compartilhe um link.'),
-('<p class="updated">Last updated: December 3, 2026</p>','<p class="updated">Última atualização: 3 de dezembro de 2026</p>'),
 ('<h2>Who we are</h2>','<h2>Quem somos</h2>'),
 ('<h2>The desktop app</h2>','<h2>O app para Mac</h2>'),
 ('<h2>Your images</h2>','<h2>Suas imagens</h2>'),
@@ -227,6 +226,7 @@ legal=[
 ('<li>Links live at <code class="inline">&lt;username&gt;.amazshot.cloud</code>.</li>','<li>Os links ficam em <code class="inline">&lt;usuário&gt;.amazshot.cloud</code>.</li>'),
 ]
 terms=[
+('<p class="updated">Last updated: December 4, 2026</p>','<p class="updated">Última atualização: 4 de dezembro de 2026</p>'),
 ('<title>Terms of Use — Amazshot</title>','<title>Termos de Uso — Amazshot</title>'),
 ('content="The terms for using the Amazshot app, this website and Amazshot Cloud."','content="Os termos para usar o app Amazshot, este site e o Amazshot Cloud."'),
 ('<meta property="og:title" content="Terms of Use — Amazshot">','<meta property="og:title" content="Termos de Uso — Amazshot">'),
@@ -237,7 +237,8 @@ terms=[
 ('<p>Amazshot Cloud is an optional paid service. It hosts the images you upload and gives you a link for each one. You don’t need it to use the app.</p>','<p>O Amazshot Cloud é um serviço pago e opcional. Ele hospeda as imagens que você envia e dá um link para cada uma. Você não precisa dele para usar o app.</p>'),
 ('<p>You keep all rights to the images you upload. You let us store them and show them to anyone who opens their links, only to run the service. This ends when the image is deleted.</p>','<p>Todos os direitos sobre as imagens que você envia continuam seus. Você nos permite guardá-las e mostrá-las a quem abrir os links, só para fazer o serviço funcionar. Essa permissão acaba quando a imagem é apagada.</p>'),
 (' Don’t upload anything you wouldn’t want a stranger to see.</p>',' Não envie nada que você não queira que um estranho veja.</p>'),
-('<li>Images can be up to 10 MB, in PNG, JPEG, GIF or WebP.</li>','<li>As imagens podem ter até 10 MB, em PNG, JPEG, GIF ou WebP.</li>'),
+('<li>Images can be up to 10 MB, in PNG, JPEG, GIF or WebP. The file must really be the image type it claims to be.</li>','<li>As imagens podem ter até 10 MB, em PNG, JPEG, GIF ou WebP. O arquivo precisa ser de fato do tipo de imagem que diz ser.</li>'),
+('<li>You can upload up to 300 images per day by default. The count starts over at midnight UTC.</li>','<li>Você pode enviar até 300 imagens por dia por padrão. A contagem recomeça à meia-noite UTC.</li>'),
 ('<li>We keep no backups of images. Keep your own copy of anything that matters.</li>','<li>Não guardamos backups das imagens. Guarde sua própria cópia de tudo o que importa.</li>'),
 ('<h2>What you can’t do</h2>','<h2>O que você não pode fazer</h2>'),
 ('<p>Don’t use Amazshot Cloud for:</p>','<p>Não use o Amazshot Cloud para:</p>'),
@@ -283,6 +284,7 @@ terms=[
 ('<li><b>If we shut down.</b> If we shut the service down, we refund the unused part of your current period.</li>','<li><b>Se encerrarmos.</b> Se encerrarmos o serviço, devolvemos a parte não usada do seu período atual.</li>'),
 ]
 privacy=[
+('<p class="updated">Last updated: December 3, 2026</p>','<p class="updated">Última atualização: 3 de dezembro de 2026</p>'),
 ('<title>Privacy Policy — Amazshot</title>','<title>Política de Privacidade — Amazshot</title>'),
 ('content="What data the Amazshot app and Amazshot Cloud keep, why, and for how long."','content="Quais dados o app Amazshot e o Amazshot Cloud guardam, por quê e por quanto tempo."'),
 ('<meta property="og:title" content="Privacy Policy — Amazshot">','<meta property="og:title" content="Política de Privacidade — Amazshot">'),
