@@ -1,0 +1,31 @@
+CHANGELOG.md
+  s_eff66fbd11d5a1::t_6e3460ccf6070f 3-7
+app/Info.plist
+  s_eff66fbd11d5a1::t_7483340f5d03f3 18,31
+docs/changelog.html
+  s_eff66fbd11d5a1::t_150e818088e11e 70-76,78
+docs/index.html
+  s_eff66fbd11d5a1::t_e7e34ff1f96949 62
+docs/pt-br/changelog.html
+  s_eff66fbd11d5a1::t_fea489d6442cf4 59-65,67
+docs/pt-br/index.html
+  s_eff66fbd11d5a1::t_8e0f85bdcec394 62
+scripts/site_pt.py
+  s_eff66fbd11d5a1::t_5a0cdbae6c201f 163-164
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "949254b3ab069ada288fcc6c0d01221035d8e7b4",
+  "prompts": {},
+  "sessions": {
+    "s_eff66fbd11d5a1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1e6c2aef-a994-4b7c-b7c0-26460337a3da",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Djalma Araujo <djalma.araujo@gmail.com>"
+    }
+  }
+}
