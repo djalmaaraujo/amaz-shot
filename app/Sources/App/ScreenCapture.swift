@@ -6,6 +6,17 @@ struct CapturedImage {
     let scale: CGFloat
 
     var pointSize: CGSize { CGSize(width: CGFloat(image.width) / scale, height: CGFloat(image.height) / scale) }
+
+    /// A crop of a ScreenCaptureKit image keeps the whole IOSurface of the screen alive. Redraw it into its own buffer.
+    func detached() -> CapturedImage {
+        let space = image.colorSpace ?? CGColorSpace(name: CGColorSpace.sRGB)!
+        guard let ctx = CGContext(
+            data: nil, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: 0,
+            space: space, bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
+        ) else { return self }
+        ctx.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        return ctx.makeImage().map { CapturedImage(image: $0, scale: scale) } ?? self
+    }
 }
 
 struct FrozenScreen {

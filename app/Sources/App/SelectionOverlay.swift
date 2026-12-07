@@ -96,7 +96,12 @@ final class SelectionSession {
     func finish(_ result: SelectionResult?) {
         guard let completion else { return }
         self.completion = nil
-        for window in windows { window.orderOut(nil) }
+        for window in windows {
+            window.orderOut(nil)
+            window.contentView?.layer?.contents = nil
+            window.contentView = nil
+            window.close()
+        }
         windows.removeAll()
         views.removeAll()
         DispatchQueue.main.async { completion(result) }
@@ -220,64 +225,131 @@ final class OverlayView: NSView {
         session.mouseMoved(to: p)
     }
 
-    override func draw(_ dirtyRect: NSRect) {
-        guard let ctx = NSGraphicsContext.current?.cgContext else { return }
+    private let dimLayer = CAShapeLayer()
+    private let outlineLayer = CAShapeLayer()
+    private let crossShadowLayer = CAShapeLayer()
+    private let crossLayer = CAShapeLayer()
+    private var decorLayers: [CALayer] = []
+
+    /// Drawing in `draw(_:)` gives this full-screen view a 5K backing store that Core Animation keeps
+    /// after the window closes (~113 MB). Shape layers and small images have no full-screen bitmap.
+    override var wantsUpdateLayer: Bool { true }
+
+    override func updateLayer() {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        defer { CATransaction.commit() }
+        installLayers()
+        dimLayer.path = nil
+        outlineLayer.path = nil
+        crossShadowLayer.path = nil
+        crossLayer.path = nil
+        decorLayers.forEach { $0.removeFromSuperlayer() }
+        decorLayers.removeAll()
         let mouse = local(session.mouse)
 
         if let rect = selection {
-            dim(ctx, except: rect, radius: 0)
-            ctx.setStrokeColor(NSColor.white.withAlphaComponent(0.9).cgColor)
-            ctx.setLineWidth(1)
-            ctx.stroke(rect.insetBy(dx: -0.5, dy: -0.5))
-            drawSizeLabel(for: rect, ctx: ctx)
-            if session.settings.showMagnifier, let current = dragCurrent { drawLoupe(at: current, ctx: ctx) }
+            dim(except: rect, radius: 0)
+            outline(CGPath(rect: rect.insetBy(dx: -0.5, dy: -0.5), transform: nil), color: NSColor.white.withAlphaComponent(0.9), width: 1)
+            addSizeLabel(for: rect)
+            if session.settings.showMagnifier, let current = dragCurrent { addLoupe(at: current) }
             return
         }
 
         if session.mode == .window {
             if let w = session.hoveredWindow {
                 let r = CGRect(x: w.frame.minX - screenOrigin.x, y: w.frame.minY - screenOrigin.y, width: w.frame.width, height: w.frame.height)
-                dim(ctx, except: r, radius: 10)
-                ctx.setStrokeColor(accent.cgColor)
-                ctx.setLineWidth(3)
-                ctx.addPath(CGPath(roundedRect: r.insetBy(dx: 1.5, dy: 1.5), cornerWidth: 10, cornerHeight: 10, transform: nil))
-                ctx.strokePath()
-                if mouseInside { drawPill("\(w.owner)  ·  \(Int(w.frame.width)) × \(Int(w.frame.height))", center: CGPoint(x: r.midX, y: r.midY), ctx: ctx) }
+                dim(except: r, radius: 10)
+                outline(CGPath(roundedRect: r.insetBy(dx: 1.5, dy: 1.5), cornerWidth: 10, cornerHeight: 10, transform: nil), color: accent, width: 3)
+                if mouseInside { addPill("\(w.owner)  ·  \(Int(w.frame.width)) × \(Int(w.frame.height))", center: CGPoint(x: r.midX, y: r.midY)) }
             } else {
-                dim(ctx, except: .null, radius: 0)
+                dim(except: .null, radius: 0)
             }
-            if mouseInside { drawHint("Click a window to capture  ·  Space: area mode  ·  Esc: cancel", ctx: ctx) }
+            if mouseInside { addHint("Click a window to capture  ·  Space: area mode  ·  Esc: cancel") }
             return
         }
 
         guard mouseInside else { return }
-        if session.settings.showCrosshair { drawCrosshair(at: mouse, ctx: ctx) }
-        if session.settings.showMagnifier { drawLoupe(at: mouse, ctx: ctx) }
-        drawHint("Drag to capture  ·  Click: window under cursor  ·  Space: window mode  ·  ↩: full screen  ·  Esc: cancel", ctx: ctx)
+        if session.settings.showCrosshair { crosshair(at: mouse) }
+        if session.settings.showMagnifier { addLoupe(at: mouse) }
+        addHint("Drag to capture  ·  Click: window under cursor  ·  Space: window mode  ·  ↩: full screen  ·  Esc: cancel")
     }
 
-    private func dim(_ ctx: CGContext, except hole: CGRect, radius: CGFloat) {
+    private func installLayers() {
+        guard let layer, dimLayer.superlayer == nil else { return }
+        dimLayer.fillRule = .evenOdd
+        dimLayer.fillColor = NSColor(white: 0, alpha: 0.45).cgColor
+        outlineLayer.fillColor = nil
+        crossShadowLayer.strokeColor = NSColor(white: 0, alpha: 0.45).cgColor
+        crossShadowLayer.lineWidth = 1
+        crossLayer.strokeColor = NSColor(white: 1, alpha: 0.75).cgColor
+        crossLayer.lineWidth = 1
+        for shape in [dimLayer, outlineLayer, crossShadowLayer, crossLayer] {
+            shape.frame = bounds
+            layer.addSublayer(shape)
+        }
+    }
+
+    override func layout() {
+        super.layout()
+        for shape in [dimLayer, outlineLayer, crossShadowLayer, crossLayer] { shape.frame = bounds }
+    }
+
+    private func dim(except hole: CGRect, radius: CGFloat) {
         let path = CGMutablePath()
         path.addRect(bounds)
         if !hole.isNull, hole.width > 0, hole.height > 0 {
             path.addRoundedRect(in: hole, cornerWidth: min(radius, hole.width / 2), cornerHeight: min(radius, hole.height / 2))
         }
-        ctx.saveGState()
-        ctx.addPath(path)
-        ctx.setFillColor(NSColor(white: 0, alpha: 0.45).cgColor)
-        ctx.fillPath(using: .evenOdd)
-        ctx.restoreGState()
+        dimLayer.path = path
     }
 
-    private func drawCrosshair(at p: CGPoint, ctx: CGContext) {
+    private func outline(_ path: CGPath, color: NSColor, width: CGFloat) {
+        outlineLayer.strokeColor = color.cgColor
+        outlineLayer.lineWidth = width
+        outlineLayer.path = path
+    }
+
+    private func crosshair(at p: CGPoint) {
         let x = p.x.rounded(.down) + 0.5, y = p.y.rounded(.down) + 0.5
-        ctx.saveGState()
-        ctx.setLineWidth(1)
-        ctx.setStrokeColor(NSColor(white: 0, alpha: 0.45).cgColor)
-        ctx.strokeLineSegments(between: [CGPoint(x: 0, y: y - 1), CGPoint(x: bounds.width, y: y - 1), CGPoint(x: x + 1, y: 0), CGPoint(x: x + 1, y: bounds.height)])
-        ctx.setStrokeColor(NSColor(white: 1, alpha: 0.75).cgColor)
-        ctx.strokeLineSegments(between: [CGPoint(x: 0, y: y), CGPoint(x: bounds.width, y: y), CGPoint(x: x, y: 0), CGPoint(x: x, y: bounds.height)])
-        ctx.restoreGState()
+        func lines(_ x: CGFloat, _ y: CGFloat) -> CGPath {
+            let path = CGMutablePath()
+            path.addLines(between: [CGPoint(x: 0, y: y), CGPoint(x: bounds.width, y: y)])
+            path.addLines(between: [CGPoint(x: x, y: 0), CGPoint(x: x, y: bounds.height)])
+            return path
+        }
+        crossShadowLayer.path = lines(x + 1, y - 1)
+        crossLayer.path = lines(x, y)
+    }
+
+    private func addDecor(covering rect: CGRect, margin: CGFloat, _ draw: (CGContext) -> Void) {
+        let frame = rect.insetBy(dx: -margin, dy: -margin).integral
+        let scale = window?.backingScaleFactor ?? frozen.scale
+        guard frame.width > 0, frame.height > 0,
+              let ctx = CGContext(
+                  data: nil, width: Int(frame.width * scale), height: Int(frame.height * scale), bitsPerComponent: 8, bytesPerRow: 0,
+                  space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
+              ) else { return }
+        ctx.scaleBy(x: scale, y: scale)
+        ctx.translateBy(x: -frame.minX, y: -frame.minY)
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: false)
+        draw(ctx)
+        NSGraphicsContext.restoreGraphicsState()
+        let decor = CALayer()
+        decor.frame = frame
+        decor.contentsScale = scale
+        decor.contents = ctx.makeImage()
+        layer?.addSublayer(decor)
+        decorLayers.append(decor)
+    }
+
+    private func addPill(_ text: String, center: CGPoint, size: CGFloat = 12, alpha: CGFloat = 1) {
+        addDecor(covering: pillRect(text, center: center, size: size), margin: 12) { drawPill(text, center: center, ctx: $0, size: size, alpha: alpha) }
+    }
+
+    private func addLoupe(at p: CGPoint) {
+        addDecor(covering: loupeCard(at: p), margin: 24) { drawLoupe(at: p, ctx: $0) }
     }
 
     private func pixel(at p: CGPoint) -> (x: Int, y: Int) {
@@ -285,17 +357,23 @@ final class OverlayView: NSView {
         return (Int((p.x * s).rounded(.down)), Int(((bounds.height - p.y) * s).rounded(.down)))
     }
 
+    private static let loupeCells = 15, loupeCell: CGFloat = 8, loupeInfoHeight: CGFloat = 40
+
+    private func loupeCard(at p: CGPoint) -> CGRect {
+        let side = CGFloat(Self.loupeCells) * Self.loupeCell
+        var origin = CGPoint(x: p.x + 24, y: p.y - 24 - side - Self.loupeInfoHeight)
+        if origin.x + side > bounds.width - 8 { origin.x = p.x - 24 - side }
+        if origin.y < 8 { origin.y = p.y + 24 }
+        return CGRect(x: origin.x, y: origin.y, width: side, height: side + Self.loupeInfoHeight)
+    }
+
     private func drawLoupe(at p: CGPoint, ctx: CGContext) {
-        let cells = 15, cell: CGFloat = 8
+        let cells = Self.loupeCells, cell = Self.loupeCell
         let side = CGFloat(cells) * cell
         let center = pixel(at: p)
         let half = cells / 2
-        let infoHeight: CGFloat = 40
-        var origin = CGPoint(x: p.x + 24, y: p.y - 24 - side - infoHeight)
-        if origin.x + side > bounds.width - 8 { origin.x = p.x - 24 - side }
-        if origin.y < 8 { origin.y = p.y + 24 }
-        let box = CGRect(origin: CGPoint(x: origin.x, y: origin.y + infoHeight), size: CGSize(width: side, height: side))
-        let card = CGRect(x: origin.x, y: origin.y, width: side, height: side + infoHeight)
+        let card = loupeCard(at: p)
+        let box = CGRect(x: card.minX, y: card.minY + Self.loupeInfoHeight, width: side, height: side)
 
         ctx.saveGState()
         ctx.setShadow(offset: CGSize(width: 0, height: -4), blur: 14, color: NSColor(white: 0, alpha: 0.5).cgColor)
@@ -352,23 +430,27 @@ final class OverlayView: NSView {
         drawText("\(pointX), \(pointY)", at: CGPoint(x: card.minX + 10, y: card.minY + 4), size: 10, weight: .regular, alpha: 0.6, ctx: ctx)
     }
 
-    private func drawSizeLabel(for rect: CGRect, ctx: CGContext) {
+    private func addSizeLabel(for rect: CGRect) {
         let label = "\(Int(rect.width.rounded())) × \(Int(rect.height.rounded()))"
         var center = CGPoint(x: rect.midX, y: rect.minY - 18)
         if center.y < 16 { center.y = rect.minY + 18 }
-        drawPill(label, center: center, ctx: ctx)
+        addPill(label, center: center)
     }
 
-    private func drawHint(_ text: String, ctx: CGContext) {
+    private func addHint(_ text: String) {
         let mouse = local(session.mouse)
         let y: CGFloat = mouse.y < 120 ? bounds.height - 60 : 48
-        drawPill(text, center: CGPoint(x: bounds.midX, y: y), ctx: ctx, size: 12, alpha: 0.85)
+        addPill(text, center: CGPoint(x: bounds.midX, y: y), size: 12, alpha: 0.85)
+    }
+
+    private func pillRect(_ text: String, center: CGPoint, size: CGFloat) -> CGRect {
+        let textSize = attributedText(text, size: size, weight: .semibold).size()
+        return CGRect(x: center.x - textSize.width / 2 - 12, y: center.y - textSize.height / 2 - 6, width: textSize.width + 24, height: textSize.height + 12)
     }
 
     private func drawPill(_ text: String, center: CGPoint, ctx: CGContext, size: CGFloat = 12, alpha: CGFloat = 1) {
         let attributed = attributedText(text, size: size, weight: .semibold)
-        let textSize = attributed.size()
-        let pill = CGRect(x: center.x - textSize.width / 2 - 12, y: center.y - textSize.height / 2 - 6, width: textSize.width + 24, height: textSize.height + 12)
+        let pill = pillRect(text, center: center, size: size)
         ctx.saveGState()
         ctx.setAlpha(alpha)
         ctx.setShadow(offset: CGSize(width: 0, height: -2), blur: 8, color: NSColor(white: 0, alpha: 0.4).cgColor)

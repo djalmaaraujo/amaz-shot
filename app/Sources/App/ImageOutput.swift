@@ -94,7 +94,11 @@ enum ImageOutput {
 
     @MainActor static func rememberLast(_ capture: CapturedImage) {
         lastCapture = capture
-        DispatchQueue.global(qos: .utility).async { try? write(capture, to: lastCaptureURL) }
+        let image = capture.image
+        DispatchQueue.global(qos: .utility).async {
+            try? write(capture, to: lastCaptureURL)
+            DispatchQueue.main.async { if lastCapture?.image === image { lastCapture = nil } }
+        }
     }
 
     static func pixelColor(_ image: CGImage, x: Int, y: Int) -> RGBA? {

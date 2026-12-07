@@ -177,7 +177,8 @@ final class CaptureController {
         EditorWindowController.show(capture)
     }
 
-    private func deliver(_ capture: CapturedImage) {
+    private func deliver(_ frozen: CapturedImage) {
+        let capture = frozen.detached()
         if settings.playSound { shutter?.stop(); shutter?.play() }
         if agentCompletion != nil { return finishAgent(capture) }
         if settings.copyToClipboard { ImageOutput.copy(capture) }

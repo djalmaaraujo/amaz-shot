@@ -177,6 +177,10 @@ Screen Recording works from the terminal here, so:
 - **`NSHostingView` in a full-size-content titlebar respects the titlebar safe area**
   and pushes the toolbar down. The editor header uses `.ignoresSafeArea()` +
   `safeAreaRegions = []`.
+- **Never draw a full-screen overlay in `draw(_:)`.** Its 5K backing store (~113 MB of IOSurface) stays in the
+  process after the window closes. `OverlayView` uses `updateLayer()` with shape layers and small image layers
+  (loupe, pills). Also, a `cropping(to:)` of a ScreenCaptureKit image keeps the whole screen alive:
+  `deliver` stores `CapturedImage.detached()`. Check with `footprint <pid>` after a few area captures.
 - **A layer's own `contents` always renders under its sublayers.** The overlay puts
   the frozen image on a container view's layer and draws on a transparent subview.
 - **SwiftUI `.onHover` never fires in a non-activating panel while the app is
