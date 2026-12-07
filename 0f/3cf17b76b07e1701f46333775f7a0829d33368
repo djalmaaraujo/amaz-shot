@@ -1,0 +1,29 @@
+app/Sources/App/CaptureController.swift
+  s_eff66fbd11d5a1::t_2a7c2458cfe92c 180-181
+app/Sources/App/ImageOutput.swift
+  s_eff66fbd11d5a1::t_2a7c2458cfe92c 97-101
+app/Sources/App/SelectionOverlay.swift
+  s_eff66fbd11d5a1::t_e7fdafe13933c1 228-248,252-255,262-264,266,268,273-283,285,287-290,293-298,304,307-313,315-352,360-369,371,375-376,433,437,440,443-448,453
+  s_eff66fbd11d5a1::t_ca12ad8f9fe980 284,286
+  s_eff66fbd11d5a1::t_2a7c2458cfe92c 99-104
+app/Sources/App/ScreenCapture.swift
+  s_eff66fbd11d5a1::t_2a7c2458cfe92c 9-19
+AGENTS.md
+  s_eff66fbd11d5a1::t_7fa8f3732811ae 180-183
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0f3cf17b76b07e1701f46333775f7a0829d33368",
+  "prompts": {},
+  "sessions": {
+    "s_eff66fbd11d5a1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1e6c2aef-a994-4b7c-b7c0-26460337a3da",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Djalma Araujo <djalma.araujo@gmail.com>"
+    }
+  }
+}
