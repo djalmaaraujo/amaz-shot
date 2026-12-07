@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.3 — 2026-12-07
+
+### Fixed
+- Amazshot uses far less memory after a capture: about 40 MB instead of 200 MB or more on a 5K screen. The selection overlay no longer keeps a full-screen image around after it closes.
+
 ## 1.6.2 — 2026-12-04
 
 ### Added

@@ -67,8 +67,15 @@ try { var cached = JSON.parse(localStorage.getItem("amazshot-pricing") || "null"
       <p>Update with <code class="inline">brew upgrade --cask amaz-shot</code>.</p>
     </div>
     <div class="log">
+    <article class="release reveal" id="v1.6.3">
+      <div class="when"><b>v1.6.3</b>December 7, 2026<br><span class="badge tag">Latest</span></div>
+      <div><h3>Fixed</h3><ul>
+        <li>Amazshot uses far less memory after a capture: about 40 MB instead of 200 MB or more on a 5K screen. The selection overlay no longer keeps a full-screen image around after it closes.</li>
+      </ul>
+      <a class="btn" href="https://github.com/djalmaaraujo/amaz-shot/releases/tag/v1.6.3">Release on GitHub</a></div>
+    </article>
     <article class="release reveal" id="v1.6.2">
-      <div class="when"><b>v1.6.2</b>December 4, 2026<br><span class="badge tag">Latest</span></div>
+      <div class="when"><b>v1.6.2</b>December 4, 2026<br><span class="badge tag">Cloud</span></div>
       <div><h3>Added</h3><ul>
         <li>A global Upload Last Capture shortcut, <kbd>⇧⌘U</kbd> by default. It uploads your newest capture (the thumbnail on screen, or the last capture) from anywhere and copies the link. Change or clear it in Settings → Shortcuts; it also shows in the menu bar menu. <kbd>⌘U</kbd> still uploads from the editor, and now from a pinned image too.</li>
       </ul>

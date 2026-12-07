@@ -56,8 +56,15 @@ try { var cached = JSON.parse(localStorage.getItem("amazshot-pricing") || "null"
       <p>Atualize com <code class="inline">brew upgrade --cask amaz-shot</code>.</p>
     </div>
     <div class="log">
+    <article class="release reveal" id="v1.6.3">
+      <div class="when"><b>v1.6.3</b>7 de dezembro de 2026<br><span class="badge tag">Atual</span></div>
+      <div><h3>Corrigido</h3><ul>
+        <li>O Amazshot usa bem menos memória depois de uma captura: cerca de 40 MB em vez de 200 MB ou mais numa tela 5K. A tela de seleção não guarda mais uma imagem da tela inteira depois de fechar.</li>
+      </ul>
+      <a class="btn" href="https://github.com/djalmaaraujo/amaz-shot/releases/tag/v1.6.3">Versão no GitHub</a></div>
+    </article>
     <article class="release reveal" id="v1.6.2">
-      <div class="when"><b>v1.6.2</b>4 de dezembro de 2026<br><span class="badge tag">Atual</span></div>
+      <div class="when"><b>v1.6.2</b>4 de dezembro de 2026<br><span class="badge tag">Cloud</span></div>
       <div><h3>Novo</h3><ul>
         <li>Um atalho global Upload Last Capture, <kbd>⇧⌘U</kbd> por padrão. Ele envia a sua captura mais recente (a miniatura na tela ou a última captura) de qualquer lugar e copia o link. Mude ou apague em Settings → Shortcuts; ele também aparece no menu da barra de menus. <kbd>⌘U</kbd> continua enviando do editor, e agora também de uma imagem fixada.</li>
       </ul>
