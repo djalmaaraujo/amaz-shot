@@ -1,0 +1,37 @@
+docs/assets/site.css
+  s_4946c9516e76f3::t_27a7bc1c31912d 1-8,10-33,35-52,55,57-62,64-76,79-82,84-88,90-93,95-112,114-116,118-121,123-128,130,132-140,142-146,148-149,151-156,158-171,173,176,179-180,182-198,200-213,215-225,227-232,240,245,254-257,272-273,276,278,281,283-284,286-288,290-292,302-307,311-316,324-337
+docs/changelog.html
+  s_4946c9516e76f3::t_d4aa2dc91bb56e 12-13,48,63,65,179-210
+docs/index.html
+  s_4946c9516e76f3::t_dfceafe6557b07 12-13,217,231-235,247,251,457,472-503
+docs/privacy.html
+  s_4946c9516e76f3::t_5524685f3a3646 12-13,48,63,174-205
+docs/pt-br/changelog.html
+  s_4946c9516e76f3::t_29413196f64ad2 12-13,37,52,54,168-199
+docs/pt-br/index.html
+  s_4946c9516e76f3::t_61faac8f7bad62 12-13,206,220-224,236,240,446,461-492
+docs/pt-br/privacy.html
+  s_4946c9516e76f3::t_f70588483911b3 12-13,37,52,163-194
+docs/pt-br/terms.html
+  s_4946c9516e76f3::t_b8027c16667a40 12-13,37,52,155-186
+docs/terms.html
+  s_4946c9516e76f3::t_410c68da533b3a 12-13,48,63,166-197
+scripts/site_pt.py
+  s_4946c9516e76f3::t_b7c6bd3090e6e3 17-21,40-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0958503af2ef3cf1e24d37357cf9fed823316eea",
+  "prompts": {},
+  "sessions": {
+    "s_4946c9516e76f3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "17b061d0-f0f7-4694-9c8b-14589f3cffb6",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Djalma Araujo <djalma.araujo@gmail.com>"
+    }
+  }
+}
