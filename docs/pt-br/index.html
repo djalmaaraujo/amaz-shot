@@ -9,7 +9,8 @@
 <link rel="alternate" hreflang="en" href="https://amazshot.cloud/">
 <link rel="alternate" hreflang="pt-BR" href="https://amazshot.cloud/pt-br/">
 <link rel="alternate" hreflang="x-default" href="https://amazshot.cloud/">
-<meta name="theme-color" content="#0a0f1c">
+<meta name="theme-color" content="#f5f5f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#050505" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Amazshot">
 <meta property="og:title" content="Amazshot — screenshots anotados e compartilhados direto da barra de menus">
@@ -202,7 +203,7 @@ try { var cached = JSON.parse(localStorage.getItem("amazshot-pricing") || "null"
 </head>
 <body>
 
-<a class="announce" href="./#cloud"><b>Novo:</b> Amazshot Cloud — compartilhe um link com ⇧⌘U por <span data-price="monthly-text">US$0,50/mês</span> →</a>
+<header class="site-header">
 <div class="wrap">
   <nav>
     <a class="brand" href="./"><img src="../assets/icon.png" alt="">Amazshot <span class="slash">/</span> <span class="for">para macOS</span></a>
@@ -216,7 +217,11 @@ try { var cached = JSON.parse(localStorage.getItem("amazshot-pricing") || "null"
       <a class="btn light" href="./#install">Instalar</a>
     </div>
   </nav>
-  <header class="hero">
+</div>
+</header>
+
+<div class="hero">
+<div class="wrap">
     <div class="hero-grid">
       <div class="hero-copy">
         <span class="eyebrow">Grátis · open source · macOS 14+</span>
@@ -227,13 +232,12 @@ try { var cached = JSON.parse(localStorage.getItem("amazshot-pricing") || "null"
           <a class="btn light big" href="#try">Testar no navegador →</a>
         </div>
         <p class="hero-note">ou <code>brew install djalmaaraujo/tap/amaz-shot</code> <button class="btn" data-copy="brew install djalmaaraujo/tap/amaz-shot">Copiar</button></p>
-        <p class="hero-note cloud-note">Precisa de um link para compartilhar? O <a href="#cloud">Amazshot Cloud</a> custa <span data-price="monthly-text">US$0,50/mês</span><span data-price="billed">, cobrado <span data-price="bill">US$12 a cada 2 anos</span></span>.</p>
       </div>
-      <div class="panel grid-bg hero-shot reveal seen">
+      <div class="hero-shot">
         <img src="../assets/editor-window.png" alt="O editor do Amazshot com setas, passos numerados, texto pixelado e uma legenda">
       </div>
     </div>
-  </header>
+</div>
 </div>
 
 <section id="try">
@@ -439,7 +443,7 @@ try { var cached = JSON.parse(localStorage.getItem("amazshot-pricing") || "null"
 
 <section id="install">
   <div class="wrap">
-    <div class="cta panel grid-bg reveal">
+    <div class="cta reveal">
       <img src="../assets/icon.png" alt="Ícone do Amazshot">
       <div>
       <h2>Baixe o Amazshot</h2>
@@ -454,11 +458,38 @@ try { var cached = JSON.parse(localStorage.getItem("amazshot-pricing") || "null"
   </div>
 </section>
 
-<div class="wrap"><footer>
-  <span>O Amazshot é open source (MIT) · Amazshot Cloud pela Code Consultants Tecnologia LTDA · CNPJ 10.264.565/0001-30</span>
-  <span><a href="changelog.html">Changelog</a> · <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a> · <a href="terms.html">Termos</a> · <a href="privacy.html">Privacidade</a> · <a href="https://app.amazshot.cloud/login">Entrar</a> · <a href="../" data-lang="en">English</a> · <a href="./" data-lang="pt-br">Português</a></span>
-  <span class="bmc"><script type="text/javascript" src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js" data-name="bmc-button" data-slug="djalmaaraujo" data-color="#FFDD00" data-emoji=""  data-font="Cookie" data-text="Me pague um café" data-outline-color="#000000" data-font-color="#000000" data-coffee-color="#ffffff" ></script></span>
-</footer></div>
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-col">
+      <a class="brand" href="./"><img src="../assets/icon.png" alt="">Amazshot</a>
+      <p>Um app de screenshots para a barra de menus do Mac.</p>
+    </div>
+    <div class="footer-col">
+      <div class="footer-head">Produto</div>
+      <a href="./#try">Testar</a>
+      <a href="./#cloud">Cloud</a>
+      <a href="./#agents">Agentes</a>
+      <a href="changelog.html">Changelog</a>
+    </div>
+    <div class="footer-col">
+      <div class="footer-head">Código</div>
+      <a href="https://github.com/djalmaaraujo/amaz-shot">GitHub</a>
+      <a href="https://github.com/djalmaaraujo/amaz-shot/releases/latest">Versões</a>
+      <a href="../" data-lang="en">English</a>
+      <a href="./" data-lang="pt-br">Português</a>
+    </div>
+    <div class="footer-col">
+      <div class="footer-head">Conta</div>
+      <a href="https://app.amazshot.cloud/login">Entrar</a>
+      <a href="terms.html">Termos</a>
+      <a href="privacy.html">Privacidade</a>
+    </div>
+  </div>
+  <div class="wrap footer-note">
+    <span>O Amazshot é open source (MIT) · Amazshot Cloud pela Code Consultants Tecnologia LTDA · CNPJ 10.264.565/0001-30</span>
+    <span class="bmc"><script type="text/javascript" src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js" data-name="bmc-button" data-slug="djalmaaraujo" data-color="#FFDD00" data-emoji=""  data-font="Cookie" data-text="Me pague um café" data-outline-color="#000000" data-font-color="#000000" data-coffee-color="#ffffff" ></script></span>
+  </div>
+</footer>
 
 <div class="toast-global" id="toast">Copiado</div>
 <script src="../assets/site.js"></script>
