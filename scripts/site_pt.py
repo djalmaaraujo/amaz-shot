@@ -14,7 +14,11 @@ common=[
 ('<a href="terms.html">Terms</a>','<a href="terms.html">Termos</a>'),
 ('<a href="privacy.html">Privacy</a>','<a href="privacy.html">Privacidade</a>'),
 ('data-text="Buy me a coffee"','data-text="Me pague um café"'),
-('<a class="announce" href="./#cloud"><b>New:</b> Amazshot Cloud — share a link with ⇧⌘U for <span data-price="monthly-text">US$0.50/month</span> →</a>','<a class="announce" href="./#cloud"><b>Novo:</b> Amazshot Cloud — compartilhe um link com ⇧⌘U por <span data-price="monthly-text">US$0,50/mês</span> →</a>'),
+('<p>A screenshot app for the Mac menu bar.</p>','<p>Um app de screenshots para a barra de menus do Mac.</p>'),
+('<div class="footer-head">Product</div>','<div class="footer-head">Produto</div>'),
+('<div class="footer-head">Code</div>','<div class="footer-head">Código</div>'),
+('<div class="footer-head">Account</div>','<div class="footer-head">Conta</div>'),
+('>Releases</a>','>Versões</a>'),
 ]
 home_meta=[
 ('Amazshot: screenshots, annotated and shared from your menu bar.','Amazshot: screenshots anotados e compartilhados direto da barra de menus.'),
@@ -33,8 +37,8 @@ def lang_fix(s,page):
     # switcher: EN -> ../page ; PT -> page (on)
     s=s.replace(f'<span class="lang"><a href="{page or "./"}" data-lang="en" class="on">EN</a><a href="pt-br/{page}" data-lang="pt-br">PT</a></span>',
                 f'<span class="lang"><a href="../{page}" data-lang="en">EN</a><a href="{page or "./"}" data-lang="pt-br" class="on">PT</a></span>')
-    s=s.replace(f'<a href="{page or "./"}" data-lang="en">English</a> · <a href="pt-br/{page}" data-lang="pt-br">Português</a>',
-                f'<a href="../{page}" data-lang="en">English</a> · <a href="{page or "./"}" data-lang="pt-br">Português</a>')
+    s=s.replace(f'<a href="{page or "./"}" data-lang="en">English</a>\n      <a href="pt-br/{page}" data-lang="pt-br">Português</a>',
+                f'<a href="../{page}" data-lang="en">English</a>\n      <a href="{page or "./"}" data-lang="pt-br">Português</a>')
     s=re.sub(r'<script>\n\(function \(\) \{.*?</script>\n','',s,flags=re.S)
     return s
 
@@ -113,7 +117,6 @@ index=[
 ('>Download the .dmg</a>','>Baixar o .dmg</a>'),
 ('>All releases</a>','>Todas as versões</a>'),
 ('<small>Apple silicon, macOS 14 or later. The app is free and not notarized: the first time, right-click Amazshot in Applications and choose Open. Or <a href="https://github.com/djalmaaraujo/amaz-shot#build-from-source">build it from source</a>.</small>','<small>Apple silicon, macOS 14 ou mais novo. O app é grátis e não é notarizado: na primeira vez, clique com o botão direito no Amazshot em Aplicativos e escolha Abrir. Ou <a href="https://github.com/djalmaaraujo/amaz-shot#build-from-source">compile o código</a>.</small>'),
-('<p class="hero-note cloud-note">Need a link to share? <a href="#cloud">Amazshot Cloud</a> is <span data-price="monthly-text">US$0.50/month</span><span data-price="billed">, billed <span data-price="bill">US$12 every 2 years</span></span>.</p>','<p class="hero-note cloud-note">Precisa de um link para compartilhar? O <a href="#cloud">Amazshot Cloud</a> custa <span data-price="monthly-text">US$0,50/mês</span><span data-price="billed">, cobrado <span data-price="bill">US$12 a cada 2 anos</span></span>.</p>'),
 ('<p>Optional hosted links for your screenshots, on your own address. No bucket to set up. One plan, billed every 2 years.</p>','<p>Links hospedados para os seus screenshots, no seu próprio endereço, se você quiser. Sem bucket para configurar. Um só plano, cobrado a cada 2 anos.</p>'),
 ('<h3>Connect</h3><p>In the app, open Settings → Cloud and type your email. Open the link we send you, and this computer is ready.</p>','<h3>Conecte</h3><p>No app, abra Settings → Cloud e digite seu e-mail. Abra o link que enviamos, e este computador está pronto.</p>'),
 ('<h3 class="sub">One plan</h3>','<h3 class="sub">Um só plano</h3>'),
