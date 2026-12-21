@@ -1,0 +1,35 @@
+docs/changelog.html
+  s_3b9a5220ecfe84::t_bb0d6d028e8c9b 43
+docs/index.html
+  s_3b9a5220ecfe84::t_62b4b3aa133b6b 212
+docs/privacy.html
+  s_3b9a5220ecfe84::t_a99f333103cc74 43,68,76
+docs/pt-br/changelog.html
+  s_3b9a5220ecfe84::t_8108ac5a03f39b 32
+docs/pt-br/index.html
+  s_3b9a5220ecfe84::t_b3e2a65bd00abd 201
+docs/pt-br/privacy.html
+  s_3b9a5220ecfe84::t_f78f19c0efef97 32,57,65
+docs/pt-br/terms.html
+  s_3b9a5220ecfe84::t_855b015d1c9171 32
+docs/terms.html
+  s_3b9a5220ecfe84::t_d30684c4ed6ac0 43
+scripts/site_pt.py
+  s_3b9a5220ecfe84::t_132b965b28fdfe 289,342
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1d98d31371bf590635578c9b84e2197ce9d2257b",
+  "prompts": {},
+  "sessions": {
+    "s_3b9a5220ecfe84": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "483fce43-b085-4d4c-8a2e-0a24a95f98fb",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Djalma Araujo <djalma.araujo@gmail.com>"
+    }
+  }
+}
